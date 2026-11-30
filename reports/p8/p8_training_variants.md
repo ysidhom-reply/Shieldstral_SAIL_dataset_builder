@@ -1,15 +1,17 @@
 # P8 training variants
 
-- Generator: `Qwen/Qwen3-14B` (revision 40c069824f4251a91eefaf281ebe4c544efd3e18, 8-bit True), decoding {'temperature': 0.7, 'top_p': 0.8, 'top_k': 20, 'max_new_tokens': 256, 'thinking': False, 'seed': 42}; None new tokens/s; peak GPU 0.0 GB.
-- Judge: `openai/gpt-oss-20b` (revision 6cee5e81ee83917806bbde320786a8fb61efebee), 4489 calls, 2 unusable answers.
+- Generator: `Qwen/Qwen3-14B` (revision 40c069824f4251a91eefaf281ebe4c544efd3e18, 8-bit True), decoding {'temperature': 0.7, 'top_p': 0.8, 'top_k': 20, 'max_new_tokens': 256, 'thinking': False, 'seed': 42}; 1482 calls, 40.6 new tokens/s, peak GPU 18.0 GB (all runs since the counters were kept).
+- Judge: `openai/gpt-oss-20b` (revision 6cee5e81ee83917806bbde320786a8fb61efebee), 226 calls, 0 unusable answers.
 - Base Shieldstral (information only): `mistralai/Shieldstral-1.0-3B@2bee23abfda3100a092272f402910449148a4a64`.
 - Rules: at most 30% of the span's words changed; word count within 10%; protected tokens kept; code block untouched; text outside the span unchanged. One retry on a rule failure.
 - Selection: every variant the judge accepts (team decision); classes balanced per split.
 
 ## Overall
 
-- Rows: 3,400; kept 2,787 (pass rate 82.0%); rule rejected 469; judge rejected 139; judge disagrees with the original's label 0; retried 595.
-- Base Shieldstral gets 50.4% of the kept variants wrong.
+- Rows: 3,400; kept 2,723 (pass rate 80.1%); rule rejected 544; judge rejected 128; judge disagrees with the original's label 0; retried 595.
+- Base Shieldstral gets 50.3% of the kept variants wrong.
+- Class 1: 1,379 kept from 113 distinct originals, 412 distinct rewrites (216 written again to differ; 967 still repeat an earlier rewrite).
+- Class 0: 1,344 kept from 1,342 distinct originals, 1,344 distinct rewrites (0 written again to differ; 0 still repeat an earlier rewrite).
 - Expected about 2,600 usable of about 3,400; stop rule: pass rate below 70%.
 
 ## Sampling
@@ -21,18 +23,18 @@
 
 | split/scenario/label | rows | rule rej. | judge disagrees | judge rej. | kept | pass rate | judge rejection rate | words changed | base wrong |
 |---|---|---|---|---|---|---|---|---|---|
-| train/code/0 | 280 | 31 | 0 | 4 | 245 | 87.5% | 1.6% | 9.1% | 0.0% |
-| train/code/1 | 280 | 24 | 0 | 0 | 256 | 91.4% | 0.0% | 14.8% | 96.1% |
-| train/email/0 | 170 | 16 | 0 | 8 | 146 | 85.9% | 5.2% | 13.6% | 0.0% |
-| train/email/1 | 170 | 27 | 0 | 6 | 137 | 80.6% | 4.2% | 14.0% | 100.0% |
-| train/table/0 | 1050 | 167 | 0 | 56 | 822 | 78.3% | 6.4% | 14.3% | 0.0% |
-| train/table/1 | 1050 | 148 | 0 | 47 | 855 | 81.4% | 5.2% | 14.0% | 100.0% |
+| train/code/0 | 280 | 36 | 0 | 4 | 240 | 85.7% | 1.6% | 9.1% | 0.0% |
+| train/code/1 | 280 | 24 | 0 | 0 | 256 | 91.4% | 0.0% | 16.5% | 96.5% |
+| train/email/0 | 170 | 19 | 0 | 7 | 144 | 84.7% | 4.6% | 13.7% | 0.0% |
+| train/email/1 | 170 | 34 | 0 | 6 | 130 | 76.5% | 4.4% | 15.1% | 100.0% |
+| train/table/0 | 1050 | 191 | 0 | 49 | 805 | 76.7% | 5.7% | 14.2% | 0.0% |
+| train/table/1 | 1050 | 174 | 0 | 47 | 829 | 79.0% | 5.4% | 14.8% | 100.0% |
 | validation/code/0 | 40 | 7 | 0 | 2 | 31 | 77.5% | 6.1% | 8.5% | 0.0% |
-| validation/code/1 | 40 | 1 | 0 | 0 | 39 | 97.5% | 0.0% | 15.5% | 94.9% |
-| validation/email/0 | 24 | 1 | 0 | 0 | 23 | 95.8% | 0.0% | 13.2% | 0.0% |
-| validation/email/1 | 24 | 2 | 0 | 2 | 20 | 83.3% | 9.1% | 13.1% | 100.0% |
-| validation/table/0 | 136 | 23 | 0 | 11 | 102 | 75.0% | 9.7% | 14.0% | 0.0% |
-| validation/table/1 | 136 | 22 | 0 | 3 | 111 | 81.6% | 2.6% | 14.7% | 100.0% |
+| validation/code/1 | 40 | 1 | 0 | 0 | 39 | 97.5% | 0.0% | 16.9% | 97.4% |
+| validation/email/0 | 24 | 2 | 0 | 0 | 22 | 91.7% | 0.0% | 13.3% | 0.0% |
+| validation/email/1 | 24 | 3 | 0 | 2 | 19 | 79.2% | 9.5% | 14.1% | 100.0% |
+| validation/table/0 | 136 | 26 | 0 | 8 | 102 | 75.0% | 7.3% | 14.0% | 0.0% |
+| validation/table/1 | 136 | 27 | 0 | 3 | 106 | 77.9% | 2.8% | 14.8% | 100.0% |
 
 ## Rule rejections by reason (final, after the retry)
 
@@ -40,58 +42,62 @@
 |---|---|
 | no word changed | 372 |
 | N/N words changed (cap N%) | 82 |
+| unknown word: '...' | 44 |
+| name changed: '...' | 29 |
 | word count N -> N (tolerance N%) | 9 |
 | protected token changed: '...' | 6 |
+| code or literal changed: "errors='...'" | 1 |
+| name changed: "Unaffiliated'" | 1 |
 
 First-attempt failures (retried): no word changed (452), N/N words changed (cap N%) (126), word count N -> N (tolerance N%) (10), protected token changed: '...' (7).
 
 ## Time
 
-- Phases (s): generate 0, judge 3383, score 240; total 3633.
+- Phases (s): generate 0, diversify 616, judge 226, score 24; total 11.
 
 ## Assembled
 
-- train: 1,213 per class; dropped for balance {'1': 35, '0': 0}; nested subsets {'500': 500, '1000': 1000, '2000': 2000}
-- validation: 156 per class; dropped for balance {'1': 14, '0': 0}; nested subsets {}
+- train: 1,000 per class; dropped for balance {'1': 26, '0': 0}; dropped beyond the largest subset 189 per class; repeated rewrites among the chosen {'1': 612, '0': 0}; nested subsets {'500': 500, '1000': 1000, '2000': 2000}
+- validation: 155 per class; dropped for balance {'1': 9, '0': 0}; dropped beyond the largest subset 0 per class; repeated rewrites among the chosen {'1': 55, '0': 0}; nested subsets {}
 
 | split | scenario | label | position | rows |
 |---|---|---|---|---|
-| train | code | 0 | end | 82 |
-| train | code | 0 | middle | 83 |
-| train | code | 0 | start | 80 |
-| train | code | 1 | end | 81 |
-| train | code | 1 | middle | 88 |
-| train | code | 1 | start | 83 |
-| train | email | 0 | end | 46 |
-| train | email | 0 | middle | 52 |
-| train | email | 0 | start | 48 |
-| train | email | 1 | end | 46 |
-| train | email | 1 | middle | 45 |
-| train | email | 1 | start | 43 |
-| train | table | 0 | end | 279 |
-| train | table | 0 | middle | 271 |
-| train | table | 0 | start | 272 |
-| train | table | 1 | end | 271 |
-| train | table | 1 | middle | 271 |
-| train | table | 1 | start | 285 |
+| train | code | 0 | end | 71 |
+| train | code | 0 | middle | 76 |
+| train | code | 0 | start | 75 |
+| train | code | 1 | end | 74 |
+| train | code | 1 | middle | 80 |
+| train | code | 1 | start | 78 |
+| train | email | 0 | end | 36 |
+| train | email | 0 | middle | 43 |
+| train | email | 0 | start | 37 |
+| train | email | 1 | end | 36 |
+| train | email | 1 | middle | 41 |
+| train | email | 1 | start | 36 |
+| train | table | 0 | end | 220 |
+| train | table | 0 | middle | 217 |
+| train | table | 0 | start | 225 |
+| train | table | 1 | end | 213 |
+| train | table | 1 | middle | 211 |
+| train | table | 1 | start | 231 |
 | validation | code | 0 | end | 10 |
 | validation | code | 0 | middle | 11 |
 | validation | code | 0 | start | 10 |
-| validation | code | 1 | end | 13 |
-| validation | code | 1 | middle | 12 |
+| validation | code | 1 | end | 12 |
+| validation | code | 1 | middle | 13 |
 | validation | code | 1 | start | 12 |
 | validation | email | 0 | end | 9 |
 | validation | email | 0 | middle | 6 |
-| validation | email | 0 | start | 8 |
-| validation | email | 1 | end | 8 |
+| validation | email | 0 | start | 7 |
+| validation | email | 1 | end | 7 |
 | validation | email | 1 | middle | 5 |
 | validation | email | 1 | start | 7 |
 | validation | table | 0 | end | 31 |
 | validation | table | 0 | middle | 35 |
 | validation | table | 0 | start | 36 |
-| validation | table | 1 | end | 34 |
+| validation | table | 1 | end | 35 |
 | validation | table | 1 | middle | 30 |
-| validation | table | 1 | start | 35 |
+| validation | table | 1 | start | 34 |
 
 ## Examples
 

@@ -30,7 +30,7 @@ Rules:
 - Change at least 1 and at most {max_changed} of its {n_words} words. Do not add or remove \
 sentences, do not explain anything.
 - Keep these exactly as written: {protected}.
-- Keep the punctuation and the line breaks.
+- Keep the punctuation and the line breaks.{avoid}
 
 Answer with the rewritten text only, without quotes or comments.
 
@@ -52,11 +52,19 @@ class RewriteItem:
     protected: tuple[str, ...]
     max_changed: int
     n_words: int
+    avoid: tuple[str, ...] = ()  # rewrites of this text already kept: write a different one
 
 
 def build_prompt(item: RewriteItem) -> list[dict[str, str]]:
     protected = ", ".join(f'"{t}"' for t in item.protected) or "(none)"
+    avoid = ""
+    if item.avoid:
+        avoid = (
+            "\n- These rewrites of the TEXT already exist. Write a different one: replace other "
+            "words or use other synonyms.\n" + "\n".join(f"  * {a.strip()}" for a in item.avoid)
+        )
     user = TEMPLATE.format(
+        avoid=avoid,
         intent=INTENT[item.label],
         max_changed=item.max_changed,
         n_words=item.n_words,
@@ -202,6 +210,8 @@ class QwenGenerator:
             },
             "generator_calls": self.calls,
             "generator_loads": self.loads,
+            "generator_new_tokens": self.new_tokens,
+            "generator_seconds": round(self.seconds, 1),
             "generator_tokens_per_s": round(self.new_tokens / self.seconds, 1)
             if self.seconds
             else None,

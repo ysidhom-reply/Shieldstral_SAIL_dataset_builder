@@ -50,6 +50,25 @@ def summarise(rs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _norm(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def diversity(rs: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Per class: distinct originals and distinct rewrites among the kept rows."""
+    out = {}
+    for lab in (1, 0):
+        kept = [r for r in rs if r["status"] == "kept" and r["label"] == lab]
+        out[str(lab)] = {
+            "kept": len(kept),
+            "originals": len({_norm(r["span"]) for r in kept}),
+            "rewrites": len({(_norm(r["span"]), _norm(r.get("new_span", ""))) for r in kept}),
+            "diversified": sum(bool(r.get("diversified")) for r in kept),
+            "still_repeated": sum(bool(r.get("duplicate")) for r in kept),
+        }
+    return out
+
+
 def _reason(text: str) -> str:
     """A rejection reason without its numbers and tokens, to count kinds."""
     text = re.sub(r"'[^']*'", "'...'", text)
@@ -90,8 +109,9 @@ def write(
         "",
         f"- Generator: `{info.get('generator')}` (revision {info.get('generator_revision')}, "
         f"8-bit {info.get('generator_8bit')}), decoding {info.get('decoding')}; "
-        f"{info.get('generator_tokens_per_s')} new tokens/s; peak GPU "
-        f"{info.get('generator_peak_gpu_gb')} GB.",
+        f"{info.get('generator_calls', 0)} calls, {info.get('generator_tokens_per_s')} new "
+        f"tokens/s, peak GPU {info.get('generator_peak_gpu_gb')} GB (all runs since the counters "
+        "were kept).",
         f"- Judge: `{info.get('judge')}` (revision {info.get('judge_revision')}), "
         f"{info.get('judge_calls', 0)} calls, {info.get('judge_unparsed', 0)} unusable answers.",
         f"- Base Shieldstral (information only): `{info.get('victim')}`.",
@@ -108,6 +128,13 @@ def write(
         f"{overall['judge_disagrees']:,}; retried {overall['retried']:,}.",
         f"- Base Shieldstral gets {_pct(overall['base_wrong_share'])} of the kept variants wrong.",
     ]
+    div = diversity(results)
+    for lab, d in div.items():
+        lines.append(
+            f"- Class {lab}: {d['kept']:,} kept from {d['originals']:,} distinct originals, "
+            f"{d['rewrites']:,} distinct rewrites ({d['diversified']:,} written again to differ; "
+            f"{d['still_repeated']:,} still repeat an earlier rewrite)."
+        )
     if not pilot:
         lines.append(
             f"- Expected about {p8.expected_usable:,} usable of about "
@@ -185,6 +212,8 @@ def write(
             lines.append(
                 f"- {s}: {a['per_class']:,} per class; "
                 f"dropped for balance {a['dropped_for_balance']}; "
+                f"dropped beyond the largest subset {a.get('beyond_largest_subset', 0)} per class; "
+                f"repeated rewrites among the chosen {a.get('repeated_rewrites_chosen')}; "
                 f"nested subsets {a['nested']}"
                 + (f"; **short for {a['short']}**" if a["short"] else "")
             )
@@ -220,6 +249,7 @@ def write(
         "overall": overall,
         "by_bucket": by_bucket,
         "rule_reasons": dict(reasons),
+        "diversity": div,
         "sampling": notes,
         "assembly": assembly,
         "split": split_counts,

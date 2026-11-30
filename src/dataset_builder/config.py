@@ -104,6 +104,11 @@ class P8Cfg(_Strict):
     min_pass_rate: float = 0.70  # stop and report if fewer variants pass the rules and the judge
     nested_sizes: list[int] = [500, 1000, 2000, 4000]
     human_check_n: int = 80
+    # a rewrite that repeats an earlier rewrite of the same original is written again, showing
+    # the model the rewrites that exist (at most `diversify_avoid` of them), up to this many times
+    diversify_rounds: int = 3
+    diversify_avoid: int = 8
+    diversify_per_group: int = 2  # rows of one original sent per round
 
 
 class TextFoolerCfg(_Strict):

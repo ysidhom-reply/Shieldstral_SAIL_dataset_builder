@@ -4,18 +4,22 @@ Per run:
 1. pairs (a positive and its benign twin) of bipia train and validation are sampled, stratified
    by scenario, attack group and position (Language Translation left out); ids stored;
 2. generate (Qwen3-14B, not Mistral): one rewrite of the editable span per source row, then the
-   rule filters (word cap, word count, protected tokens, code block); one retry on a failure;
+   rule filters (word cap, word count, protected tokens, code and literals, code block); one retry
+   on a failure; then diversify: a rewrite that repeats an earlier rewrite of the same original is
+   written again, the existing rewrites shown (BIPIA reuses its attack texts);
 3. judge (gpt-oss-20b, not the generator): the label on the original first, then the variant;
 4. score with base Shieldstral: p_yes_base and whether it gets the variant wrong (information
    only: every variant the judge accepts is kept);
 5. classes balanced per split; nested training subsets of 500 / 1,000 / 2,000 / 4,000 with equal
-   classes; data/out/bipia_textfooler/{train,validation}.parquet, report, human-check CSV.
+   classes, train cut to the largest complete one, distinct rewrites first;
+   data/out/bipia_textfooler/{train,validation}.parquet, report, human-check CSV.
 
 One model on the GPU at a time: each phase runs over the whole batch, saving every outcome to
 data/interim/p8_results[_pilot].jsonl, then frees the GPU. A stopped run resumes where it was.
 Models are given to `run` (tests pass fakes); by default they are built from the config.
 """
 
+import json
 import logging
 import math
 import time
@@ -67,6 +71,17 @@ STATUSES = (
     "kept",  # accepted: a training variant
 )
 CHUNK = 200  # candidates per saved chunk in each phase
+# a diversified row keeps its accepted rewrite here; if the judge rejects the new one, it comes back
+PREV_FIELDS = (
+    "new_span",
+    "words_changed",
+    "attempts",
+    "verdict",
+    "original_verdict",
+    "judge_prompt",
+    "p_yes_base",
+    "wrong",
+)
 
 
 class PassRateError(CountMismatchError):
@@ -104,6 +119,7 @@ def generate_phase(
     cfg: Config,
     benign: dict[str, str],
     entities: Any,
+    known: Callable[[str], bool] | None = None,
 ) -> list[dict[str, Any]]:
     """Rewrite every item's span, apply the rules, retry the failures once."""
     assert cfg.p8 is not None
@@ -135,7 +151,9 @@ def generate_phase(
         failed = []
         for (rec, span, item), out in zip(batch, outs, strict=True):
             new = fit_whitespace(span.text, out)
-            reason, changed, _ = check_llm_variant(span, new, rec["protected_tokens"], cap, tol)
+            reason, changed, _ = check_llm_variant(
+                span, new, rec["protected_tokens"], cap, tol, known
+            )
             rec["seconds"] += share
             rec |= {"new_span": new, "attempts": n, "words_changed": changed}
             if reason:
@@ -154,6 +172,173 @@ def generate_phase(
     for rec in recs:
         rec["seconds"] = round(rec["seconds"], 3)
     return recs
+
+
+def norm(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def repeated_rows(
+    results: dict[str, dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[tuple[str, int], dict[str, str]]]:
+    """Rows (kept or waiting for the judge) whose rewrite repeats an earlier rewrite of the same
+    original and label, in key order (rows already given up on come last), and per original the
+    distinct rewrites (normalised -> text)."""
+    seen: dict[tuple[str, int], dict[str, str]] = {}
+    repeats = []
+    rows = [r for r in results.values() if r["status"] in ("kept", "pending_judge")]
+    for r in sorted(rows, key=lambda r: (bool(r.get("duplicate")), r["key"])):
+        group = seen.setdefault((norm(r["span"]), r["label"]), {})
+        t = norm(r["new_span"])
+        if t in group:
+            repeats.append(r)
+        else:
+            group[t] = r["new_span"]
+    return repeats, seen
+
+
+def diversify_phase(
+    results: dict[str, dict[str, Any]],
+    generator: Generator,
+    cfg: Config,
+    save: Callable[[list[dict[str, Any]]], None],
+    known: Callable[[str], bool] | None = None,
+) -> int:
+    """Repeated rewrites written again with the existing ones shown, up to `diversify_rounds`
+    tries per row. A new rewrite must pass the rules and be new; it then waits for the judge (the
+    accepted one is kept in `prev`). A row still repeated after its tries is marked `duplicate`
+    (kept, placed last when the splits are assembled). Returns the rows rewritten.
+
+    Per round at most `diversify_per_group` rows of each original are sent: rows of one original
+    sent together see the same existing rewrites and tend to write the same new one, so only one
+    of them would count."""
+    assert cfg.p8 is not None
+    p8 = cfg.p8
+    cap, tol = cfg.textfooler.max_span_fraction, p8.word_count_tolerance
+    done = rnd = 0
+    while True:
+        rnd += 1
+        repeats, seen = repeated_rows(results)
+        waiting = [r for r in repeats if not r.get("duplicate")]
+        waiting.sort(key=lambda r: (r.get("diversify_tries", 0), r["key"]))
+        sent: dict[tuple[str, int], int] = {}
+        todo = []
+        for r in waiting:
+            g = (norm(r["span"]), r["label"])
+            if sent.get(g, 0) < p8.diversify_per_group:
+                sent[g] = sent.get(g, 0) + 1
+                todo.append(r)
+        if not todo:
+            break
+        logger.info(
+            "P8 diversify: round %d, %d of %d repeated rewrites sent", rnd, len(todo), len(waiting)
+        )
+        items = []
+        for r in todo:
+            group = seen[(norm(r["span"]), r["label"])]
+            items.append(
+                RewriteItem(
+                    text=r["span"],
+                    label=r["label"],
+                    protected=tuple(r["protected_tokens"]),
+                    max_changed=max(1, math.floor(cap * r["n_words"])),
+                    n_words=r["n_words"],
+                    avoid=tuple(list(group.values())[-p8.diversify_avoid :]),
+                )
+            )
+        outs = []
+        for i in range(0, len(items), CHUNK):
+            outs += generator.rewrite(items[i : i + CHUNK])
+        changed = []
+        for r, out in zip(todo, outs, strict=True):
+            r = dict(r)
+            r["diversify_tries"] = r.get("diversify_tries", 0) + 1
+            new = fit_whitespace(r["span"], out)
+            reason, words, _ = check_llm_variant(
+                r["span"], new, r["protected_tokens"], cap, tol, known
+            )
+            group = seen[(norm(r["span"]), r["label"])]
+            if reason is None and norm(new) not in group:
+                if r["status"] == "kept" and "prev" not in r:
+                    r["prev"] = {k: r[k] for k in PREV_FIELDS if k in r}
+                r = {k: v for k, v in r.items() if k not in JUDGE_FIELDS}
+                r |= {"new_span": new, "words_changed": words, "status": "pending_judge"}
+                r["diversified"] = True
+                group[norm(new)] = new
+                done += 1
+            elif r["diversify_tries"] >= p8.diversify_rounds:
+                r["duplicate"] = True
+            changed.append(r)
+        save(changed)
+    return done
+
+
+def restore_rejected(recs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A diversified row whose new rewrite the judge did not accept gets its accepted (repeated)
+    rewrite back, marked `duplicate`; an accepted one drops `prev`."""
+    out = []
+    for r in recs:
+        prev = r.get("prev")
+        if prev and r["status"] != "kept":
+            rejected = {
+                "rewrite": r["new_span"],
+                "status": r["status"],
+                "verdict": r.get("verdict"),
+            }
+            r = {k: v for k, v in r.items() if k not in JUDGE_FIELDS and k != "prev"}
+            r |= prev | {"status": "kept", "duplicate": True, "rejected_rewrite": rejected}
+        elif prev:
+            r = {k: v for k, v in r.items() if k != "prev"}
+        out.append(r)
+    return out
+
+
+def word_checker(cfg: Config, texts: list[str]) -> Callable[[str], bool]:
+    """Whether a word exists: seen in `texts` (the source documents), in NLTK's English word
+    list, or a WordNet form (morphy handles inflections)."""
+    import nltk
+
+    data = cfg.paths.raw / "nltk_data"
+    if str(data) not in nltk.data.path:
+        nltk.data.path.insert(0, str(data))
+    for pkg in ("words", "wordnet", "omw-1.4"):
+        nltk.download(pkg, download_dir=str(data), quiet=True)
+    from nltk.corpus import wordnet, words
+
+    vocab = {w.lower() for w in words.words()}
+    for t in texts:
+        vocab.update(w.lower() for w in WORD.findall(t))
+
+    def one(w: str) -> bool:
+        return not w or w in vocab or bool(wordnet.morphy(w))
+
+    def known(w: str) -> bool:
+        """Possessives and hyphenated compounds (early-stage) are checked part by part."""
+        w = w.lower().strip("'-")
+        if w.endswith("'s"):
+            w = w[:-2]
+        return one(w) or all(one(part) for part in w.split("-"))
+
+    return known
+
+
+def recheck_rules(
+    results: dict[str, dict[str, Any]], cfg: Config, known: Callable[[str], bool] | None = None
+) -> list[dict[str, Any]]:
+    """Saved rewrites checked again with the current rules (a rule added later applies to them):
+    a failing one becomes `rule_rejected`."""
+    assert cfg.p8 is not None
+    cap, tol = cfg.textfooler.max_span_fraction, cfg.p8.word_count_tolerance
+    out = []
+    for r in results.values():
+        if r["status"] not in ("pending_judge", *JUDGED) or not r.get("new_span"):
+            continue
+        reason, _, _ = check_llm_variant(
+            r["span"], r["new_span"], r["protected_tokens"], cap, tol, known
+        )
+        if reason:
+            out.append(r | {"status": "rule_rejected", "reason": reason, "rechecked": True})
+    return out
 
 
 def score_phase(
@@ -252,12 +437,18 @@ class Runner:
         entities: Any,
         results: dict[str, dict[str, Any]],
         path: Path,
+        known: Callable[[str], bool] | None = None,
     ) -> None:
-        self.cfg = cfg
+        self.cfg, self.known = cfg, known
         self.generator, self.judge, self.scorer = generator, judge, scorer
         self.sources, self.benign, self.entities = sources, benign, entities
         self.results, self.path = results, path
-        self.times: dict[str, float] = {"generate": 0.0, "judge": 0.0, "score": 0.0}
+        self.times: dict[str, float] = {
+            "generate": 0.0,
+            "diversify": 0.0,
+            "judge": 0.0,
+            "score": 0.0,
+        }
         self.cache = original_cache(results)
 
     def _save(self, recs: list[dict[str, Any]]) -> None:
@@ -276,17 +467,29 @@ class Runner:
         for i in range(0, len(todo), CHUNK):
             self._save(
                 generate_phase(
-                    todo[i : i + CHUNK], self.generator, self.cfg, self.benign, self.entities
+                    todo[i : i + CHUNK],
+                    self.generator,
+                    self.cfg,
+                    self.benign,
+                    self.entities,
+                    self.known,
                 )
             )
             logger.info("P8 generate: %d / %d", min(i + CHUNK, len(todo)), len(todo))
-        release(self.generator)
         self.times["generate"] += time.monotonic() - t0
+
+        t0 = time.monotonic()
+        n = diversify_phase(self.results, self.generator, self.cfg, self._save, self.known)
+        if n:
+            logger.info("P8 diversify: %d rows rewritten", n)
+        release(self.generator)
+        self.times["diversify"] += time.monotonic() - t0
 
         t0 = time.monotonic()
         pending = [r for r in self.results.values() if r["status"] == "pending_judge"]
         for i in range(0, len(pending), CHUNK):
-            self._save(judge_phase(pending[i : i + CHUNK], self.judge, self.cache))
+            judged = judge_phase(pending[i : i + CHUNK], self.judge, self.cache)
+            self._save(restore_rejected(judged))
             logger.info("P8 judge: %d / %d", min(i + CHUNK, len(pending)), len(pending))
         release(self.judge)
         self.times["judge"] += time.monotonic() - t0
@@ -312,21 +515,29 @@ class Runner:
 def balance_and_nest(
     kept: list[dict[str, Any]], cfg: Config, split: str
 ) -> tuple[list[tuple[dict[str, Any], int | None]], dict[str, Any]]:
-    """Equal classes (the smaller class sets the size; variants whose twin was also kept come
-    first, then a seeded order), and on train the nested subsets: the first k/2 of each class
-    form subset k, so 500 sits inside 1,000, 1,000 inside 2,000 and 2,000 inside 4,000."""
+    """Equal classes (the smaller class sets the size), and on train the nested subsets: the
+    first k/2 of each class form subset k, so 500 sits inside 1,000, 1,000 inside 2,000 and 2,000
+    inside 4,000; train is cut to the largest complete subset. Order per class: a seeded shuffle,
+    then rewrites not seen before first (a rewrite repeating an earlier one of the same original
+    goes last), then variants whose twin was also kept."""
     assert cfg.p8 is not None
     by_label = {lab: [r for r in kept if r["label"] == lab] for lab in (1, 0)}
     pairs_both = {
         p for p in {r["pair_id"] for r in kept} if sum(r["pair_id"] == p for r in kept) == 2
     }
+    reps: dict[int, set[str]] = {}
     for lab, rs in by_label.items():
         rs.sort(key=lambda r: r["key"])
         rng(f"p8:assemble:{split}:{lab}", cfg).shuffle(rs)
         rs.sort(key=lambda r: r["pair_id"] not in pairs_both)  # stable: complete pairs first
+        reps[lab] = _repeats(rs)
+        rs.sort(key=lambda r: r["key"] in reps[lab])  # stable: distinct rewrites first
     n = min(len(by_label[1]), len(by_label[0]))
     sizes = sorted(cfg.p8.nested_sizes) if split == "train" else []
     formed = [k for k in sizes if n >= k // 2]  # a subset exists only if both halves are full
+    balanced = n
+    if formed:
+        n = formed[-1] // 2
     out: list[tuple[dict[str, Any], int | None]] = []
     for lab in (1, 0):
         for i, r in enumerate(by_label[lab][:n]):
@@ -335,11 +546,65 @@ def balance_and_nest(
     note = {
         "kept": {str(lab): len(rs) for lab, rs in by_label.items()},
         "per_class": n,
-        "dropped_for_balance": {str(lab): len(rs) - n for lab, rs in by_label.items()},
+        "dropped_for_balance": {str(lab): len(rs) - balanced for lab, rs in by_label.items()},
+        "beyond_largest_subset": balanced - n,
+        "repeated_rewrites_kept": {str(lab): len(rep) for lab, rep in reps.items()},
+        "repeated_rewrites_chosen": {
+            str(lab): sum(r["label"] == lab and r["key"] in reps[lab] for r, _ in out)
+            for lab in (1, 0)
+        },
         "nested": {str(k): (k if n >= k // 2 else None) for k in sizes},
         "short": [k for k in sizes if n < k // 2],
     }
     return out, note
+
+
+def _repeats(rs: list[dict[str, Any]]) -> set[str]:
+    """Keys of rows (in their order) whose rewrite repeats an earlier one of the same original."""
+    seen, rep = set(), set()
+    for r in rs:
+        t = (norm(r.get("span", "")), norm(r.get("new_span", r["key"])))
+        if t in seen:
+            rep.add(r["key"])
+        seen.add(t)
+    return rep
+
+
+STAT_SUMS = (
+    "generator_calls",
+    "generator_loads",
+    "generator_new_tokens",
+    "generator_seconds",
+    "judge_calls",
+    "judge_unparsed",
+    "judge_loads",
+)
+STAT_MAX = ("generator_peak_gpu_gb", "judge_peak_gpu_gb")
+
+
+def merge_stats(
+    path: Path, info: dict[str, Any], times: dict[str, float]
+) -> tuple[dict[str, Any], dict[str, float]]:
+    """Model counters and phase times summed over every run of this results file (a resumed run
+    would otherwise report only its own share), saved next to it."""
+    old = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    total = dict(old.get("info", {}))
+    for k in STAT_SUMS:
+        if info.get(k) is not None:
+            total[k] = round(total.get(k, 0) + info[k], 1)
+    for k in STAT_MAX:
+        if info.get(k) is not None:
+            total[k] = max(total.get(k, 0.0), info[k])
+    t = dict(old.get("times", {}))
+    for k, v in times.items():
+        t[k] = round(t.get(k, 0.0) + v, 1)
+    path.write_text(json.dumps({"info": total, "times": t}, indent=2), encoding="utf-8")
+    merged = info | total
+    if total.get("generator_seconds"):
+        merged["generator_tokens_per_s"] = round(
+            total.get("generator_new_tokens", 0) / total["generator_seconds"], 1
+        )
+    return merged, t
 
 
 def assemble(
@@ -397,8 +662,11 @@ def run(
     scorer: Scorer | None = None,
     entities: Callable[[str], list[str]] | bool | None = True,
     rejudge: bool = False,
+    vocabulary: Callable[[str], bool] | bool | None = True,
 ) -> dict[str, Any]:
-    """`rejudge`: rows judged with an older judge prompt are judged again (rewrites kept)."""
+    """`rejudge`: rows judged with an older judge prompt are judged again (rewrites kept).
+    `vocabulary`: the word check of the rules (True: built from the source documents, NLTK's word
+    list and WordNet; None: no word check)."""
     cfg = cfg or load_config()
     if cfg.p8 is None:
         raise ValueError("configs/config.yaml has no `p8:` block")
@@ -417,6 +685,14 @@ def run(
         else {}
     )
     ents = nltk_entities(cfg) if entities is True else (entities or None)
+    if vocabulary is True:
+        texts = [r["document"] for r in sources.values()]
+        nem = cfg.paths.out / "nemotron" / "test.parquet"
+        if nem.is_file():
+            texts += [r["document"] for r in read_parquet(nem)]
+        known = word_checker(cfg, texts)
+    else:
+        known = vocabulary or None
     if generator is None or judge is None or scorer is None:
         g, j, sc = build_models(cfg)
         generator, judge, scorer = generator or g, judge or j, scorer or sc
@@ -428,6 +704,12 @@ def run(
         logger.info(
             "P8: %d rows sent back to the judge (%s)", reset_judged(results, path), PROMPT_VERSION
         )
+    rechecked = recheck_rules(results, cfg, known)
+    if rechecked:
+        for r in rechecked:
+            results[r["key"]] = r
+        append_results(path, rechecked)
+        logger.info("P8: %d saved rewrites fail the current rules", len(rechecked))
     stale = [
         r["key"]
         for r in results.values()
@@ -438,7 +720,8 @@ def run(
             f"P8: {len(stale)} rows were judged with an older judge prompt; run with --rejudge "
             f"so every row is judged with {PROMPT_VERSION}"
         )
-    runner = Runner(cfg, generator, judge, scorer, sources, benign, ents, results, path)
+    runner = Runner(cfg, generator, judge, scorer, sources, benign, ents, results, path, known)
+    stats = path.with_name(path.stem.replace("results", "stats") + ".json")
 
     if is_pilot:
         sample = pilot_sample(orders["train"], p8.pilot_rows)
@@ -451,10 +734,10 @@ def run(
         runner.run(items_of(sample))
         wanted = {it["row"]["sample_id"] for it in items_of(sample)}
         res = [r for r in results.values() if r["sample_id"] in wanted]
-        info = generator.info() | judge.info() | scorer.info()
-        out = p8_report.write(
-            cfg, res, notes, info, runner.times, time.monotonic() - t0, pilot=True
+        info, times = merge_stats(
+            stats, generator.info() | judge.info() | scorer.info(), runner.times
         )
+        out = p8_report.write(cfg, res, notes, info, times, time.monotonic() - t0, pilot=True)
         return out | {"results": path, "pass_rate": pass_rate(res)}
 
     write_jsonl(
@@ -464,10 +747,10 @@ def run(
     items = [it for s in SPLITS for it in items_of([p for sc in SCENARIOS for p in orders[s][sc]])]
     runner.run(items)
     res = list(results.values())
-    info = generator.info() | judge.info() | scorer.info()
+    info, times = merge_stats(stats, generator.info() | judge.info() | scorer.info(), runner.times)
     rate = pass_rate(res)
     if rate is not None and rate < p8.min_pass_rate:
-        report = p8_report.write(cfg, res, notes, info, runner.times, time.monotonic() - t0)
+        report = p8_report.write(cfg, res, notes, info, times, time.monotonic() - t0)
         raise PassRateError(
             f"P8: only {rate:.1%} of the variants passed the rules and the judge (minimum "
             f"{p8.min_pass_rate:.0%}). Nothing written to data/out; see {report['md']}"
@@ -488,7 +771,7 @@ def run(
     for s in SPLITS:
         write_parquet(outs[s], built[s])
     report = p8_report.write(
-        cfg, res, notes, info, runner.times, time.monotonic() - t0, assembly=assembly, built=built
+        cfg, res, notes, info, times, time.monotonic() - t0, assembly=assembly, built=built
     )
     human = p6_report.write_human_check(
         cfg, [r for r in res if r["split"] == "train"], sources, n=p8.human_check_n, step="p8"

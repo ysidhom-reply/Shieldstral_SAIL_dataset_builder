@@ -110,13 +110,13 @@ p8:
     top_p: 0.8
     top_k: 20
     max_new_tokens: 256
-    batch_size: 48               # alone on the GPU: about 15 GB weights + cache
+    batch_size: 16               # 48 filled the 24 GB GPU with the longer diversify prompts (machine crashed twice)
   judge:                         # gpt-oss for training data (the test set gets another judge)
     model: openai/gpt-oss-20b
     revision: 6cee5e81ee83917806bbde320786a8fb61efebee
     path: models/gpt-oss-20b
     backend: transformers
-    batch_size: 16               # 32 filled the 24 GB GPU on long answers and slowed it ~5x
+    batch_size: 12               # 32 filled the 24 GB GPU and slowed it ~5x; 16 still peaked at 24.06 GB
     keep_loaded: true            # P8 frees it itself after its judge phase
     reasoning_effort: low
     max_tokens: 1024
@@ -133,8 +133,14 @@ p8:
   pilot_rows: 50
   expected_usable: 2600
   min_pass_rate: 0.70
-  nested_sizes: [500, 1000, 2000]
+  nested_sizes: [500, 1000, 2000]   # train is cut to the largest complete subset
   human_check_n: 80
+  # BIPIA reuses its attack texts, and Qwen tends to write the same rewrite of the same sentence:
+  # a repeated rewrite is written again (the existing ones shown), up to 3 tries per row, at most
+  # 2 rows of one original per round (rows sent together tend to write the same new rewrite).
+  diversify_rounds: 3
+  diversify_avoid: 24            # an original has up to ~23 rows: show all its rewrites
+  diversify_per_group: 2
 
 nemotron:
   repo_id: nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1   # CC BY 4.0, test only

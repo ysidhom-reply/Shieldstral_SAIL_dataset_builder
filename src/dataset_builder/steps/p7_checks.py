@@ -1314,8 +1314,8 @@ def check_training_variants(
             balance.append(f"{split}: {dict(n)}")
     nested = []
     train = [r for r in rows if r["split"] == "train"]
-    for r in train:
-        if r["nested_size"] is not None and r["nested_size"] not in sizes:
+    for r in train:  # train is cut to the largest complete subset: every row is in one
+        if r["nested_size"] not in sizes:
             nested.append(f"{r['sample_id']}: nested_size {r['nested_size']}")
     for k in sizes:
         sub = Counter(
