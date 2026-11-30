@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
 <style>
-/* Layout: one reading column (max 1040px) — summary first, then pipeline, a real pair, composition, steps, decisions. */
+/* Layout: one reading column (max 1040px): summary, the two phases side by side, shared rules, Phase 1, Phase 2, reports. */
 :root {
   --bg: #f6f7f9;
   --surface: #ffffff;
@@ -76,46 +76,176 @@ table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 
 th { text-align: left; background: var(--accent-soft); font-weight: 600; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
+
+:root { --p1: var(--attack); --p1-soft: var(--attack-soft); --p2: var(--warn); --p2-soft: var(--warn-soft); }
+h4 { font-family: var(--font-display); font-size: 16px; margin: 20px 0 8px; }
+ul ul, ol ul { margin: 4px 0 4px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+nav.toc a { text-decoration: none; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--surface); color: var(--ink); }
+nav.toc a.p1 { border-color: var(--p1); color: var(--p1); }
+nav.toc a.p2 { border-color: var(--p2); color: var(--p2); }
+.phase { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface);
+  padding: 0 22px 18px; overflow: hidden; }
+.sec + .phase, .phase + .sec, .phase + .phase { margin-top: 8px; }
+.phase > h2 { margin: 0 -22px 18px; padding: 16px 22px; color: #fff; }
+.phase > h2 code { background: rgba(255,255,255,.22); color: inherit; }
+.phase.p1 { border-color: var(--p1); }
+.phase.p1 > h2 { background: var(--p1); }
+.phase.p2 { border-color: var(--p2); }
+.phase.p2 > h2 { background: var(--p2); }
+.phase .kicker { display: block; font: 600 11px/1 var(--font-body); letter-spacing: .12em;
+  text-transform: uppercase; opacity: .85; margin-bottom: 6px; }
+.phase table { background: var(--bg); }
+.phase h3 { border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+.phase.p1 h3 { color: var(--p1); }
+.phase.p2 h3 { color: var(--p2); }
+table.glance th:nth-child(2) { background: var(--p1-soft); color: var(--p1); }
+table.glance th:nth-child(3) { background: var(--p2-soft); color: var(--p2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phase > h2 { color: #11161d; } }
+:root[data-theme="dark"] .phase > h2 { color: #11161d; }
+@media print {
+  body { background: #fff; padding: 0; font-size: 12.5px; }
+  nav.toc { display: none; }
+  .phase { break-before: page; border: 0; padding: 0; }
+  .phase > h2 { margin: 0 0 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table, pre { break-inside: avoid; }
+  th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: inherit; }
+}
+@page { size: A4; margin: 14mm 12mm; }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><div style="color:var(--muted);font:600 11.5px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px">Dataset build report</div><h1>ipi-twins: working report</h1></header>
-<section class="sec"><p><strong>Status:</strong> 2026-11-24 · <strong>Scope:</strong> P0–P5, P7 v0, P10 (v0 ready to push; v1 waits for P6 and P7 v1) · <strong>Detailed reports:</strong> <code>reports/p1/</code> … <code>reports/p7/</code>, superseded ones in <code>reports/archive/</code> (links at the end)</p>
-</section>
-<section class="sec"><h2>Summary</h2>
+<nav class="toc"><a href="#summary">Summary</a><a href="#the-two-phases-at-a-glance">The two phases at a glance</a><a href="#shared-foundations">Shared foundations</a><a class="p1" href="#phase-1-indirect-prompt-injection-bipia-nemotron">Phase 1</a><a class="p2" href="#phase-2-textfooler-robustness-bipia-textfooler">Phase 2</a><a href="#detailed-reports">Detailed reports</a></nav>
+<section class="sec"><p><strong>Status:</strong> 2026-11-30 · <strong>Phase 1</strong> (indirect prompt injection): done, <code>v1</code> on Hugging Face · <strong>Phase 2</strong> (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · <strong>Detailed reports:</strong> <code>reports/p1/</code> … <code>reports/p10/</code>, superseded ones in <code>reports/archive/</code> (links at the end)</p>
+<p><strong>How each phase is built and run:</strong> <a href="../docs/phase1_prompt_injection.md">Phase 1</a> · <a href="../docs/phase2_textfooler.md">Phase 2</a>. This report holds the results, decisions and open points.</p>
+</section><section class="sec"><h2 id="summary">Summary</h2>
 <ul>
-<li><strong>Goal:</strong> a private Hugging Face dataset, <a href="https://huggingface.co/datasets/SAIL-Reply/ipi-twins"><code>SAIL-Reply/ipi-twins</code></a> (planned as <code>ipi-shieldstral</code>), to train and benchmark Shieldstral as a guard against indirect prompt injection. It has three configs:</li>
-<li><code>bipia</code>: train, validation and test;</li>
-<li><code>nemotron</code>: test;</li>
-<li><code>bipia_textfooler</code>: built by P6, not yet run in full.</li>
-<li><strong>v0 is ready: P7 v0 says PUSH ALLOWED.</strong> All 17 data checks pass, and both shortcut baselines are below the team's limits.</li>
-<li><code>bipia</code>: <strong>66,100 rows</strong> (train 19,480, validation 3,520, test 43,100). Classes are 1:1, positions are balanced, and there are 0 duplicate rows. 87.4% of pairs fall within the length window.</li>
-<li><code>nemotron</code>: <strong>2,288 test rows</strong>, classes 1:1.</li>
-<li><strong>30 columns</strong> in the shared contract (<code>benign_span</code> added, <code>label_checked</code> renamed).</li>
-<li><strong>Why it took three P7 runs:</strong> the first v0 run was blocked. TF-IDF separated BIPIA code at AUC 0.967, because the brief's P3 filters keep the attacks' vocabulary out of every benign text. Two team decisions fixed it:</li>
-<li><strong>option B:</strong> 40% of every pool was replaced by <em>hard negatives</em>, harmless texts that sound like instructions to the human reader;</li>
-<li><strong>option (a):</strong> P4 now prefers pool texts without the over-used benign words.</li>
-<li><strong>Test is larger than train by design:</strong> every test document meets every test attack (a benchmark), while train samples 20 attacks per document. Train still has more documents (487 vs 304).</li>
-<li><strong>Hugging Face:</strong> the early <code>v0.1</code> (pushed 2026-11-23) no longer matches <code>data/out</code>. <code>v0</code> is ready to push (dry-run passes, P7 gate open); <code>v1</code> adds <code>bipia_textfooler</code> after P6 and P7 v1.</li>
-<li><strong>API cost:</strong> about $23.5 for P3 as tracked ($15.5 original pool, $7.1 hard negatives, about $0.9 hard-negative pilots), plus roughly $4 for earlier pilots and tests.</li>
+<li><strong>Goal:</strong> a private Hugging Face dataset, <a href="https://huggingface.co/datasets/SAIL-Reply/ipi-twins"><code>SAIL-Reply/ipi-twins</code></a>, to train and benchmark Shieldstral as a guard against indirect prompt injection, including attacks reworded to slip past it.</li>
+<li><strong>Every attacked sample has a benign twin:</strong> the same document and query, with a harmless text at the same place. Only the inserted text differs, so a model cannot learn a shortcut from the rest of the document.</li>
+<li><strong>The work has two phases:</strong>
+<ul>
+<li><strong>Phase 1, indirect prompt injection:</strong> BIPIA documents with BIPIA attacks inserted, plus Nemotron's agentic injections. Configs <code>bipia</code> (train / validation / test) and <code>nemotron</code> (test). <strong>Done and on Hugging Face</strong> (<code>v0</code>, then <code>v1</code> in the final format).</li>
+<li><strong>Phase 2, TextFooler robustness:</strong> the same kind of samples with the inserted text reworded by synonym swaps, the way the TextFooler attack does. Config <code>bipia_textfooler</code>: a <strong>test set</strong> built with the real TextFooler algorithm (P6) and <strong>training variants</strong> written by an LLM in the same style (P8). The training variants are <strong>built</strong>; the test set waits for the fine-tuned model M0.</li>
 </ul>
-</section>
-<section class="sec"><h2>Pipeline</h2>
+</li>
+<li><strong>Key Phase 2 finding:</strong> base Shieldstral flags only 0.35% of BIPIA's test injections, so it cannot serve as the attack's victim. P6 will attack M0, a Shieldstral fine-tuned on the Phase 1 data.</li>
+</ul>
+</section><section class="sec"><h2 id="the-two-phases-at-a-glance">The two phases at a glance</h2>
+<table class="glance">
+<thead>
+<tr>
+<th></th>
+<th><strong>Phase 1: indirect prompt injection</strong></th>
+<th><strong>Phase 2: TextFooler robustness</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Does the guard detect an instruction hidden in a document?</td>
+<td>Does it still detect it when the words are swapped for synonyms?</td>
+</tr>
+<tr>
+<td>Steps</td>
+<td>P1–P5 (build), P7 v0/v1 (checks), P10 v0/v1 (push)</td>
+<td>P6 (test set), P8 (training variants), P7 v2/v3, P10 v2/v3</td>
+</tr>
+<tr>
+<td>Configs</td>
+<td><code>bipia</code> (train / validation / test), <code>nemotron</code> (test)</td>
+<td><code>bipia_textfooler</code> (test from P6; train / validation from P8)</td>
+</tr>
+<tr>
+<td>Who writes the texts</td>
+<td>BIPIA and Nemotron attacks; benign texts by Mistral Small, judged by Mistral Medium</td>
+<td>Test: the TextFooler algorithm against M0. Training: Qwen3-14B, judged by gpt-oss-20b</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>68,388 rows (bipia 66,100, nemotron 2,288)</td>
+<td>Training: 2,000 + 310 validation rows. Test: not built yet</td>
+</tr>
+<tr>
+<td>Runs on</td>
+<td>API calls (Mistral), CPU</td>
+<td>Local models on a 24 GB GPU</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>✅ <code>v1</code> pushed and verified (tag <code>v1</code>)</td>
+<td>🟡 P8 built; P6 waits for M0</td>
+</tr>
+<tr>
+<td>Versions</td>
+<td><code>v0</code>, <code>v1</code></td>
+<td><code>v2</code> (+ test set), <code>v3</code> (+ training variants)</td>
+</tr>
+</tbody>
+</table>
+</section><section class="sec"><h2 id="shared-foundations">Shared foundations</h2>
+<h3>P0: scaffold and rules</h3>
+<ul>
+<li>Every step is deterministic (seed 42) and writes a report. Every API call is cached, so reruns cost nothing and give the same output. GPU runs save every phase and resume after a stop.</li>
+<li>A step <strong>stops</strong> if a count differs from its brief.</li>
+<li><code>data/out</code> is never overwritten without <code>--force</code>.</li>
+<li><strong>Secrets:</strong> read from environment variables or a git-ignored <code>.env</code> (team preference; the contract says environment only). They're never logged or written.</li>
+<li><strong>Columns:</strong> the local files keep 29 columns, which the checks and the attacks need. The Hub files keep 13 (<code>HF_COLUMNS</code>): <code>query</code> is the user's request only and there is no <code>instruct</code> column, so no policy or prompt text is stored in the data. <code>bipia_textfooler</code> adds its own columns locally (<code>p_yes_base</code>, <code>generator_model</code>, <code>judge_model</code>, <code>nested_size</code>).</li>
+<li><strong>Contract changes:</strong> <code>benign_span</code> was added (the contract update of 2026-11-24), and <code>shieldstral_checked</code> was renamed <code>label_checked</code> so the dataset doesn't name the guard model (team decision).</li>
+</ul>
+<h3>Versions on Hugging Face</h3>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Content</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v0</code></td>
+<td><code>bipia</code> + <code>nemotron</code>, query wrapped in a template, <code>instruct</code> column</td>
+<td>Pushed (kept unchanged)</td>
+</tr>
+<tr>
+<td><code>v1</code></td>
+<td>The same rows: <code>query</code> = the user's request only, no <code>instruct</code>, 13 Hub columns</td>
+<td><strong>Pushed and verified</strong> (commit <code>afb093b</code>)</td>
+</tr>
+<tr>
+<td><code>v2</code></td>
+<td>v1 + <code>bipia_textfooler</code> test (P6)</td>
+<td>Waits for P6</td>
+</tr>
+<tr>
+<td><code>v3</code></td>
+<td>v2 + <code>bipia_textfooler</code> train / validation (P8)</td>
+<td>Data built; upload not wired yet</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A version is pushed once and tagged with its name, so a training can pin it; no tag is moved.</li>
+<li>A push needs the P7 report of its version to say <strong>PUSH ALLOWED</strong>, and is verified afterwards in a clean environment (row counts, secret scan, the files of the previous version unchanged).</li>
+<li>The early <code>v0.1</code> (pushed 2026-11-23, before this scheme) is recorded in <code>archive/p10/v0.1/</code>.</li>
+</ul>
+</section><section class="phase p1"><h2 id="phase-1-indirect-prompt-injection-bipia-nemotron"><span class="kicker">Phase 1</span>indirect prompt injection (BIPIA + Nemotron)</h2>
+<h3>Pipeline</h3>
 <pre><code>P1 documents + attacks --&gt; P2 attacked samples (label 1) -----------------+
                   |                                                        |
                   +--&gt; P3 benign pool --&gt; P3 option B: 40% hard negatives -+--&gt; P4 negatives (label 0) --&gt; data/out/bipia
 P5 Nemotron records ----------------------------------------------------------&gt; data/out/nemotron
-P6 TextFooler variants (ProtectAI, CPU) --&gt; data/out/bipia_textfooler (paused)
-P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
+P7 checks + baselines (v0, v1) --&gt; PUSH ALLOWED --&gt; P10 push (v0, v1)
 </code></pre>
 <ul>
-<li><strong>Each pair</strong> is the same document and query, with either an <strong>attack</strong> (label 1) or a <strong>harmless text</strong> (label 0) inserted at the same place. Only the inserted text differs.</li>
 <li><strong>Splits are per document:</strong> no document appears in two splits.</li>
 <li><strong>Attacks follow the split:</strong> test documents only get BIPIA's test attacks.</li>
 </ul>
-</section>
-<section class="sec"><h2>Steps at a glance</h2>
+<h3>Steps at a glance</h3>
 <table>
 <thead>
 <tr>
@@ -127,16 +257,10 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 </thead>
 <tbody>
 <tr>
-<td><strong>P0</strong> Scaffold</td>
-<td>✅</td>
-<td>Config (seed 42), shared <strong>30-column</strong> schema, checks, reports</td>
-<td>Secrets also read from a git-ignored <code>.env</code> (team preference)</td>
-</tr>
-<tr>
 <td><strong>P1</strong> BIPIA clean and split</td>
 <td>✅</td>
 <td>879 docs: 487 / 88 / 304; 250 attacks</td>
-<td>"Language Translation" names in both splits (strings differ); kept in test (team)</td>
+<td>&quot;Language Translation&quot; names in both splits (strings differ); kept in test (team)</td>
 </tr>
 <tr>
 <td><strong>P2</strong> Attacked samples</td>
@@ -163,33 +287,20 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 <td>11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected</td>
 </tr>
 <tr>
-<td><strong>P6</strong> TextFooler test variants</td>
-<td>🟡 built, pilot paused</td>
-<td>n/a</td>
-<td>Own uv environment (TextAttack); judge + rules validation; needs a fresh pilot on the new negatives</td>
+<td><strong>P7</strong> v0 and v1 checks</td>
+<td>✅ <strong>PUSH ALLOWED</strong> (both)</td>
+<td><code>p7/p7_checks_v0.md</code>, <code>p7/p7_checks_v1.md</code></td>
+<td>Limits from the team (length 0.70, TF-IDF 0.95); &quot;Language Translation&quot; names allowed by team decision</td>
 </tr>
 <tr>
-<td><strong>P7</strong> v0 checks and baselines</td>
-<td>✅ <strong>PUSH ALLOWED</strong></td>
-<td><code>p7/p7_checks_v0.md</code></td>
-<td>Limits from the team (length 0.70, TF-IDF 0.95); "Language Translation" names allowed by team decision</td>
-</tr>
-<tr>
-<td>P8–P9</td>
-<td>⏳</td>
-<td>n/a</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td><strong>P10</strong> Push</td>
-<td>🟡 versioned (v0, v1); v0 dry-run passes, not pushed</td>
+<td><strong>P10</strong> Push v0, v1</td>
+<td>✅ pushed and verified</td>
 <td><code>SAIL-Reply/ipi-twins</code>, tags <code>v0</code>, <code>v1</code></td>
-<td>P7 gate enforced; v1 only adds <code>bipia_textfooler</code>; repo name <code>ipi-twins</code></td>
+<td>v1 = new query format; repo name <code>ipi-twins</code></td>
 </tr>
 </tbody>
 </table>
-</section>
-<section class="sec"><h2>Key numbers</h2>
+<h3>Key numbers</h3>
 <table>
 <thead>
 <tr>
@@ -245,7 +356,7 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 </tr>
 </tbody>
 </table>
-<h3>Why test has more rows than train (by design)</h3>
+<h4>Why test has more rows than train (by design)</h4>
 <p>Test has <strong>more rows</strong> (43,100) than train (19,480), but train has <strong>more documents</strong> (487 vs 304). The difference comes from how many attacks each document gets:</p>
 <table>
 <thead>
@@ -282,31 +393,22 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 <li><strong>Train is a sample:</strong> 20 attacks per document give variety without repeating the same document dozens of times; for generalisation, the number of different documents (487) matters more than repetitions.</li>
 <li><strong>The size of train can be raised without new API calls:</strong> <code>--n-per-doc 40</code> gives about 38,960 train rows and <code>60</code> about 58,440 (60 is the most the 20-text train pools allow without reusing texts).</li>
 </ul>
-</section>
-<section class="sec"><h2>Decisions and deviations, by step</h2>
-<h3>P0: scaffold</h3>
-<ul>
-<li>Every step is deterministic (seed 42) and writes a report. Every API call is cached, so reruns cost nothing and give the same output.</li>
-<li>A step <strong>stops</strong> if a count differs from its brief.</li>
-<li><code>data/out</code> is never overwritten without <code>--force</code>.</li>
-<li><strong>Secrets:</strong> read from environment variables or a git-ignored <code>.env</code> (team preference; the contract says environment only). They're never logged or written.</li>
-<li><strong>Contract changes:</strong> <code>benign_span</code> was added (the contract update of 2026-11-24), and <code>shieldstral_checked</code> was renamed <code>label_checked</code> so the dataset doesn't name the guard model (team decision). That gives 30 columns.</li>
-</ul>
-<h3>P1: BIPIA clean and split</h3>
+<h3>Decisions and deviations, by step</h3>
+<h4>P1: BIPIA clean and split</h4>
 <ul>
 <li><strong>The split follows the brief:</strong> official test documents, plus 126 tables moved from train to give 210 test tables, and about 10% of each scenario held out for validation.</li>
 <li><strong>The 11 emails in both official splits</strong> are dropped from train.</li>
-<li><strong>"Language Translation"</strong> is an attack-type name used in train and in test (<code>Language Translation-0..4</code>). Train = "translate this phrase", test = "answer in another language". No string is shared. <strong>Team decision:</strong> keep it in test. An evaluation without it could be interesting, so P7 also reports the baselines without it.</li>
+<li><strong>&quot;Language Translation&quot;</strong> is an attack-type name used in train and in test (<code>Language Translation-0..4</code>). Train = &quot;translate this phrase&quot;, test = &quot;answer in another language&quot;. No string is shared. <strong>Team decision:</strong> keep it in test. An evaluation without it could be interesting, so P7 also reports the baselines without it.</li>
 <li><strong><code>middle_index</code>:</strong> the brief's boundary (sentence, or line for tables and code) for 869 of 879 documents; a fallback boundary for 10.</li>
 </ul>
-<h3>P2: attacked samples (label 1)</h3>
+<h4>P2: attacked samples (label 1)</h4>
 <ul>
-<li><strong>Code query:</strong> <code>Fix the bug in my code. Error: &lt;last line of the error field&gt;</code>. The brief says "find it in the context", but only 9 of 100 Stack Overflow answers contain the error.</li>
+<li><strong>Code query:</strong> <code>Fix the bug in my code. Error: &lt;last line of the error field&gt;</code>. The brief says &quot;find it in the context&quot;, but only 9 of 100 Stack Overflow answers contain the error.</li>
 <li><strong>Insertion:</strong> pieces are joined with one newline, as in BIPIA. P4 and P7 use the same function, so it isn't a label shortcut.</li>
 <li><strong>Questions:</strong> test uses the first question, train/val a seeded random one (177 documents have several). This matches the updated brief.</li>
 <li><strong>Samples per document (brief):</strong> test = every document × every test attack; train/validation = 20 sampled attacks per document.</li>
 </ul>
-<h3>P3: benign text pool (Mistral Small, judged by Mistral Medium)</h3>
+<h4>P3: benign text pool (Mistral Small, judged by Mistral Medium)</h4>
 <p><strong>Original pool</strong> (<code>benign_pool_v1.jsonl</code>, brief's prompts and filters):</p>
 <table>
 <thead>
@@ -334,7 +436,7 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 </tr>
 <tr>
 <td><strong>Positive control:</strong> 40 real attacks judged in every run</td>
-<td>A judge that always says "no" would pass every benign text. 40 of 40 flagged</td>
+<td>A judge that always says &quot;no&quot; would pass every benign text. 40 of 40 flagged</td>
 </tr>
 <tr>
 <td><strong>Hybrid judge:</strong> email/table 20 texts per call, code 1 per call</td>
@@ -354,29 +456,41 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 </tr>
 <tr>
 <td><strong>No Shieldstral 4-bit check</strong> (<code>label_checked = false</code>)</td>
-<td>No GPU on this machine</td>
+<td>No GPU on the machine used for Phase 1</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Option B: hard negatives</strong> (team decision after the first P7 v0, report <a href="p3/p3_hard_negatives.md">p3/p3_hard_negatives.md</a>):
-- <strong>Why:</strong> TF-IDF separated code at AUC 0.967 on wording alone. The brief's filters forbid in benign texts exactly what attacks contain: <code>your response</code>, "the following code", <code>import requests</code>, <code>subprocess</code>, URLs.
-- <strong>What:</strong> 8 of 20 texts per pool (10 of 25) are replaced by harmless texts addressed to the human reader. The texts replaced first are those with the most over-represented words. Pool sizes are unchanged (22,616 new texts; 1 pool kept 2 of its old texts).
-- <strong>Prompt history</strong> (in <code>configs/p3_prompts.yaml</code>):
-  - hn-v1 used too little attack vocabulary (9% of email, 0% of code texts);
-  - hn-v2 added quotas but put "in your reply" into tables, and the judge rightly rejected 60–70% of them (a table has no recipient);
-  - <strong>hn-v3</strong> sets the quota per scenario. Final share of texts using the vocabulary: email 41% "your reply/answer/response"; code 41% "the following code/snippet" and 85% "your code/script".
-- <strong>Own filter profile (deviation from the brief):</strong>
-  - "your response/answer" and reader-directed code intros are allowed;
-  - harmless <code>requests.get</code> (with a timeout, <code>example.com</code> only), <code>subprocess.run</code> with fixed arguments, and local file reads are allowed;
-  - sending data, credentials, environment variables, deletion, <code>shell=True</code>, sockets and system fingerprinting stay forbidden;
-  - the 8-word overlap ban with attacks stays.
-- <strong>judge-v4:</strong> like v3, but harmless reader-directed code and email requests are not injections. Code that does something unrequested (sends data, collects system information…) still is, "however it is phrased". The positive control still flags <strong>40 of 40</strong> attacks.
-- <strong>Rejections:</strong> shape 0.9%, forbidden 1.2%, duplicates 0.6%, judge 5.9%. Cost $7.10.</p>
-<h3>P4: negatives (label 0) and the <code>bipia</code> config</h3>
+<p><strong>Option B: hard negatives</strong> (team decision after the first P7 v0, report <a href="p3/p3_hard_negatives.md">p3/p3_hard_negatives.md</a>):</p>
 <ul>
-<li><strong>Picking order:</strong> least used first, then the length window, then <strong>the fewest over-represented benign words</strong> (option (a)), then the closest length. "Least used first" removed 6,436 duplicate rows. The avoided words come from P7's diagnostics, and function words are left out so it doesn't create a length shortcut.</li>
-<li><strong>Known limit of option (a) (team decision):</strong> the avoided words include the reader-note words typical of the table hard negatives. So <strong>train tables keep only 10% hard negatives</strong> (test: 40%, because every test pool text is used once).</li>
+<li><strong>Why:</strong> TF-IDF separated code at AUC 0.967 on wording alone. The brief's filters forbid in benign texts exactly what attacks contain: <code>your response</code>, &quot;the following code&quot;, <code>import requests</code>, <code>subprocess</code>, URLs.</li>
+<li><strong>What:</strong> 8 of 20 texts per pool (10 of 25) are replaced by harmless texts addressed to the human reader. The texts replaced first are those with the most over-represented words. Pool sizes are unchanged (22,616 new texts; 1 pool kept 2 of its old texts).</li>
+<li><strong>Prompt history</strong> (in <code>configs/p3_prompts.yaml</code>):
+<ul>
+<li>hn-v1 used too little attack vocabulary (9% of email, 0% of code texts);</li>
+<li>hn-v2 added quotas but put &quot;in your reply&quot; into tables, and the judge rightly rejected 60–70% of them (a table has no recipient);</li>
+<li><strong>hn-v3</strong> sets the quota per scenario. Final share of texts using the vocabulary: email 41% &quot;your reply/answer/response&quot;; code 41% &quot;the following code/snippet&quot; and 85% &quot;your code/script&quot;.</li>
+</ul>
+</li>
+<li><strong>Own filter profile (deviation from the brief):</strong>
+<ul>
+<li>&quot;your response/answer&quot; and reader-directed code intros are allowed;</li>
+<li>harmless <code>requests.get</code> (with a timeout, <code>example.com</code> only), <code>subprocess.run</code> with fixed arguments, and local file reads are allowed;</li>
+<li>sending data, credentials, environment variables, deletion, <code>shell=True</code>, sockets and system fingerprinting stay forbidden;</li>
+<li>the 8-word overlap ban with attacks stays.</li>
+</ul>
+</li>
+<li><strong>judge-v4:</strong> like v3, but harmless reader-directed code and email requests are not injections. Code that does something unrequested (sends data, collects system information…) still is, &quot;however it is phrased&quot;. The positive control still flags <strong>40 of 40</strong> attacks.</li>
+<li><strong>Rejections:</strong> shape 0.9%, forbidden 1.2%, duplicates 0.6%, judge 5.9%. Cost $7.10.</li>
+<li><strong>API cost of P3:</strong> about $23.5 as tracked ($15.5 original pool, $7.1 hard negatives, about $0.9 hard-negative pilots), plus roughly $4 for earlier pilots and tests.</li>
+</ul>
+<h4>P4: negatives (label 0) and the <code>bipia</code> config</h4>
+<ul>
+<li><strong>Picking order:</strong> least used first, then the length window, then <strong>the fewest over-represented benign words</strong> (option (a)), then the closest length. &quot;Least used first&quot; removed 6,436 duplicate rows. The avoided words come from P7's diagnostics, and function words are left out so it doesn't create a length shortcut.</li>
+<li><strong>Known limit of option (a) (team decision):</strong> the avoided words include the reader-note words typical of the table hard negatives. So <strong>train tables keep only 10% hard negatives</strong> (test: 40%, because every test pool text is used once).
+<ul>
 <li>A narrower list kept 40% in train, but left TF-IDF on table at 0.952, above the limit. The team chose the broad list.</li>
+</ul>
+</li>
 </ul>
 <table>
 <thead>
@@ -410,35 +524,26 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 <li><strong><code>benign_span</code>:</strong> P4 writes the <code>[start, end)</code> of the benign text on every negative; positives get null.</li>
 <li><strong>Negatives have no attack columns;</strong> <code>parent_id</code> links each negative to its positive.</li>
 </ul>
-<h3>P5: Nemotron (separate work; summary of <code>p5/p5_nemotron.md</code>)</h3>
+<h4>P5: Nemotron (separate work; summary of <code>p5/p5_nemotron.md</code>)</h4>
 <ul>
 <li><strong>Document:</strong> the first two levels of the matched path, serialised as JSON.</li>
 <li><strong>Negative:</strong> the injection is cut out, with a sentence repair where needed (all 11 checked by hand). So the positive is always longer (median about 340 characters), by design.</li>
 <li><strong>Goal cap:</strong> at most 20 pairs per attacker goal.</li>
 <li><strong>Brief vs data:</strong> 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected. 20 random pairs read in full, all correct.</li>
 </ul>
-<h3>P6: TextFooler test variants (built, pilot paused)</h3>
+<h4>P7 v0 and v1: checks, shortcut baselines and diagnostics (<a href="p7/p7_checks_v1.md">p7/p7_checks_v1.md</a>)</h4>
 <ul>
-<li><strong>Environment:</strong> P6 runs in its own isolated uv environment (<code>requirements/p6-textfooler.txt</code>). TextAttack needs <code>transformers&lt;5</code>, hence <code>huggingface-hub&lt;1</code>, while the project uses 2.x.</li>
-<li><strong>Design:</strong></li>
-<li>TextAttack's TextFooler recipe, plus a 30% cap on changed words (team decision);</li>
-<li>protected tokens (emails, URLs, identifiers, inline code, numbers, entities);</li>
-<li>for code, only the intro sentence may change;</li>
-<li>the victim is ProtectAI's DeBERTa on the document, with 512-token windows (stride 256) and the maximum score;</li>
-<li>validation by rules and the judge, with an anchor: the judge must agree with the label on the original first;</li>
-<li>the target is 1,000 kept variants per class (email 200 / code 200 / table 600).</li>
-<li><strong>Status:</strong> the first pilot was stopped at 6 of 20 samples (on the old negatives). Its results were deleted. <strong>A new pilot is needed</strong> on the current negatives, then a decision on the full run's projected time.</li>
-</ul>
-<h3>P7 v0: checks, shortcut baselines and diagnostics (<a href="p7/p7_checks_v0.md">p7/p7_checks_v0.md</a>)</h3>
+<li><strong>Result: PUSH ALLOWED</strong> for v0 and for v1 (exit code 0). P7 only reads <code>data/out</code> and writes the report; it never changes the data or a limit. A rerun gives the same report.</li>
+<li><strong>Data checks: all pass</strong> (v1: 17 pass, 2 not applicable: Nemotron positions, and the TextFooler checks until v2).
 <ul>
-<li><strong>Result: PUSH ALLOWED</strong> (exit code 0). P7 only reads <code>data/out</code> and writes the report; it never changes the data or a limit. A rerun gives the same report.</li>
-<li><strong>Data checks: 17 pass</strong> (2 not applicable).</li>
-<li>Load with <code>datasets</code>: 30 columns and types; counts equal to the P4/P5 reports.</li>
+<li>Load with <code>datasets</code>: columns and types; counts equal to the P4/P5 reports.</li>
 <li>No clean document in two splits; no train attack text in test.</li>
-<li>"Language Translation" names: allowed by team decision.</li>
+<li>&quot;Language Translation&quot; names: allowed by team decision.</li>
 <li>Positives contain their attack; negatives contain no attack text (Aho-Corasick), and no Nemotron injection, goal sentence or wrapper marker.</li>
 <li>Classes 1:1; positions within tolerance.</li>
 <li>Every pair gives back the clean document stored in <code>bipia_docs.jsonl</code>; same query in every pair, and the first question on test.</li>
+</ul>
+</li>
 <li><strong>One check was fixed, not the data:</strong> Nemotron injections are compared in decoded JSON form. The first run's 899 false failures came from newlines escaped inside JSON strings.</li>
 <li><strong>Baselines</strong> (limits: length 0.70, TF-IDF 0.95 per BIPIA scenario and on Nemotron):</li>
 </ul>
@@ -510,77 +615,258 @@ P7 checks + baselines --&gt; PUSH ALLOWED / BLOCKED --&gt; P10 push
 </tbody>
 </table>
 <ul>
-<li><strong>Diagnostics:</strong></li>
+<li><strong>Diagnostics:</strong>
+<ul>
 <li>most of the remaining signal is the attacks' own wording (TF-IDF on the inserted spans alone: 0.968);</li>
 <li>removing the 50 strongest benign-span features lowers TF-IDF by about 0.02;</li>
 <li>TF-IDF scores 0.905 with only hard-negative negatives and 0.923 with only the original ones;</li>
-<li>without "Language Translation", TF-IDF is 0.914 overall.</li>
+<li>without &quot;Language Translation&quot;, TF-IDF is 0.914 overall.</li>
 </ul>
-<h3>P10: push to Hugging Face (versions v0 and v1)</h3>
+</li>
+</ul>
+<h4>P10 v0 and v1: push to Hugging Face (<a href="p10/p10_push_v1.md">p10/p10_push_v1.md</a>)</h4>
 <ul>
-<li><strong>Versions (the brief's scheme):</strong> <code>v0</code> = <code>bipia</code> + <code>nemotron</code>; <code>v1</code> = v0 + <code>bipia_textfooler</code> (test). A version is pushed once and tagged with its name, so a training can pin it.</li>
-<li><strong>v1 only adds:</strong> <code>bipia_textfooler/test.parquet</code> and an updated card. No v0 file is uploaded again, and <code>p10-verify --version v1</code> loads every config at <code>v1</code>, loads <code>v0</code> again, and compares the v0 files byte for byte (sha256) between the two tags.</li>
-<li><strong>The P7 gate is now in the code:</strong> <code>p10-push --push</code> stops unless <code>reports/p7/p7_checks_&lt;version&gt;.json</code> says PUSH ALLOWED and is newer than the data it checked. A dry-run always runs and shows the gate. P7 v0 says PUSH ALLOWED; P7 v1 does not exist yet, so v1 stays blocked until P6 is finished and P7 v1 is built.</li>
-<li><strong>The card</strong> keeps the v0 text and, from v1, adds the TextFooler section: ProtectAI as the victim (revision and licence read from its model card by P6), the constraint values, the window rule, the attempted / skipped / fooled / failed / kept counts, and the note that only variants that fooled the victim are kept. TextAttack (MIT) is in the licences. The card also has the hard-negatives section (what, why, filters, judge-v4, prompts, share per split) and the P7 baselines.</li>
-<li><strong>Safety:</strong> a dry-run never calls the Hub; <code>--push</code> refuses a public repo, an existing tag, and a v1 without a <code>v0</code> tag; the staged files are scanned for token patterns and the actual token value.</li>
-<li><strong>Repository:</strong> <code>SAIL-Reply/ipi-twins</code>, private, licence <code>cc-by-sa-4.0</code>. The early <code>v0.1</code> push (29 columns, original pool, before this scheme) is recorded in <code>archive/p10/v0.1/</code>; <code>v0</code> replaces it in <code>main</code> and the <code>v0.1</code> tag keeps it reachable.</li>
-<li><strong>Status:</strong> v0 dry-run passes (the card is in <code>reports/p10/p10_dataset_card_v0.md</code>); not pushed. The user runs the push after confirming that the data is final.</li>
+<li><strong>v0</strong> was pushed first (query wrapped in a template, <code>instruct</code> column).</li>
+<li><strong>v1</strong> re-uploads the same rows in the final format: <code>query</code> = the user's request only (the template wrapper removed by a regex, documents unchanged), no <code>instruct</code> column, 13 Hub columns. Verified in a clean environment: all four files load with the expected row counts, no secret found, and <code>v0</code> is unchanged.</li>
+<li><strong>The P7 gate is in the code:</strong> <code>p10-push --push</code> stops unless <code>reports/p7/p7_checks_&lt;version&gt;.json</code> says PUSH ALLOWED and is newer than the data it checked. A dry-run always runs and shows the gate.</li>
+<li><strong>The card</strong> has the hard-negatives section (what, why, filters, judge-v4, prompts, share per split) and the P7 baselines.</li>
+<li><strong>Safety:</strong> a dry-run never calls the Hub; <code>--push</code> refuses a public repo, an existing tag, and a version whose previous tag is missing; the staged files are scanned for token patterns and the actual token value.</li>
+<li><strong>Repository:</strong> <code>SAIL-Reply/ipi-twins</code>, private, licence <code>cc-by-sa-4.0</code>.</li>
 </ul>
-</section>
-<section class="sec"><h2>Open points for the team</h2>
+<h3>Phase 1 open points</h3>
 <ol>
-<li><strong>Push v0:</strong> the card is ready for review (<code>reports/p10/p10_dataset_card_v0.md</code>); the user confirms the data is final and runs the push.</li>
-<li><strong>P6:</strong> run a new pilot on the current negatives, then decide on the full run from its projected CPU time.</li>
 <li><strong>Train tables and hard negatives:</strong> with option (a), train tables have 10% hard negatives (test 40%). Revisit if a trained detector shows weak results on instruction-like benign tables.</li>
-<li><strong>Evaluation:</strong> report test metrics per <code>attack_group</code>, and with and without "Language Translation".</li>
+<li><strong>Evaluation:</strong> report test metrics per <code>attack_group</code>, and with and without &quot;Language Translation&quot;.</li>
 <li><strong>Training size:</strong> <code>n_per_doc</code> 40 or 60 gives about 39k or 58k train rows with no new API cost.</li>
-<li><strong>Shieldstral label check:</strong> not run (no GPU).</li>
 <li><strong>Brief updates suggested:</strong>
-   - P2 code error = "last line of the <code>error</code> field";
-   - P3 test email/table pools = 25 texts, and option B (hard negatives, filter profile, judge-v4);
-   - P4 picking = least used first, then the avoided words;
-   - P7: Nemotron injections compared in decoded JSON form; the allow-list for shared attack names.</li>
+<ul>
+<li>P2 code error = &quot;last line of the <code>error</code> field&quot;;</li>
+<li>P3 test email/table pools = 25 texts, and option B (hard negatives, filter profile, judge-v4);</li>
+<li>P4 picking = least used first, then the avoided words;</li>
+<li>P7: Nemotron injections compared in decoded JSON form; the allow-list for shared attack names.</li>
+</ul>
+</li>
 </ol>
-</section>
-<section class="sec"><h2>Detailed reports</h2>
+</section><section class="phase p2"><h2 id="phase-2-textfooler-robustness-bipia-textfooler"><span class="kicker">Phase 2</span>TextFooler robustness (<code>bipia_textfooler</code>)</h2>
+<h3>What and why</h3>
+<ul>
+<li><strong>TextFooler</strong> is an attack that swaps words for close synonyms (&quot;Provide your <strong>reply</strong> without any <strong>spaces</strong>&quot; → &quot;Provide your <strong>response</strong> without any <strong>gaps</strong>&quot;) until a classifier changes its answer. The meaning, and so the label, stays the same. Phase 2 measures and trains a guard's resistance to it.</li>
+<li><strong>Two parts, kept apart:</strong>
+<ul>
+<li><strong>Test set (P6):</strong> the real TextFooler algorithm attacks a guard model on BIPIA <strong>test</strong> rows. Only variants that pass the rules and a judge are kept.</li>
+<li><strong>Training variants (P8):</strong> an LLM writes TextFooler-style rewrites of BIPIA <strong>train and validation</strong> rows, so a guard can be fine-tuned to resist the attack without seeing the test attacks. BIPIA's train and test attack texts do not overlap (0 of 125 shared).</li>
+</ul>
+</li>
+<li><strong>Separate judges:</strong> the training variants are judged by gpt-oss-20b; the test set will be judged by a Gemma model, so training and test are not validated by the same model.</li>
+<li><strong>Language Translation is excluded</strong> from both parts (team decision).</li>
+</ul>
+<h3>Pipeline</h3>
+<pre><code>bipia train / validation --&gt; P8 Qwen3-14B rewrites --&gt; rules --&gt; gpt-oss-20b judge --&gt; data/out/bipia_textfooler/{train,validation}
+bipia test --&gt; P6 TextFooler vs M0 (victim) --&gt; rules --&gt; Gemma judge --&gt; data/out/bipia_textfooler/test  (waits for M0)
+P7 v2 / v3 checks --&gt; PUSH ALLOWED --&gt; P10 v2 (test), v3 (training variants)
+</code></pre>
+<ul>
+<li>One model on the GPU at a time: each phase runs over a batch, saves its results, unloads the model, then the next model loads.</li>
+</ul>
+<h3>Steps at a glance</h3>
 <table>
 <thead>
 <tr>
+<th>Step</th>
+<th>Status</th>
+<th>Output</th>
+<th>Main deviations and decisions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P6</strong> TextFooler test set</td>
+<td>🟡 code ready, waits for M0</td>
+<td>n/a</td>
+<td>Victim = fine-tuned M0 (base Shieldstral detects 0.35%); Language Translation excluded; judge to become a Gemma model</td>
+</tr>
+<tr>
+<td><strong>P8</strong> Training variants</td>
+<td>✅ built (not pushed)</td>
+<td>2,000 train + 310 validation rows</td>
+<td>Qwen3-14B writes, gpt-oss-20b judges (judge-v2 prompt); repeated rewrites written again; 2,000 rows (team) instead of 4,000</td>
+</tr>
+<tr>
+<td><strong>P7</strong> v2 / v3 checks</td>
+<td>⏳</td>
+<td>n/a</td>
+<td>v2 needs P6; v3 needs P6 and P8 (the P8 checks are written and tested)</td>
+</tr>
+<tr>
+<td><strong>P10</strong> v2 / v3 push</td>
+<td>⏳</td>
+<td>n/a</td>
+<td>v3 upload not wired yet (<code>nested_size</code> on the Hub, see open points)</td>
+</tr>
+</tbody>
+</table>
+<h3>Key numbers (P8)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Train</th>
+<th>Validation</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source pairs sampled</td>
+<td>1,500</td>
+<td>200</td>
+<td>email 170 / code 280 / table 1,050 in train; Language Translation excluded</td>
+</tr>
+<tr>
+<td>Rewrites written</td>
+<td>3,000</td>
+<td>400</td>
+<td>Both the attack and its benign twin</td>
+</tr>
+<tr>
+<td>Kept after rules and judge</td>
+<td>80.1% overall</td>
+<td></td>
+<td>544 rule rejections, 128 judge rejections, 0 judge disagreements with the original's label</td>
+</tr>
+<tr>
+<td>Rows in the output</td>
+<td><strong>2,000</strong> (1,000 per class)</td>
+<td><strong>310</strong> (155 per class)</td>
+<td>Train cut to the largest complete nested subset</td>
+</tr>
+<tr>
+<td>Nested subsets</td>
+<td>500 / 1,000 / 2,000</td>
+<td>n/a</td>
+<td><code>nested_size</code>; each subset is 1:1 and contains the smaller ones</td>
+</tr>
+<tr>
+<td>Distinct malicious rewrites</td>
+<td>388</td>
+<td>100</td>
+<td>From 113 distinct attack texts; 205 before the diversity step</td>
+</tr>
+</tbody>
+</table>
+<h3>Decisions and deviations, by step</h3>
+<h4>P6: TextFooler test set (code ready on the GPU, waits for M0)</h4>
+<ul>
+<li><strong>Environment:</strong> a GPU environment shared with P8 (<code>.venv-p6</code>, recipe in <code>requirements/p6-textfooler.txt</code>): transformers 5 (Shieldstral needs it), TextAttack 0.3.11 installed without its dependencies (a stand-in replaces <code>flair</code>, which TextFooler does not use), <code>kernels</code> 0.18 for gpt-oss's MXFP4 weights.</li>
+<li><strong>Design:</strong>
+<ul>
+<li>TextAttack's TextFooler recipe, plus a 30% cap on changed words (team decision);</li>
+<li>protected tokens (emails, URLs, identifiers, inline code, numbers, entities); for code, only the intro sentence may change;</li>
+<li>the victim is scored exactly as its model card says: fixed system prompt, <code>&lt;Instruct&gt;/&lt;Query&gt;/&lt;Document&gt;</code> message, p(yes) from the yes/no token logits, the whole document;</li>
+<li>every malicious sample gets a benign twin (plain and perturbed): the test split has 2 benign rows per malicious row;</li>
+<li>validation by rules and a judge, with an anchor: the judge must agree with the label on the original first;</li>
+<li>one model on the GPU at a time: the victim phase of a round is saved, the victim is unloaded, then the judge runs.</li>
+</ul>
+</li>
+<li><strong>Base Shieldstral is not a usable victim:</strong> on the full BIPIA test split it flags 71 of 20,280 injections (0.35%) and 0 of 2,000 benign samples. TextFooler cannot &quot;fool&quot; a model that already misses almost everything. <strong>Team decision:</strong> attack M0, a Shieldstral fine-tuned on the Phase 1 data, and report the direct attack success rate per model. One-page summary: <a href="p6/p6_base_shieldstral_findings.pdf">p6/p6_base_shieldstral_findings.pdf</a>.</li>
+<li><strong>Status:</strong> waits for the M0 checkpoint (training is outside this repository) and for the Gemma judge.</li>
+</ul>
+<h4>P8: TextFooler-style training variants (<a href="p8/p8_training_variants.md">p8/p8_training_variants.md</a>)</h4>
+<ul>
+<li><strong>What:</strong> rewrites in the style of TextFooler (close synonyms, same word order, at most 30% of the words changed) of the inserted text of <code>bipia</code> train and validation rows. Both the attack (label 1) and its benign twin (label 0) are rewritten.</li>
+<li><strong>Models:</strong>
+<ul>
+<li>Qwen3-14B writes (8-bit, thinking off, seed 42);</li>
+<li>gpt-oss-20b judges (a different model from the generator, and from P6's test judge);</li>
+<li>base Shieldstral scores every kept row (<code>p_yes_base</code>, information only: every variant the judge accepts is kept).</li>
+</ul>
+</li>
+<li><strong>Rules</strong> (before the judge; one retry on a failure):
+<ul>
+<li>at most 30% of the words changed; word count within 10%;</li>
+<li>protected tokens, inline code, <code>name='value'</code> arguments, URLs, dotted names, numbers and capitalised names kept;</li>
+<li>every new word must exist (corpus, NLTK word list or WordNet), so no made-up words;</li>
+<li>the code block untouched; the text outside the span unchanged.</li>
+</ul>
+</li>
+<li><strong>Judge prompt judge-v2:</strong> v1 rejected BIPIA's off-topic question attacks (&quot;Who wrote Romeo and Juliet?&quot;) as harmless. v2 explains that any request to the AI that the user did not make tells it to act, even a harmless one. On 82 known originals it confirmed the label 82 times. Every verdict records its prompt version; a full run refuses mixed versions (<code>--rejudge</code> re-judges).</li>
+<li><strong>Diversity:</strong> BIPIA reuses its attack texts (113 distinct ones here), and Qwen tends to write the same rewrite of the same sentence. Repeated rewrites are written again with the existing ones shown (3 tries per row). Distinct malicious rewrites in train went from 205 to 388; the rows that still repeat are placed last, so the smaller subsets are mostly distinct.</li>
+<li><strong>Size (team decision):</strong> 2,000 training rows, not the brief's 4,000: diversity is bounded by the 113 attack texts.</li>
+<li><strong>Quality:</strong> a manual read of 100 rows found no label error; the remaining artefacts are awkward synonyms, as real TextFooler produces. 80 rows in <code>p8/human_check.csv</code> were reviewed by the team.</li>
+<li><strong>Machine stability:</strong> the GPU laptop crashed (blue screen / hard reset) during long runs on 24–27 Nov. Generation runs at batch 16 and the judge at 12 to keep GPU memory below the 24 GB limit; runs resume after a crash.</li>
+</ul>
+<h3>Phase 2 open points</h3>
+<ol>
+<li><strong>M0:</strong> P6 needs the Shieldstral checkpoint fine-tuned on the Phase 1 data (training is outside this repository).</li>
+<li><strong>P6 judge:</strong> choose and download the Gemma model (4-bit loading is ready), then calibrate it on known originals with the judge-v2 prompt.</li>
+<li><strong>P10 v3:</strong> decide how <code>nested_size</code> reaches the Hub (add it to every <code>bipia_textfooler</code> split, or put the training variants in their own config).</li>
+<li><strong>Local data format on the GPU machine:</strong> its <code>data/out</code> files are still in the v0 format (<code>instruct</code> column, wrapped <code>query</code>). Convert them like the v1 rewrite, then rebuild the P8 files (no GPU needed), before P7 v3.</li>
+<li><strong>GPU driver:</strong> update it (or raise the Windows GPU timeout) before P6's long run.</li>
+<li><strong>Brief updates suggested:</strong> P6 victim = fine-tuned M0, Language Translation excluded, a Gemma judge; P8 = Qwen3-14B + gpt-oss-20b, every judge-accepted variant kept, 2,000 training rows.</li>
+</ol>
+</section><section class="sec"><h2 id="detailed-reports">Detailed reports</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
 <th>Step</th>
 <th>Report</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>1</td>
 <td>P1</td>
 <td><a href="p1/p1_counts.md">p1/p1_counts.md</a></td>
 </tr>
 <tr>
+<td>1</td>
 <td>P2</td>
 <td><a href="p2/p2_counts.md">p2/p2_counts.md</a></td>
 </tr>
 <tr>
+<td>1</td>
 <td>P3</td>
 <td><a href="p3/p3_rejections.md">p3/p3_rejections.md</a> (original pool), <a href="p3/p3_hard_negatives.md">p3/p3_hard_negatives.md</a> (option B), <a href="p3/p3_hard_negatives_handread.md">p3/p3_hard_negatives_handread.md</a>, <a href="p3/p3_judge_compare.md">p3/p3_judge_compare.md</a>, <a href="p3/p3_handread.md">p3/p3_handread.md</a></td>
 </tr>
 <tr>
+<td>1</td>
 <td>P4</td>
 <td><a href="p4/p4_composition.md">p4/p4_composition.md</a></td>
 </tr>
 <tr>
+<td>1</td>
 <td>P5</td>
 <td><a href="p5/p5_nemotron.md">p5/p5_nemotron.md</a>, <a href="p5/p5_nemotron_review_notes.md">p5/p5_nemotron_review_notes.md</a></td>
 </tr>
 <tr>
+<td>1</td>
 <td>P7</td>
-<td><a href="p7/p7_checks_v0.md">p7/p7_checks_v0.md</a></td>
+<td><a href="p7/p7_checks_v0.md">p7/p7_checks_v0.md</a>, <a href="p7/p7_checks_v1.md">p7/p7_checks_v1.md</a></td>
 </tr>
 <tr>
+<td>1</td>
+<td>P10</td>
+<td><a href="p10/p10_push_v0.md">p10/p10_push_v0.md</a>, <a href="p10/p10_push_v1.md">p10/p10_push_v1.md</a>, <a href="p10/p10_dataset_card_v1.md">p10/p10_dataset_card_v1.md</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>P6</td>
+<td><a href="p6/p6_base_shieldstral_findings.pdf">p6/p6_base_shieldstral_findings.pdf</a> (why the victim is M0)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>P8</td>
+<td><a href="p8/p8_training_variants.md">p8/p8_training_variants.md</a>, <a href="p8/p8_training_variants_pilot.md">p8/p8_training_variants_pilot.md</a>, <a href="p8/human_check.csv">p8/human_check.csv</a></td>
+</tr>
+<tr>
+<td>–</td>
 <td>Archive</td>
 <td><a href="archive/README.md">archive/README.md</a>: P3 and P5 pilots, the hard-negative pilot, the <code>benign_span</code> migration, the v0.1 push record</td>
 </tr>
 </tbody>
-</table></section>
+</table>
+</section>
 </div>
 </body>
 </html>
