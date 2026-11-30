@@ -5,7 +5,7 @@ import json
 import pytest
 
 from dataset_builder.io import read_parquet, write_parquet
-from dataset_builder.schema import Sample, TextFoolerSample, columns_for, instruct_text
+from dataset_builder.schema import Sample, TextFoolerSample, columns_for
 from dataset_builder.steps import p8_variants as p8
 from dataset_builder.steps.p6_judge import Verdict
 from dataset_builder.steps.p6_span import Span
@@ -38,7 +38,6 @@ def _pair(split, doc_i, k, scenario, cfg, group, position):
         split=split,
         source_split=split,
         scenario=scenario,
-        instruct=instruct_text(cfg),
         query="q",
         position=position,
         insert_index=len(head),

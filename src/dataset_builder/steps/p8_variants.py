@@ -37,7 +37,7 @@ from dataset_builder.io import (
     write_parquet,
 )
 from dataset_builder.reports import CountMismatchError
-from dataset_builder.schema import TextFoolerSample
+from dataset_builder.schema import TextFoolerSample, instruct_text
 from dataset_builder.steps import p6_report, p8_report
 from dataset_builder.steps.p6_judge import PROMPT_VERSION, Judge, build_judge
 from dataset_builder.steps.p6_sampling import SCENARIOS
@@ -347,13 +347,14 @@ def score_phase(
     sources: dict[str, dict[str, Any]],
     benign: dict[str, str],
     threshold: float,
+    instruct: str,
 ) -> list[dict[str, Any]]:
     """Base Shieldstral's p(yes) on every accepted variant (whole document, as in use)."""
     items = []
     for r in recs:
         row = sources[r["sample_id"]]
         span = locate_span(row, benign.get(row.get("benign_id") or ""))
-        items.append((row["instruct"], row["query"], span.document(r["new_span"])))
+        items.append((instruct, row["query"], span.document(r["new_span"])))
     for r, p in zip(recs, scorer.score(items) if items else [], strict=True):
         r["p_yes_base"] = p
         r["wrong"] = p < threshold if r["label"] == 1 else p >= threshold
@@ -503,7 +504,14 @@ class Runner:
         thr = self.cfg.textfooler.threshold
         for i in range(0, len(unscored), CHUNK):
             self._save(
-                score_phase(unscored[i : i + CHUNK], self.scorer, self.sources, self.benign, thr)
+                score_phase(
+                    unscored[i : i + CHUNK],
+                    self.scorer,
+                    self.sources,
+                    self.benign,
+                    thr,
+                    instruct_text(self.cfg),
+                )
             )
         release(self.scorer)
         self.times["score"] += time.monotonic() - t0
