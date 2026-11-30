@@ -10,7 +10,7 @@ the same place.
 |---|---|---|
 | `bipia` | train / validation / test | P1-P4 |
 | `nemotron` | test | P5 |
-| `bipia_textfooler` | test (train / validation later) | P6 (P8) |
+| `bipia_textfooler` | test (P6, pending); train / validation (P8, built) | P6, P8 |
 
 Progress, decisions and deviations: [reports/working_report.md](reports/working_report.md).
 
@@ -33,20 +33,27 @@ or written by the code:
 
 | Variable | Needed for |
 |---|---|
-| `MISTRAL_API_KEY` | P3 (write and judge benign texts) and P6 (judge the variants) |
+| `MISTRAL_API_KEY` | P3 only (write and judge benign texts). P6 and P8 use local models |
 | `HF_TOKEN` | P10 push and verify only (fine-grained, write access to `SAIL-Reply/ipi-twins`) |
 
 ### Environments
 
-- **Main environment** (`uv sync`): every step except P6.
-- **P6 environment:** TextAttack needs `transformers<5`, hence `huggingface-hub<1`, while the
-  project lock uses `huggingface-hub` 2.x (P5, P10). P6 therefore runs in its own isolated uv
-  environment, defined in [requirements/p6-textfooler.txt](requirements/p6-textfooler.txt):
+- **Main environment** (`uv sync`): every step except P6 and P8.
+- **GPU environment** (`.venv-p6`, git-ignored): P6 and P8 run local models on a CUDA GPU
+  (tested on a 24 GB RTX 5090 laptop). The build recipe and the version pins (transformers 5,
+  `kernels` for gpt-oss's MXFP4 weights, bitsandbytes, TextAttack without its dependencies) are
+  in [requirements/p6-textfooler.txt](requirements/p6-textfooler.txt). Then:
 
   ```bash
-  uv run --isolated --no-project --with-editable . \
-    --with-requirements requirements/p6-textfooler.txt dataset-builder p6-textfooler
+  .venv-p6/Scripts/dataset-builder --full p8-variants      # or p6-textfooler
   ```
+
+- **Models** (downloaded once into `models/`, git-ignored, at the revisions pinned in the
+  config): Shieldstral (P6 victim, P8 information score), gpt-oss-20b (judge), Qwen3-14B (P8
+  generator).
+- **Long GPU runs:** start them detached with their output in `logs/`, so a closed terminal does
+  not stop them. Every GPU phase saves its results as it goes, and a rerun resumes. Only one
+  model is on the GPU at a time.
 
 ## Layout
 
@@ -56,7 +63,9 @@ configs/
   p3_prompts.yaml       P3 prompts A/B, hard-negative prompts A-hn/B-hn, judges (versioned)
   p5_sentence_repairs.yaml  hand decisions for Nemotron mid-sentence cuts
 requirements/
-  p6-textfooler.txt     the isolated P6 environment (TextAttack, TensorFlow)
+  p6-textfooler.txt     the GPU environment of P6 and P8 (.venv-p6)
+models/                 local model weights (git-ignored)
+logs/                   logs of long runs (git-ignored)
 data/raw/               downloads: BIPIA, Nemotron, NLTK data (git-ignored)
 data/interim/           intermediate files and API caches (git-ignored)
 data/out/               final configs; never overwritten without --force (git-ignored)
@@ -104,11 +113,13 @@ uv run dataset-builder [--pilot | --full] [--force] [--config PATH] <command>
 | P3 option B: hard negatives | `p3-benign-pool --hard-negatives` (pilot), then `--full p3-benign-pool --hard-negatives` | replaces 40% of every pool in `benign_pool.jsonl` (original kept as `benign_pool_v1.jsonl`), `reports/p3/p3_hard_negatives.md` |
 | P4 BIPIA negatives + `bipia` config | `p4-bipia-assemble` (`--force` to overwrite) | `data/out/bipia/{train,validation,test}.parquet` (with `benign_span`), `data/interim/p4_pairs.jsonl`, `reports/p4/p4_composition.md` |
 | P5 Nemotron test set | `--full p5-nemotron` | `data/out/nemotron/test.parquet`, `reports/p5/p5_nemotron.md` |
-| P6 TextFooler test variants (P6 environment) | `p6-textfooler` (pilot, 20 samples), then `--full p6-textfooler` | `data/out/bipia_textfooler/test.parquet`, `data/interim/p6_results.jsonl` (resumable), `reports/p6/p6_textfooler.md` |
-| P7 checks and shortcut baselines | `p7-checks --version v1` (v2 with P6, v3 later) | `reports/p7/p7_checks_<version>.{md,json}`; exit 0 = PUSH ALLOWED, 1 = a data check failed, 2 = a baseline limit exceeded |
+| P6 TextFooler test variants (GPU environment) | `p6-textfooler` (pilot, 20 samples), then `--full p6-textfooler` | `data/out/bipia_textfooler/test.parquet`, `data/interim/p6_results.jsonl` (resumable), `reports/p6/p6_textfooler.md` |
+| P8 TextFooler-style training variants (GPU environment) | `p8-variants` (pilot, 50 rows), then `--full p8-variants` (`--rejudge` after a judge-prompt change) | `data/out/bipia_textfooler/{train,validation}.parquet`, `data/interim/p8_results.jsonl` (resumable), `reports/p8/p8_training_variants.md`, `reports/p8/human_check.csv` |
+| P7 checks and shortcut baselines | `p7-checks --version v1` (v2 needs P6, v3 needs P6 and P8) | `reports/p7/p7_checks_<version>.{md,json}`; exit 0 = PUSH ALLOWED, 1 = a data check failed, 2 = a baseline limit exceeded |
 | P10 push to Hugging Face (versions v0, v1, v2) | `p10-push --version v1` (dry-run), then `p10-push --push --version v1`, then `p10-verify --version v1`; v2 the same with `--version v2` | `data/interim/p10_stage/` (files this version adds + card), `reports/p10/p10_push_<version>.md`, `reports/p10/p10_dataset_card_<version>.md` |
 
-Every command is run as `uv run dataset-builder <command>` (P6: in the P6 environment, see above).
+Every command is run as `uv run dataset-builder <command>` (P6 and P8: in the GPU environment,
+see above). P10 v3 (the P8 files) is not wired yet: see the working report.
 
 P1 clones BIPIA into `data/raw/BIPIA` and checks it is at the commit pinned in
 `bipia.repo_commit`. Only data files are read; no BIPIA code is run.
@@ -120,8 +131,12 @@ nothing to `data/out`.
 
 ## Rules
 
-- No LLM perturbs text. Mistral Small only writes the benign texts (P3); Mistral Medium only
-  judges: the benign texts (P3) and the TextFooler variants (P6).
+- Who writes and who judges: Mistral Small writes the benign texts (P3) and Mistral Medium
+  judges them. P6's test variants come from the TextFooler algorithm only (no LLM writes them).
+  P8's training variants are written by Qwen3-14B and judged by gpt-oss-20b; P6's test set gets
+  a different judge (a Gemma model), so training and test are not validated by the same model.
+- P8 uses only `bipia` train and validation documents, P6 only test documents. BIPIA's train and
+  test attack texts do not overlap.
 - P3's original texts use the brief's filters. The hard negatives (option B) use a narrower
   profile (`p3.hard_negatives` in the config) and judge-v4; see the P3 reports.
 - Test documents get only BIPIA's test attacks. Train and validation documents get only the

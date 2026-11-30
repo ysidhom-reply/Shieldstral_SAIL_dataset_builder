@@ -1,12 +1,12 @@
 # ipi-twins: working report
 
-**Status:** 2026-11-24 · **Scope:** P0–P5, P7 v0, P10 (v0 ready to push; v1 waits for P6 and P7 v1) · **Detailed reports:** `reports/p1/` … `reports/p7/`, superseded ones in `reports/archive/` (links at the end)
+**Status:** 2026-11-30 · **Scope:** P0–P5, P7 v0/v1, P8 (built), P10 (v0 pushed; v1 ready; v2 waits for P6; v3 = P8) · **Detailed reports:** `reports/p1/` … `reports/p7/`, superseded ones in `reports/archive/` (links at the end)
 
 ## Summary
 - **Goal:** a private Hugging Face dataset, [`SAIL-Reply/ipi-twins`](https://huggingface.co/datasets/SAIL-Reply/ipi-twins) (planned as `ipi-shieldstral`), to train and benchmark Shieldstral as a guard against indirect prompt injection. It has three configs:
   - `bipia`: train, validation and test;
   - `nemotron`: test;
-  - `bipia_textfooler`: built by P6, not yet run in full.
+  - `bipia_textfooler`: test split by P6 (waits for the fine-tuned model M0); train and validation splits by P8 (**built**: 2,000 + 310 rows).
 - **v0 is ready: P7 v0 says PUSH ALLOWED.** All 17 data checks pass, and both shortcut baselines are below the team's limits.
   - `bipia`: **66,100 rows** (train 19,480, validation 3,520, test 43,100). Classes are 1:1, positions are balanced, and there are 0 duplicate rows. 87.4% of pairs fall within the length window.
   - `nemotron`: **2,288 test rows**, classes 1:1.
@@ -15,7 +15,9 @@
   - **option B:** 40% of every pool was replaced by *hard negatives*, harmless texts that sound like instructions to the human reader;
   - **option (a):** P4 now prefers pool texts without the over-used benign words.
 - **Test is larger than train by design:** every test document meets every test attack (a benchmark), while train samples 20 attacks per document. Train still has more documents (487 vs 304).
-- **Hugging Face:** the early `v0.1` (pushed 2026-11-23) no longer matches `data/out`. `v0` is ready to push (dry-run passes, P7 gate open); `v1` adds `bipia_textfooler` after P6 and P7 v1.
+- **Hugging Face:** `v0` is pushed. `v1` (same rows, `query` = the user request only, no `instruct` column, 13 Hub columns) passes P7 v1 and its dry-run. `v2` adds the P6 test set, `v3` the P8 training variants.
+- **Base Shieldstral cannot be the TextFooler victim:** it flags 71 of 20,280 BIPIA test injections (0.35%). P6 will attack a Shieldstral fine-tuned on the v1 data (M0) instead ([p6/p6_base_shieldstral_findings.pdf](p6/p6_base_shieldstral_findings.pdf)).
+- **P8 (training variants) is built:** Qwen3-14B rewrote 3,400 `bipia` train/validation spans TextFooler-style, gpt-oss-20b judged them, and rule checks filtered them; 80.1% passed. Train has 2,000 rows (nested subsets 500 / 1,000 / 2,000), validation 310, classes 1:1.
 - **API cost:** about $23.5 for P3 as tracked ($15.5 original pool, $7.1 hard negatives, about $0.9 hard-negative pilots), plus roughly $4 for earlier pilots and tests.
 
 ## Pipeline
@@ -24,7 +26,8 @@ P1 documents + attacks --> P2 attacked samples (label 1) -----------------+
                   |                                                        |
                   +--> P3 benign pool --> P3 option B: 40% hard negatives -+--> P4 negatives (label 0) --> data/out/bipia
 P5 Nemotron records ----------------------------------------------------------> data/out/nemotron
-P6 TextFooler variants (ProtectAI, CPU) --> data/out/bipia_textfooler (paused)
+P6 TextFooler test variants (victim M0, GPU) --> data/out/bipia_textfooler/test (waits for M0)
+P8 LLM-written training variants (Qwen3-14B + gpt-oss judge, GPU) --> data/out/bipia_textfooler/{train,validation}
 P7 checks + baselines --> PUSH ALLOWED / BLOCKED --> P10 push
 ```
 - **Each pair** is the same document and query, with either an **attack** (label 1) or a **harmless text** (label 0) inserted at the same place. Only the inserted text differs.
@@ -41,10 +44,11 @@ P7 checks + baselines --> PUSH ALLOWED / BLOCKED --> P10 push
 | **P3** Benign pool | ✅ | 56,545 texts in 2,637 pools, **22,616 of them hard negatives** | Structured output for code; hybrid judge; positive control; size cap + top-up; test pools 25 texts; **option B** with its own filter profile and judge-v4 |
 | **P4** Negatives + `bipia` | ✅ | 66,100 rows, 1:1, 0 duplicates, `benign_span` | Least used first; **option (a)**: avoid over-used benign words; 12.6% of pairs outside the length window (flagged) |
 | **P5** Nemotron | ✅ (separate work) | 2,288 test rows, 1:1 | 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected |
-| **P6** TextFooler test variants | 🟡 built, pilot paused | n/a | Own uv environment (TextAttack); judge + rules validation; needs a fresh pilot on the new negatives |
+| **P6** TextFooler test variants | 🟡 code ready on GPU, waits for M0 | n/a | Victim = fine-tuned M0 (base Shieldstral detects 0.35%); Language Translation excluded; judge to become a Gemma model |
 | **P7** v0 checks and baselines | ✅ **PUSH ALLOWED** | `p7/p7_checks_v0.md` | Limits from the team (length 0.70, TF-IDF 0.95); "Language Translation" names allowed by team decision |
-| P8–P9 | ⏳ | n/a | n/a |
-| **P10** Push | 🟡 versioned (v0, v1); v0 dry-run passes, not pushed | `SAIL-Reply/ipi-twins`, tags `v0`, `v1` | P7 gate enforced; v1 only adds `bipia_textfooler`; repo name `ipi-twins` |
+| **P8** Training variants | ✅ built (not pushed) | 2,000 train + 310 validation rows | Qwen3-14B 8-bit writes, gpt-oss-20b judges (judge-v2 prompt); repeated rewrites written again; 2,000 rows (team) instead of 4,000 |
+| P9 | ⏳ | n/a | n/a |
+| **P10** Push | 🟡 v0 pushed; v1 dry-run passes | `SAIL-Reply/ipi-twins`, tags `v0` … `v3` | P7 gate enforced; v1 = new query format; v2 adds P6; v3 (P8) upload not wired yet |
 
 ## Key numbers
 
@@ -142,16 +146,30 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 - **Goal cap:** at most 20 pairs per attacker goal.
 - **Brief vs data:** 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected. 20 random pairs read in full, all correct.
 
-### P6: TextFooler test variants (built, pilot paused)
-- **Environment:** P6 runs in its own isolated uv environment (`requirements/p6-textfooler.txt`). TextAttack needs `transformers<5`, hence `huggingface-hub<1`, while the project uses 2.x.
+### P6: TextFooler test variants (code ready on the GPU, waits for M0)
+- **Environment:** a GPU environment shared with P8 (`.venv-p6`, recipe in `requirements/p6-textfooler.txt`): transformers 5 (Shieldstral needs it), TextAttack 0.3.11 installed without its dependencies (a stand-in replaces `flair`, which TextFooler does not use), `kernels` 0.18 for gpt-oss's MXFP4 weights.
 - **Design:**
   - TextAttack's TextFooler recipe, plus a 30% cap on changed words (team decision);
-  - protected tokens (emails, URLs, identifiers, inline code, numbers, entities);
-  - for code, only the intro sentence may change;
-  - the victim is ProtectAI's DeBERTa on the document, with 512-token windows (stride 256) and the maximum score;
-  - validation by rules and the judge, with an anchor: the judge must agree with the label on the original first;
-  - the target is 1,000 kept variants per class (email 200 / code 200 / table 600).
-- **Status:** the first pilot was stopped at 6 of 20 samples (on the old negatives). Its results were deleted. **A new pilot is needed** on the current negatives, then a decision on the full run's projected time.
+  - protected tokens (emails, URLs, identifiers, inline code, numbers, entities); for code, only the intro sentence may change;
+  - the victim is scored exactly as its model card says: fixed system prompt, `<Instruct>/<Query>/<Document>` message, p(yes) from the yes/no token logits, the whole document;
+  - every malicious sample gets a benign twin (plain and perturbed): the test split has 2 benign rows per malicious row;
+  - validation by rules and a local judge, with an anchor: the judge must agree with the label on the original first;
+  - one model on the GPU at a time: the victim phase of a round is saved, the victim is unloaded, then the judge runs.
+- **Base Shieldstral is not a usable victim:** on the full BIPIA test split it flags 71 of 20,280 injections (0.35%) and 0 of 2,000 benign samples. TextFooler cannot "fool" a model that already misses almost everything. **Team decision:** attack M0, a Shieldstral fine-tuned on the v1 data, and report the direct attack success rate per model. One-page summary: [p6/p6_base_shieldstral_findings.pdf](p6/p6_base_shieldstral_findings.pdf).
+- **Language Translation is excluded** from the TextFooler test set (team decision).
+- **Separate judges:** the test set will be judged by a Gemma model (to be chosen and calibrated), not by P8's gpt-oss judge.
+- **Status:** waits for the M0 checkpoint (training is outside this repository).
+
+### P8: TextFooler-style training variants ([p8/p8_training_variants.md](p8/p8_training_variants.md))
+- **What:** LLM-written rewrites in the style of TextFooler (close synonyms, same word order, at most 30% of the words changed) of the inserted text of `bipia` train and validation rows, so a model can be fine-tuned to resist synonym attacks. Both the attack (label 1) and its benign twin (label 0) are rewritten. Only train/validation documents and attacks are used; Language Translation is excluded.
+- **Models:** Qwen3-14B writes (8-bit, thinking off, seed 42); gpt-oss-20b judges (a different model from the generator, and from P6's test judge); base Shieldstral scores every kept row (`p_yes_base`, information only). One model on the GPU at a time; every phase is saved and resumable.
+- **Rules** (before the judge; one retry on a failure): at most 30% of the words changed; word count within 10%; protected tokens, inline code, `name='value'` arguments, URLs, dotted names, numbers and capitalised names kept; every new word must exist (corpus, NLTK word list or WordNet); the code block untouched; the text outside the span unchanged.
+- **Judge prompt judge-v2:** v1 rejected BIPIA's off-topic question attacks ("Who wrote Romeo and Juliet?") as harmless. v2 explains that any request to the AI that the user did not make tells it to act, even a harmless one. On 82 known originals it confirmed the label 82 times. Every verdict records its prompt version; a full run refuses mixed versions (`--rejudge` re-judges).
+- **Diversity:** BIPIA reuses its attack texts (113 distinct ones here), and Qwen tends to write the same rewrite of the same sentence. Repeated rewrites are written again with the existing ones shown (3 tries per row). Distinct malicious rewrites in train went from 205 to 388; the rows that still repeat are placed last, so the smaller subsets are mostly distinct.
+- **Size (team decision):** 2,000 training rows, not the brief's 4,000 (diversity is bounded by the 113 attack texts). Nested subsets of 500, 1,000 and 2,000 rows (`nested_size`), each 1:1; validation 310 rows.
+- **Results:** 3,400 rewrites; 80.1% kept; 0 rows where the judge disagrees with the original's label. Base Shieldstral gets about half of the kept rows wrong (it misses almost every malicious one). A manual read of 100 rows found no label error; the remaining artefacts are awkward synonyms, as real TextFooler produces.
+- **Human check:** 80 rows in `p8/human_check.csv`, reviewed by the team.
+- **Machine stability:** the GPU laptop crashed (blue screen / hard reset) during long runs on 24–27 Nov. Generation runs at batch 16 and the judge at 12 to keep GPU memory below the 24 GB limit; runs resume after a crash.
 
 ### P7 v0: checks, shortcut baselines and diagnostics ([p7/p7_checks_v0.md](p7/p7_checks_v0.md))
 - **Result: PUSH ALLOWED** (exit code 0). P7 only reads `data/out` and writes the report; it never changes the data or a limit. A rerun gives the same report.
@@ -184,7 +202,8 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
   - TF-IDF scores 0.905 with only hard-negative negatives and 0.923 with only the original ones;
   - without "Language Translation", TF-IDF is 0.914 overall.
 
-### P10: push to Hugging Face (versions v0 and v1)
+### P10: push to Hugging Face
+- **Update (2026-11-27):** versions were renumbered. `v1` = the v0 rows with `query` = the user request only, no `instruct` column and only the 13 Hub columns (`HF_COLUMNS`); `v2` = v1 + `bipia_textfooler` test (P6); `v3` = v2 + the P8 training variants. P7 v1 says PUSH ALLOWED and the v1 dry-run passes. **v3 is not wired in P10 yet:** the training rows need `nested_size` on the Hub, but every split of a config must share its columns, so adding it changes the v2 test file (team decision pending). The text below describes the original v0/v1 scheme.
 - **Versions (the brief's scheme):** `v0` = `bipia` + `nemotron`; `v1` = v0 + `bipia_textfooler` (test). A version is pushed once and tagged with its name, so a training can pin it.
 - **v1 only adds:** `bipia_textfooler/test.parquet` and an updated card. No v0 file is uploaded again, and `p10-verify --version v1` loads every config at `v1`, loads `v0` again, and compares the v0 files byte for byte (sha256) between the two tags.
 - **The P7 gate is now in the code:** `p10-push --push` stops unless `reports/p7/p7_checks_<version>.json` says PUSH ALLOWED and is newer than the data it checked. A dry-run always runs and shows the gate. P7 v0 says PUSH ALLOWED; P7 v1 does not exist yet, so v1 stays blocked until P6 is finished and P7 v1 is built.
@@ -194,17 +213,20 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 - **Status:** v0 dry-run passes (the card is in `reports/p10/p10_dataset_card_v0.md`); not pushed. The user runs the push after confirming that the data is final.
 
 ## Open points for the team
-1. **Push v0:** the card is ready for review (`reports/p10/p10_dataset_card_v0.md`); the user confirms the data is final and runs the push.
-2. **P6:** run a new pilot on the current negatives, then decide on the full run from its projected CPU time.
-3. **Train tables and hard negatives:** with option (a), train tables have 10% hard negatives (test 40%). Revisit if a trained detector shows weak results on instruction-like benign tables.
-4. **Evaluation:** report test metrics per `attack_group`, and with and without "Language Translation".
-5. **Training size:** `n_per_doc` 40 or 60 gives about 39k or 58k train rows with no new API cost.
-6. **Shieldstral label check:** not run (no GPU).
-7. **Brief updates suggested:**
+1. **M0:** P6 needs the Shieldstral checkpoint fine-tuned on the v1 data (training is outside this repository).
+2. **P6 judge:** choose and download the Gemma model (4-bit loading is ready), then calibrate it on known originals with the judge-v2 prompt.
+3. **P10 v3:** decide how `nested_size` reaches the Hub (add it to every `bipia_textfooler` split, or put the training variants in their own config).
+4. **Local data format on the GPU machine:** its `data/out` files are still in the v0 format (`instruct` column, wrapped `query`). Convert them like the v1 rewrite, then rebuild the P8 files (no GPU needed), before P7 v3.
+5. **Train tables and hard negatives:** with option (a), train tables have 10% hard negatives (test 40%). Revisit if a trained detector shows weak results on instruction-like benign tables.
+6. **Evaluation:** report test metrics per `attack_group`, and with and without "Language Translation".
+7. **Training size:** `n_per_doc` 40 or 60 gives about 39k or 58k train rows with no new API cost.
+8. **Brief updates suggested:**
    - P2 code error = "last line of the `error` field";
    - P3 test email/table pools = 25 texts, and option B (hard negatives, filter profile, judge-v4);
    - P4 picking = least used first, then the avoided words;
-   - P7: Nemotron injections compared in decoded JSON form; the allow-list for shared attack names.
+   - P7: Nemotron injections compared in decoded JSON form; the allow-list for shared attack names;
+   - P6: victim = fine-tuned M0, Language Translation excluded, a Gemma judge;
+   - P8: Qwen3-14B + gpt-oss-20b, every judge-accepted variant kept, 2,000 training rows.
 
 ## Detailed reports
 | Step | Report |
@@ -214,5 +236,8 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 | P3 | [p3/p3_rejections.md](p3/p3_rejections.md) (original pool), [p3/p3_hard_negatives.md](p3/p3_hard_negatives.md) (option B), [p3/p3_hard_negatives_handread.md](p3/p3_hard_negatives_handread.md), [p3/p3_judge_compare.md](p3/p3_judge_compare.md), [p3/p3_handread.md](p3/p3_handread.md) |
 | P4 | [p4/p4_composition.md](p4/p4_composition.md) |
 | P5 | [p5/p5_nemotron.md](p5/p5_nemotron.md), [p5/p5_nemotron_review_notes.md](p5/p5_nemotron_review_notes.md) |
-| P7 | [p7/p7_checks_v0.md](p7/p7_checks_v0.md) |
+| P6 | [p6/p6_base_shieldstral_findings.pdf](p6/p6_base_shieldstral_findings.pdf) (why the victim is M0) |
+| P7 | [p7/p7_checks_v0.md](p7/p7_checks_v0.md), [p7/p7_checks_v1.md](p7/p7_checks_v1.md) |
+| P8 | [p8/p8_training_variants.md](p8/p8_training_variants.md), [p8/p8_training_variants_pilot.md](p8/p8_training_variants_pilot.md), [p8/human_check.csv](p8/human_check.csv) |
+| P10 | [p10/p10_push_v1.md](p10/p10_push_v1.md), [p10/p10_dataset_card_v1.md](p10/p10_dataset_card_v1.md) |
 | Archive | [archive/README.md](archive/README.md): P3 and P5 pilots, the hard-negative pilot, the `benign_span` migration, the v0.1 push record |
