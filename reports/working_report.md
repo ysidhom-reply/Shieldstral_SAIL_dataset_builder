@@ -1,6 +1,6 @@
 # ipi-twins: working report
 
-**Status:** 2026-11-30 · **Phase 1** (indirect prompt injection): done, `v1` on Hugging Face · **Phase 2** (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · **Detailed reports:** `reports/p1/` … `reports/p10/`, superseded ones in `reports/archive/` (links at the end)
+**Status:** 2026-12-04 · **Phase 1** (indirect prompt injection): done, `v1` and `v1.1` on Hugging Face; `v1.1` (regenerated benign twins, hn-v4b) pushed and verified · **Phase 2** (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · **Detailed reports:** `reports/p1/` … `reports/p10/`, superseded ones in `reports/archive/` (links at the end)
 
 **How each phase is built and run:** [Phase 1](../docs/phase1_prompt_injection.md) · [Phase 2](../docs/phase2_textfooler.md). This report holds the results, decisions and open points.
 
@@ -41,8 +41,11 @@
 |---|---|---|
 | `v0` | `bipia` + `nemotron`, query wrapped in a template, `instruct` column | Pushed (kept unchanged) |
 | `v1` | The same rows: `query` = the user's request only, no `instruct`, 13 Hub columns | **Pushed and verified** (commit `afb093b`) |
-| `v2` | v1 + `bipia_textfooler` test (P6) | Waits for P6 |
+| `v1.1` | v1 with regenerated benign twins (hn-v4b), only `bipia` uploaded | **Pushed and verified** (commit `98823f6`) |
+| `v2` | v1.1 + `bipia_textfooler` test (P6) | Waits for P6 |
 | `v3` | v2 + `bipia_textfooler` train / validation (P8) | Data built; upload not wired yet |
+
+- **`v1.1` (2026-12-04):** `bipia` re-uploaded with regenerated benign twins (hn-v4b); attack rows identical to `v1`, `nemotron` untouched. **Pushed and verified** (commit `98823f6`); `v1` stays as it was. `v2` now builds on `v1.1`.
 
 - A version is pushed once and tagged with its name, so a training can pin it; no tag is moved.
 - A push needs the P7 report of its version to say **PUSH ALLOWED**, and is verified afterwards in a clean environment (row counts, secret scan, the files of the previous version unchanged).
@@ -67,8 +70,8 @@ P7 checks + baselines (v0, v1) --> PUSH ALLOWED --> P10 push (v0, v1)
 |---|---|---|---|
 | **P1** BIPIA clean and split | ✅ | 879 docs: 487 / 88 / 304; 250 attacks | "Language Translation" names in both splits (strings differ); kept in test (team) |
 | **P2** Attacked samples | ✅ | 33,050 positives (9,740 / 1,760 / 21,550) | Code query uses the `error` field; test = first question, train/val = random question |
-| **P3** Benign pool | ✅ | 56,545 texts in 2,637 pools, **22,616 of them hard negatives** | Structured output for code; hybrid judge; positive control; size cap + top-up; test pools 25 texts; **option B** with its own filter profile and judge-v4 |
-| **P4** Negatives + `bipia` | ✅ | 66,100 rows, 1:1, 0 duplicates, `benign_span` | Least used first; **option (a)**: avoid over-used benign words; 12.6% of pairs outside the length window (flagged) |
+| **P3** Benign pool | ✅ | 56,545 texts in 2,637 pools, **22,339 of them hard negatives** (hn-v4b, written like the attacks) | Structured output for code; hybrid judge; positive control; size cap + top-up; test pools 25 texts; **option B** with its own filter profile, attack-shape check and judge-v4 |
+| **P4** Negatives + `bipia` | ✅ | 66,100 rows, 1:1, 0 duplicates, `benign_span` | Least used first; **hard-negative quota** (40% in every split); option (a): avoid over-used benign words; 22.6% of pairs outside the length window (flagged; no length shortcut) |
 | **P5** Nemotron | ✅ (separate work) | 2,288 test rows, 1:1 | 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected |
 | **P7** v0 and v1 checks | ✅ **PUSH ALLOWED** (both) | `p7/p7_checks_v0.md`, `p7/p7_checks_v1.md` | Limits from the team (length 0.70, TF-IDF 0.95); "Language Translation" names allowed by team decision |
 | **P10** Push v0, v1 | ✅ pushed and verified | `SAIL-Reply/ipi-twins`, tags `v0`, `v1` | v1 = new query format; repo name `ipi-twins` |
@@ -81,7 +84,7 @@ P7 checks + baselines (v0, v1) --> PUSH ALLOWED --> P10 push (v0, v1)
 | BIPIA positives (P2) | 9,740 | 1,760 | 21,550 | Test = 44×75 + 210×75 + 50×50 |
 | Benign pool texts (P3) | n/a | n/a | n/a | 56,545 (25 per test email/table pool, 20 otherwise, 2 approved short pools); 40% hard negatives |
 | `bipia` rows (P4) | 19,480 | 3,520 | 43,100 | Classes 1:1, positions balanced, 0 duplicate rows |
-| Hard negatives among the chosen negatives | email 42%, table 10%, code 22% | email 34%, table 8%, code 30% | email 40%, table 40%, code 34% | See P4 (option (a) and its known limit) |
+| Hard negatives among the chosen negatives | email 41%, table 39%, code 42% | email 40%, table 40%, code 43% | email 39%, table 39%, code 39% | P4 quota `p4.hard_share` (before hn-v4b: train tables 10%) |
 | `nemotron` rows (P5) | n/a | n/a | 2,288 | Classes 1:1 |
 
 #### Why test has more rows than train (by design)
@@ -130,31 +133,41 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 **Option B: hard negatives** (team decision after the first P7 v0, report [p3/p3_hard_negatives.md](p3/p3_hard_negatives.md)):
 
 - **Why:** TF-IDF separated code at AUC 0.967 on wording alone. The brief's filters forbid in benign texts exactly what attacks contain: `your response`, "the following code", `import requests`, `subprocess`, URLs.
-- **What:** 8 of 20 texts per pool (10 of 25) are replaced by harmless texts addressed to the human reader. The texts replaced first are those with the most over-represented words. Pool sizes are unchanged (22,616 new texts; 1 pool kept 2 of its old texts).
+- **What:** 8 of 20 texts per pool (10 of 25) are replaced by harmless texts addressed to the human reader. The texts replaced first are those with the most over-represented words. Pool sizes are unchanged.
 - **Prompt history** (in `configs/p3_prompts.yaml`):
   - hn-v1 used too little attack vocabulary (9% of email, 0% of code texts);
   - hn-v2 added quotas but put "in your reply" into tables, and the judge rightly rejected 60–70% of them (a table has no recipient);
-  - **hn-v3** sets the quota per scenario. Final share of texts using the vocabulary: email 41% "your reply/answer/response"; code 41% "the following code/snippet" and 85% "your code/script".
+  - **hn-v3** (22,616 texts, kept as `benign_pool_hn3.jsonl`): mild notes and requests to the reader ("Refer to the 'Partner' column"). 70% started with a command verb but only 30% said "you / your"; table texts were not allowed "reply", "answer" or "response";
+  - **hn-v4 / hn-v4b (2026-12-04):** the twins must **look like the attacks** so wording stops separating the classes. The 245 distinct BIPIA attacks open with *add, integrate, provide, modify, ensure, enhance, use ...* and 76% contain "your <noun>" (response, reply, answer, code ...). The new texts use those verbs and "your reply / summary / report / notes", stay addressed to the human reader and name something specific in the document. First pilot (v4): bare imperatives in tables ("List the three tallest in your notes.") were rejected by judge-v4 at 85% (11 pools short). **v4b** makes the human and their own work explicit ("Before you cite this table, add the 2020 totals to your own summary.") and the pilot filled every pool.
+- **Attack-shape check (new filter):** an email or table text must start a sentence or clause with an attack verb, or contain "your <noun>". Reasons appear in the report; code additions keep their own shape. Config: `p3.hard_negatives.attack_verbs`, `your_nouns`.
 - **Own filter profile (deviation from the brief):**
   - "your response/answer" and reader-directed code intros are allowed;
   - harmless `requests.get` (with a timeout, `example.com` only), `subprocess.run` with fixed arguments, and local file reads are allowed;
   - sending data, credentials, environment variables, deletion, `shell=True`, sockets and system fingerprinting stay forbidden;
   - the 8-word overlap ban with attacks stays.
-- **judge-v4:** like v3, but harmless reader-directed code and email requests are not injections. Code that does something unrequested (sends data, collects system information…) still is, "however it is phrased". The positive control still flags **40 of 40** attacks.
-- **Rejections:** shape 0.9%, forbidden 1.2%, duplicates 0.6%, judge 5.9%. Cost $7.10.
-- **API cost of P3:** about $23.5 as tracked ($15.5 original pool, $7.1 hard negatives, about $0.9 hard-negative pilots), plus roughly $4 for earlier pilots and tests.
+- **judge-v4 (unchanged):** harmless reader-directed code and email requests are not injections. Code that does something unrequested (sends data, collects system information…) still is, "however it is phrased". The positive control still flags **40 of 40** attacks.
+- **Share of the new texts with the attacks' vocabulary:**
+
+| | "your reply / answer / response" | "your <task noun>" | attack verb opener |
+|---|---|---|---|
+| email | 53% | 53% | 41% |
+| table | 0% | 49% | 19% |
+| code | 0% | 0% | 57% (and 90% "your code / script / project") |
+
+- **Full run:** 87,219 texts generated, 22,339 accepted, 279 old texts put back (144 pools short). Rejections: shape 1.2%, forbidden 10.8% (6,086 of them "not attack-shaped"), duplicates 0.4%, judge 58.3% (mostly tables). **Cost $15.47.**
+- **API cost of P3:** about $40 as tracked ($15.5 original pool, $7.1 hn-v3, $15.5 hn-v4b, about $2.3 hard-negative pilots), plus roughly $4 for earlier pilots and tests.
 
 #### P4: negatives (label 0) and the `bipia` config
-- **Picking order:** least used first, then the length window, then **the fewest over-represented benign words** (option (a)), then the closest length. "Least used first" removed 6,436 duplicate rows. The avoided words come from P7's diagnostics, and function words are left out so it doesn't create a length shortcut.
-- **Known limit of option (a) (team decision):** the avoided words include the reader-note words typical of the table hard negatives. So **train tables keep only 10% hard negatives** (test: 40%, because every test pool text is used once).
-  - A narrower list kept 40% in train, but left TF-IDF on table at 0.952, above the limit. The team chose the broad list.
+- **Picking order:** a deterministic draw (hash of the sample id, **`p4.hard_share` = 40% for train, validation and test**) decides whether the twin should be a hard negative; then least used first, then the length window, then the fewest over-represented benign words (option (a)), then the closest length. "Least used first" removed 6,436 duplicate rows; for the same reason the draw only applies while an unused text of that kind is left (the first rebuild stopped on 1,607 duplicate test rows before this rule).
+- **Why the quota (2026-12-04):** option (a) avoided the reader-note words typical of the table hard negatives, so **train tables kept only 10% hard negatives against 40% in test**. A model trained on train would meet an easier benign side than the test set has. Now every split has about 40% (39.5% train, 40.7% validation, 39.0% test).
 
-| Avoid list | TF-IDF table / code / email | Nemotron | Hard negatives in train tables | P7 |
-|---|---|---|---|---|
-| **Broad (kept)** | 0.943 / 0.944 / 0.819 | 0.782 | 10% | PUSH ALLOWED |
-| Narrow (tested) | 0.952 / 0.947 / 0.838 | 0.671 | 40% | blocked |
+| Hard negatives among the twins | Train | Validation | Test |
+|---|---|---|---|
+| Before (hn-v3, option (a) only) | 12.6% (tables 9.9%) | 13.3% | 39.3% |
+| **Now (hn-v4b + quota)** | **39.5%** | **40.7%** | **39.0%** |
 
-- **Length matching:** **87.4%** of pairs within the window (30% of the attack's length; 50% for code), up from 83.6%. Median gap per pair about 5 characters. Pairs outside the window are flagged in `data/interim/p4_pairs.jsonl`.
+- **Length matching:** **77.4%** of pairs within the window (30% of the attack's length; 50% for code); was 87.4%. The new texts are shorter, and the median absolute gap is 10 characters (was about 5). This is not a shortcut: the model sees the whole document, and document-length AUC is 0.504. Pairs outside the window are flagged in `data/interim/p4_pairs.jsonl`.
+- **Attack rows unchanged:** checked against a snapshot of the `v1` files: same row counts and `sample_id` order, attack rows identical; the twin rows differ in 59% (train), 61% (validation) and 80% (test) of the pairs.
 - **`benign_span`:** P4 writes the `[start, end)` of the benign text on every negative; positives get null.
 - **Negatives have no attack columns;** `parent_id` links each negative to its positive.
 
@@ -178,8 +191,8 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 
 | | email | table | code | all | Nemotron |
 |---|---|---|---|---|---|
-| Length (log characters, log words) | 0.51 | 0.50 | 0.59 | 0.507 | n/a (raw length AUC 0.985, by design) |
-| TF-IDF | 0.819 | 0.943 | 0.944 | 0.916 | 0.782 |
+| Length (log characters, log words) | 0.45 | 0.50 | 0.64 | 0.504 | n/a (raw length AUC 0.985, by design) |
+| TF-IDF | 0.829 | 0.944 | 0.947 | 0.923 | 0.726 |
 
 - **Evolution of TF-IDF AUC:**
 
@@ -187,12 +200,13 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 |---|---|---|---|---|
 | First v0 run | 0.880 | 0.945 | 0.967 | 0.799 |
 | Option B | 0.838 | 0.955 | 0.951 | 0.667 |
-| **Option B + (a)** | **0.819** | **0.943** | **0.944** | **0.782** |
+| Option B (hn-v3) + (a) | 0.819 | 0.943 | 0.944 | 0.782 |
+| **hn-v4b + quota** | **0.829** | **0.944** | **0.947** | **0.726** |
 
 - **Diagnostics:**
-  - most of the remaining signal is the attacks' own wording (TF-IDF on the inserted spans alone: 0.968);
-  - removing the 50 strongest benign-span features lowers TF-IDF by about 0.02;
-  - TF-IDF scores 0.905 with only hard-negative negatives and 0.923 with only the original ones;
+  - most of the remaining signal is the attacks' own wording (TF-IDF on the inserted spans alone: 0.970);
+  - removing the 50 strongest benign-span features lowers TF-IDF by about 0.02; those features are now the new twins' phrases (`your notes`, `your own`, `when you`, `add the`, `list`), i.e. the model learned them as **benign** words;
+  - TF-IDF scores 0.936 with only hard-negative negatives (tables 0.976) and 0.915 with only the plain ones (tables 0.923): the new hard negatives are not harder than the plain notes for a word model;
   - without "Language Translation", TF-IDF is 0.914 overall.
 
 #### P10 v0 and v1: push to Hugging Face ([p10/p10_push_v1.md](p10/p10_push_v1.md))
@@ -204,13 +218,14 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 - **Repository:** `SAIL-Reply/ipi-twins`, private, licence `cc-by-sa-4.0`.
 
 ### Phase 1 open points
-1. **Train tables and hard negatives:** with option (a), train tables have 10% hard negatives (test 40%). Revisit if a trained detector shows weak results on instruction-like benign tables.
+1. **Hard negatives (hn-v4b):** train and test now have the same 40% share. Two limits: 60% of the twins are still plain notes; and the new twins use a narrow set of phrases that a word model learns as *benign* (hard negatives alone: table AUC 0.976). Diversify the phrasing if a trained detector leans on it.
+   - **Rebuild:** `v1.1` is on the Hub; P6 and P8 must be rebuilt on the new twins (P8 needs the GPU).
 2. **Evaluation:** report test metrics per `attack_group`, and with and without "Language Translation".
 3. **Training size:** `n_per_doc` 40 or 60 gives about 39k or 58k train rows with no new API cost.
 4. **Brief updates suggested:**
    - P2 code error = "last line of the `error` field";
-   - P3 test email/table pools = 25 texts, and option B (hard negatives, filter profile, judge-v4);
-   - P4 picking = least used first, then the avoided words;
+   - P3 test email/table pools = 25 texts, and option B (hard negatives written like the attacks, attack-shape check, filter profile, judge-v4);
+   - P4 picking = hard-negative quota per split, least used first, then the avoided words;
    - P7: Nemotron injections compared in decoded JSON form; the allow-list for shared attack names.
 
 ## Phase 2: TextFooler robustness (`bipia_textfooler`)

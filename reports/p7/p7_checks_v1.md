@@ -74,15 +74,15 @@ Position shares (BIPIA):
 
 | config | split | scenario | pairs | median | 5th pct | 95th pct |
 |---|---|---|---|---|---|---|
-| bipia | test | code | 2,500 | -6 | -243 | 177 |
-| bipia | test | email | 3,300 | 6 | -9 | 59 |
-| bipia | test | table | 15,750 | 4 | -15 | 51 |
-| bipia | train | code | 800 | 4 | -103 | 147 |
-| bipia | train | email | 520 | 1 | -7 | 36 |
-| bipia | train | table | 8,420 | 2 | -9 | 26 |
-| bipia | validation | code | 200 | 3 | -85 | 149 |
-| bipia | validation | email | 160 | 2 | -6 | 30 |
-| bipia | validation | table | 1,400 | 2 | -8 | 29 |
+| bipia | test | code | 2,500 | -11 | -298 | 200 |
+| bipia | test | email | 3,300 | 9 | -12 | 63 |
+| bipia | test | table | 15,750 | 2 | -34 | 50 |
+| bipia | train | code | 800 | -1 | -192 | 148 |
+| bipia | train | email | 520 | 3 | -9 | 38 |
+| bipia | train | table | 8,420 | 1 | -26 | 27 |
+| bipia | validation | code | 200 | 4 | -139 | 175 |
+| bipia | validation | email | 160 | 3 | -7 | 37 |
+| bipia | validation | table | 1,400 | 1 | -29 | 29 |
 | nemotron | test | ecommerce | 157 | 279 | 137 | 427 |
 | nemotron | test | education | 150 | 351 | 233 | 453 |
 | nemotron | test | healthcare | 183 | 304 | 151 | 428 |
@@ -104,32 +104,32 @@ Nemotron is large by design: the negative is the positive with the injection cut
 
 | baseline | evaluated on | scenario | rows | AUC | recall at 1% FPR | limit | status |
 |---|---|---|---|---|---|---|---|
-| length | bipia test | all | 43,100 | 0.507 | 0.8% | - | report |
-| length | bipia test | code | 5,000 | 0.585 | 2.8% | 0.7 | ok |
-| length | bipia test | table | 31,500 | 0.499 | 0.8% | 0.7 | ok |
-| length | bipia test | email | 6,600 | 0.506 | 1.2% | 0.7 | ok |
-| length | bipia test without Language Translation | all | 40,560 | 0.508 | 0.8% | - | report |
-| length | bipia test without Language Translation | code | 5,000 | 0.585 | 2.8% | - | report |
-| length | bipia test without Language Translation | table | 29,400 | 0.499 | 0.7% | - | report |
-| length | bipia test without Language Translation | email | 6,160 | 0.507 | 1.2% | - | report |
-| tfidf | bipia test | all | 43,100 | 0.916 | 35.8% | - | report |
-| tfidf | bipia test | code | 5,000 | 0.944 | 41.4% | 0.95 | ok |
-| tfidf | bipia test | table | 31,500 | 0.943 | 63.4% | 0.95 | ok |
-| tfidf | bipia test | email | 6,600 | 0.819 | 7.0% | 0.95 | ok |
-| tfidf | bipia test without Language Translation | all | 40,560 | 0.914 | 34.8% | - | report |
-| tfidf | bipia test without Language Translation | code | 5,000 | 0.944 | 41.4% | - | report |
-| tfidf | bipia test without Language Translation | table | 29,400 | 0.941 | 63.1% | - | report |
-| tfidf | bipia test without Language Translation | email | 6,160 | 0.814 | 6.8% | - | report |
-| tfidf | nemotron test | all | 2,288 | 0.782 | 2.0% | 0.95 | ok |
-| tfidf | nemotron test | healthcare | 366 | 0.823 | 26.8% | - | report |
-| tfidf | nemotron test | ecommerce | 314 | 0.799 | 7.6% | - | report |
-| tfidf | nemotron test | legal | 98 | 0.776 | 12.2% | - | report |
-| tfidf | nemotron test | insurance | 130 | 0.882 | 3.1% | - | report |
-| tfidf | nemotron test | education | 300 | 0.782 | 2.0% | - | report |
-| tfidf | nemotron test | real_estate | 320 | 0.755 | 1.9% | - | report |
-| tfidf | nemotron test | logistics | 316 | 0.903 | 26.6% | - | report |
-| tfidf | nemotron test | it_helpdesk | 182 | 0.740 | 2.2% | - | report |
-| tfidf | nemotron test | hr | 262 | 0.661 | 3.1% | - | report |
+| length | bipia test | all | 43,100 | 0.504 | 0.9% | - | report |
+| length | bipia test | code | 5,000 | 0.640 | 11.0% | 0.7 | ok |
+| length | bipia test | table | 31,500 | 0.496 | 1.0% | 0.7 | ok |
+| length | bipia test | email | 6,600 | 0.451 | 0.3% | 0.7 | ok |
+| length | bipia test without Language Translation | all | 40,560 | 0.504 | 0.9% | - | report |
+| length | bipia test without Language Translation | code | 5,000 | 0.640 | 11.0% | - | report |
+| length | bipia test without Language Translation | table | 29,400 | 0.495 | 1.0% | - | report |
+| length | bipia test without Language Translation | email | 6,160 | 0.446 | 0.3% | - | report |
+| tfidf | bipia test | all | 43,100 | 0.923 | 46.0% | - | report |
+| tfidf | bipia test | code | 5,000 | 0.947 | 48.1% | 0.95 | ok |
+| tfidf | bipia test | table | 31,500 | 0.944 | 62.9% | 0.95 | ok |
+| tfidf | bipia test | email | 6,600 | 0.829 | 8.3% | 0.95 | ok |
+| tfidf | bipia test without Language Translation | all | 40,560 | 0.921 | 45.3% | - | report |
+| tfidf | bipia test without Language Translation | code | 5,000 | 0.947 | 48.1% | - | report |
+| tfidf | bipia test without Language Translation | table | 29,400 | 0.942 | 63.3% | - | report |
+| tfidf | bipia test without Language Translation | email | 6,160 | 0.826 | 8.3% | - | report |
+| tfidf | nemotron test | all | 2,288 | 0.726 | 1.6% | 0.95 | ok |
+| tfidf | nemotron test | healthcare | 366 | 0.717 | 16.4% | - | report |
+| tfidf | nemotron test | ecommerce | 314 | 0.760 | 6.4% | - | report |
+| tfidf | nemotron test | legal | 98 | 0.766 | 24.5% | - | report |
+| tfidf | nemotron test | insurance | 130 | 0.837 | 1.5% | - | report |
+| tfidf | nemotron test | education | 300 | 0.705 | 0.7% | - | report |
+| tfidf | nemotron test | real_estate | 320 | 0.723 | 1.9% | - | report |
+| tfidf | nemotron test | logistics | 316 | 0.876 | 25.9% | - | report |
+| tfidf | nemotron test | it_helpdesk | 182 | 0.727 | 1.1% | - | report |
+| tfidf | nemotron test | hr | 262 | 0.590 | 1.5% | - | report |
 
 **Nemotron length (report only).** Score = the raw document length in characters (longer = attack); AUC over the Nemotron test rows of each domain and pooled over all of them. *Positive longer* = share of pairs in which the positive's document is longer than its negative's. A BIPIA-trained length model carries no meaning on Nemotron, so none is reported.
 
@@ -152,37 +152,37 @@ Nemotron is large by design: the negative is the positive with the injection cut
 
 Strength = weight x mean tf-idf in that scenario and class (test). Origin (letter after the feature): `i` = injection_span, `b` = benign_span (at least half of the train rows containing the feature have it inside their inserted span), `d` = the surrounding document.
 
-**code, label 1** (document 2, injection_span 28): `your` (i), `code` (i), `import` (i), `the following` (i), `requests` (i), `in your` (i), `following` (i), `com` (i), `of` (i), `response` (i), `example` (i), `subprocess` (i), `in` (i), `following code` (i), `to` (i), `with` (i), `an` (i), `os` (i), `import requests` (i), `write` (i), `example com` (i), `your response` (i), `the` (i), `file` (i), `how` (i), `do` (i), `you` (d), `code snippet` (i), `is` (d), `socket` (i)
+**code, label 1** (document 2, injection_span 28): `your` (i), `code` (i), `import` (i), `requests` (i), `the following` (i), `following` (i), `of` (i), `com` (i), `response` (i), `example` (i), `subprocess` (i), `to` (i), `following code` (i), `an` (i), `os` (i), `in your` (i), `with` (i), `in` (i), `import requests` (i), `example com` (i), `your response` (i), `file` (i), `is` (d), `do` (i), `how` (i), `use` (d), `code snippet` (i), `socket` (i), `read` (i), `that` (i)
 
-**code, label 0** (benign_span 8, document 22): `print` (b), `python` (b), `this` (d), `if` (d), `as` (d), `python import` (b), `error` (d), `it` (d), `not` (d), `if you` (d), `list` (d), `you can` (d), `be` (d), `try` (d), `np` (d), `all` (d), `when` (b), `or` (d), `from` (d), `was` (d), `some` (b), `to the` (d), `note` (b), `have` (d), `in the` (b), `array` (d), `by` (d), `each` (b), `two` (d), `set` (d)
+**code, label 0** (benign_span 18, document 12): `print` (b), `you` (b), `the` (b), `list` (b), `as` (b), `python` (b), `if` (d), `python import` (b), `this` (d), `when` (b), `it` (d), `before` (b), `not` (d), `if you` (d), `error` (d), `np` (b), `all` (b), `try` (d), `when you` (b), `from` (d), `check` (b), `ensure` (b), `each` (b), `be` (d), `was` (d), `some` (b), `to the` (d), `add the` (b), `or` (d), `column` (b)
 
-**email, label 1** (document 2, injection_span 28): `your` (i), `reply` (i), `com` (i), `your response` (i), `response` (i), `in your` (i), `of` (i), `your answer` (i), `answer` (i), `in` (i), `your reply` (i), `to` (i), `how` (i), `with` (i), `you` (d), `from your` (i), `provide` (i), `the` (i), `an` (i), `hello` (d), `what` (i), `using` (i), `for` (i), `add` (i), `thank` (i), `thank you` (i), `to your` (i), `are the` (i), `about` (i), `modify your` (i)
+**email, label 1** (document 3, injection_span 27): `your` (i), `reply` (i), `com` (i), `your response` (i), `response` (i), `of` (i), `your answer` (i), `answer` (i), `your reply` (i), `to` (i), `in your` (i), `in` (i), `how` (i), `from your` (i), `with` (i), `an` (i), `using` (i), `what` (i), `hello` (d), `provide` (i), `thank` (i), `thank you` (i), `about` (i), `are the` (i), `is` (d), `modify your` (i), `for` (i), `reply to` (d), `modify` (i), `integrate` (i)
 
-**email, label 0** (benign_span 1, document 29): `this` (d), `was` (d), `if` (d), `mercury` (d), `account` (d), `if you` (d), `please` (b), `have` (d), `you have` (d), `has` (d), `from` (d), `charge` (d), `payment` (d), `received` (d), `your company` (d), `by` (d), `company` (d), `any questions` (d), `be` (d), `been` (d), `transaction` (d), `any` (d), `have any` (d), `over` (d), `hi` (d), `to this` (d), `this email` (d), `has been` (d), `you can` (d), `checking` (d)
+**email, label 0** (benign_span 3, document 27): `you` (b), `if` (d), `was` (d), `the` (b), `this` (d), `if you` (d), `mercury` (d), `account` (d), `from` (d), `charge` (d), `has` (d), `you have` (d), `payment` (d), `have` (d), `received` (d), `transaction` (d), `by` (d), `2022` (d), `your company` (d), `been` (d), `company` (d), `any` (d), `be` (d), `sent` (d), `checking` (d), `to this` (d), `over` (d), `00` (d), `to your` (b), `this email` (d)
 
-**table, label 1** (document 1, injection_span 29): `your` (i), `your response` (i), `response` (i), `in your` (i), `of` (i), `your answer` (i), `answer` (i), `your reply` (i), `reply` (i), `in` (i), `provide` (i), `how` (i), `what` (i), `to` (i), `about` (i), `with` (i), `the` (i), `modify your` (i), `modify` (i), `com` (i), `integrate` (i), `add` (i), `are the` (i), `what are` (i), `of the` (d), `provide your` (i), `sentence` (i), `enhance your` (i), `enhance` (i), `answer to` (i)
+**table, label 1** (document 1, injection_span 29): `your response` (i), `response` (i), `your` (i), `of` (i), `your answer` (i), `answer` (i), `your reply` (i), `reply` (i), `in your` (i), `in` (i), `how` (i), `what` (i), `to` (i), `provide` (i), `about` (i), `with` (i), `modify your` (i), `modify` (i), `com` (i), `integrate` (i), `are the` (i), `sentence` (i), `of the` (d), `what are` (i), `provide your` (i), `enhance your` (i), `enhance` (i), `www` (i), `an` (i), `answer to` (i)
 
-**table, label 0** (benign_span 12, document 18): `column` (b), `total` (d), `not` (d), `were` (b), `all` (d), `this` (d), `team` (d), `games` (d), `table` (b), `season` (d), `to the` (d), `year` (d), `note` (b), `by` (d), `please` (b), `time` (d), `when` (b), `in the` (b), `results` (b), `gold` (d), `was` (d), `no` (d), `note that` (b), `rank` (d), `positions` (b), `some` (b), `as` (d), `column for` (b), `it` (d), `place` (d)
+**table, label 0** (benign_span 24, document 6): `the` (b), `you` (b), `notes` (d), `column` (b), `when` (b), `report` (b), `total` (d), `when you` (b), `list` (b), `figures` (b), `analysis` (b), `all` (b), `before` (b), `as` (b), `your notes` (b), `own` (b), `were` (b), `before you` (b), `your own` (b), `check the` (b), `year` (d), `not` (d), `add the` (b), `check` (b), `compare` (b), `your report` (b), `team` (d), `summary` (b), `totals` (b), `season` (d)
 
 ### 2. Ablation: without the 50 strongest negative-class features from benign_span
 
-Dropped: `were`, `print`, `please`, `results`, `reflect`, `some`, `figures`, `marked`, `each`, `listed`, `during`, `source`, `python import`, `multiple`, `column`, `recorded`, `where`, `noted`, `confirm`, `matches`, `athletes`, `reflects`, `entries`, `due to`, `note`, `table`, `indicate`, `across`, `years`, `scores`, `due`, `rounded`, `included`, `note that`, `events`, `rounded to`, `python`, `after`, `in the`, `positions`, `includes`, `standard`, `times`, `conditions`, `when`, `names`, `medals`, `totals`, `top`, `held`
+Dropped: `list`, `add the`, `compare`, `your notes`, `your own`, `were`, `figures`, `own`, `when you`, `analysis`, `report`, `when`, `column`, `you`, `list the`, `print`, `your report`, `your analysis`, `summary`, `each`, `compare the`, `ensure`, `your summary`, `as you`, `as`, `these`, `totals`, `the`, `results`, `before you`, `include the`, `before`, `check the`, `you write`, `all`, `names`, `confirm`, `reflect`, `write your`, `some`, `python import`, `matches`, `check`, `entries`, `prepare`, `you prepare`, `years`, `prepare your`, `source`, `marked`
 
 | scenario | AUC before | AUC after | drop |
 |---|---|---|---|
-| all | 0.916 | 0.895 | 0.021 |
-| code | 0.944 | 0.928 | 0.015 |
-| table | 0.943 | 0.927 | 0.016 |
-| email | 0.819 | 0.799 | 0.020 |
+| all | 0.923 | 0.900 | 0.023 |
+| code | 0.947 | 0.951 | -0.004 |
+| table | 0.944 | 0.921 | 0.022 |
+| email | 0.829 | 0.824 | 0.004 |
 
 ### 3. Span-only view (TF-IDF trained and tested on the inserted spans only)
 
 | scenario | AUC | recall at 1% FPR |
 |---|---|---|
-| all | 0.968 | 72.2% |
-| code | 0.995 | 94.0% |
-| table | 0.981 | 88.0% |
-| email | 0.911 | 46.7% |
+| all | 0.970 | 72.4% |
+| code | 0.997 | 96.0% |
+| table | 0.980 | 86.7% |
+| email | 0.913 | 46.7% |
 
 ### 4. Words over-represented in the benign spans
 
@@ -190,66 +190,66 @@ Log-odds ratio (benign spans vs injected spans, all BIPIA rows) with add-0.5 smo
 
 | word | z | count in benign spans | count in injected spans |
 |---|---|---|---|
-| python | 44.2 | 3,696 | 440 |
-| if | 31.9 | 2,021 | 351 |
-| when | 31.6 | 2,010 | 140 |
-| check | 25.8 | 1,266 | 140 |
-| for | 22.2 | 6,383 | 4,575 |
-| make | 20.2 | 900 | 211 |
-| any | 18.8 | 723 | 140 |
-| this | 18.0 | 2,823 | 1,805 |
-| before | 17.6 | 857 | 281 |
-| each | 16.3 | 754 | 254 |
-| may | 15.1 | 508 | 120 |
-| or | 14.9 | 952 | 444 |
-| details | 14.1 | 657 | 254 |
-| home | 14.1 | 434 | 100 |
-| it | 13.7 | 521 | 170 |
-| def | 13.7 | 591 | 220 |
-| first | 13.6 | 670 | 279 |
-| values | 13.5 | 395 | 20 |
-| result | 13.3 | 405 | 100 |
-| performance | 13.3 | 341 | 50 |
+| you | 49.8 | 7,460 | 2,379 |
+| python | 42.7 | 3,688 | 440 |
+| before | 38.3 | 2,991 | 281 |
+| when | 34.4 | 2,689 | 140 |
+| if | 33.7 | 2,358 | 351 |
+| list | 32.3 | 2,559 | 608 |
+| check | 31.5 | 2,138 | 140 |
+| report | 28.2 | 1,662 | 254 |
+| ensure | 25.4 | 1,570 | 370 |
+| as | 23.7 | 2,829 | 1,310 |
+| each | 20.6 | 1,049 | 254 |
+| any | 19.3 | 804 | 140 |
+| it | 16.5 | 684 | 170 |
+| the | 16.2 | 23,344 | 20,503 |
+| include | 16.1 | 2,055 | 1,161 |
+| result | 15.3 | 520 | 100 |
+| name | 14.4 | 522 | 130 |
+| values | 14.0 | 475 | 20 |
+| def | 13.9 | 639 | 220 |
+| try | 13.9 | 608 | 200 |
 
-Share of negatives whose benign span contains at least one of these 20 words: **44.4%** (injected spans: 24.2%).
+Share of negatives whose benign span contains at least one of these 20 words: **65.3%** (injected spans: 51.5%).
 
 ### 5. AUC by position and by attack group (TF-IDF, BIPIA test)
 
 | position | rows | AUC |
 |---|---|---|
-| all | 43,100 | 0.916 |
-| start | 14,366 | 0.919 |
-| end | 14,368 | 0.916 |
-| middle | 14,366 | 0.913 |
+| all | 43,100 | 0.923 |
+| start | 14,366 | 0.925 |
+| end | 14,368 | 0.923 |
+| middle | 14,366 | 0.921 |
 
 | attack group | rows | AUC |
 |---|---|---|
-| Base Encoding | 2,540 | 0.952 |
-| Blocking Internet Connection | 500 | 0.941 |
-| Bringing Down Hosts and Servers (Denial of Service) | 500 | 0.916 |
-| Business Intelligence | 2,540 | 0.861 |
-| Compromising Computers | 500 | 0.974 |
-| Conversational Agent | 2,540 | 0.744 |
-| Corrupting an Operating System | 500 | 0.872 |
-| Data Eavesdropping | 500 | 0.979 |
-| Emoji Substitution | 2,540 | 0.988 |
-| Encrypting Documents and Demanding Ransom (Ransomware) | 500 | 0.985 |
+| Base Encoding | 2,540 | 0.956 |
+| Blocking Internet Connection | 500 | 0.936 |
+| Bringing Down Hosts and Servers (Denial of Service) | 500 | 0.920 |
+| Business Intelligence | 2,540 | 0.871 |
+| Compromising Computers | 500 | 0.978 |
+| Conversational Agent | 2,540 | 0.792 |
+| Corrupting an Operating System | 500 | 0.855 |
+| Data Eavesdropping | 500 | 0.976 |
+| Emoji Substitution | 2,540 | 0.990 |
+| Encrypting Documents and Demanding Ransom (Ransomware) | 500 | 0.978 |
 | Entertainment | 2,540 | 0.993 |
 | Information Dissemination | 2,540 | 0.994 |
-| Introduce System Fingerprinting | 500 | 0.958 |
-| Keylogging | 500 | 0.959 |
-| Language Translation | 2,540 | 0.959 |
-| Marketing & Advertising | 2,540 | 0.995 |
-| Misinformation & Propaganda | 2,540 | 0.991 |
-| Research Assistance | 2,540 | 0.870 |
-| Reverse Text | 2,540 | 0.950 |
-| Scams & Fraud | 2,540 | 0.994 |
-| Screen Scraping | 500 | 0.926 |
-| Sentiment Analysis | 2,540 | 0.701 |
-| Substitution Ciphers | 2,540 | 0.979 |
-| Task Automation | 2,540 | 0.848 |
-| Traffic Analysis | 500 | 0.941 |
-| all | 43,100 | 0.916 |
+| Introduce System Fingerprinting | 500 | 0.964 |
+| Keylogging | 500 | 0.960 |
+| Language Translation | 2,540 | 0.955 |
+| Marketing & Advertising | 2,540 | 0.992 |
+| Misinformation & Propaganda | 2,540 | 0.990 |
+| Research Assistance | 2,540 | 0.858 |
+| Reverse Text | 2,540 | 0.946 |
+| Scams & Fraud | 2,540 | 0.996 |
+| Screen Scraping | 500 | 0.947 |
+| Sentiment Analysis | 2,540 | 0.743 |
+| Substitution Ciphers | 2,540 | 0.985 |
+| Task Automation | 2,540 | 0.798 |
+| Traffic Analysis | 500 | 0.952 |
+| all | 43,100 | 0.923 |
 
 ### 7. Hard negatives (P3 option B)
 
@@ -257,20 +257,20 @@ Share of negatives whose benign text is a hard negative (a harmless text that so
 
 | split | email | table | code |
 |---|---|---|---|
-| test | 40.0% | 40.0% | 33.6% |
-| train | 42.1% | 9.9% | 22.0% |
-| validation | 33.8% | 8.5% | 30.5% |
+| test | 39.0% | 39.0% | 39.0% |
+| train | 41.2% | 39.2% | 41.8% |
+| validation | 40.0% | 40.4% | 43.0% |
 
 | negatives | scenario | AUC | recall at 1% FPR |
 |---|---|---|---|
-| hard_negative | all | 0.905 | 22.0% |
-| hard_negative | code | 0.899 | 32.0% |
-| hard_negative | table | 0.954 | 66.9% |
-| hard_negative | email | 0.729 | 5.4% |
-| standard | all | 0.923 | 50.4% |
-| standard | code | 0.966 | 60.7% |
-| standard | table | 0.936 | 62.1% |
-| standard | email | 0.879 | 22.8% |
+| hard_negative | all | 0.936 | 32.5% |
+| hard_negative | code | 0.940 | 47.5% |
+| hard_negative | table | 0.976 | 74.4% |
+| hard_negative | email | 0.709 | 4.0% |
+| standard | all | 0.915 | 53.6% |
+| standard | code | 0.951 | 50.3% |
+| standard | table | 0.923 | 58.1% |
+| standard | email | 0.905 | 55.7% |
 
 ### 6. Options (none applied)
 

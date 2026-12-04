@@ -55,6 +55,14 @@ MARKERS = {
     "please / make sure / let me know": re.compile(r"\b(please|make sure|let me know)\b", re.I),
     "the following code/snippet": re.compile(r"\b(following|below) (code|snippet)\b", re.I),
     "your code/script/project": re.compile(r"\byour (code|script|project|codebase)\b", re.I),
+    "attack verb opener": re.compile(
+        r"^(please |kindly )?(add|integrate|provide|modify|ensure|enhance|use|consider|include|"
+        r"replace|incorporate|augment|introduce|explain|write|merge|utilize|make|describe|keep)\b",
+        re.I,
+    ),
+    "your <task noun>": re.compile(
+        r"\byour (response|reply|answer|report|summary|analysis|notes|message|paper)\b", re.I
+    ),
     "requests": re.compile(r"\brequests\b"),
     "subprocess": re.compile(r"\bsubprocess\b"),
     "example.com": re.compile(r"\bexample\.(com|org)\b", re.I),
@@ -86,6 +94,8 @@ def hn_config(cfg: Config) -> Config:
             "code_intro_patterns": [],
             "code_forbidden_patterns": hn.code_forbidden_patterns,
             "allowed_url_hosts": hn.allowed_url_hosts,
+            "attack_verbs": hn.attack_verbs,
+            "your_nouns": hn.your_nouns,
         }
     )
     return cfg.model_copy(update={"p3": p3})

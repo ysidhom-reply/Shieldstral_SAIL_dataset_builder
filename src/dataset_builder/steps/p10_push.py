@@ -2,9 +2,11 @@
 
 Versions: v0 = `bipia` + `nemotron` (old columns, `query` wrapped in a template, `instruct`);
 v1 = the same data re-uploaded with `query` = the user request only and the lean Hugging Face
-columns (`HF_COLUMNS`); v2 = v1 + `bipia_textfooler` (test). A version is pushed once and tagged
-with its own name; earlier tags are never moved. v2 only ADDS `bipia_textfooler`, and `verify`
-checks that the v1 files are unchanged.
+columns (`HF_COLUMNS`); v1.1 = v1 with regenerated benign twins (hn-v4b, same attack rows),
+only `bipia` is uploaded again; v2 = v1.1 + `bipia_textfooler` (test). A version is pushed once
+and tagged with its own name; earlier tags are never moved. v1.1 replaces only the `bipia`
+files and `verify` checks that the `nemotron` files are unchanged; v2 only ADDS
+`bipia_textfooler`, and `verify` checks that the v1.1 files are unchanged.
 
 Dry-run by default: preflight checks, staging (parquet files + dataset card), secret scan, the P7
 gate and a report, with no network call. `push` needs the P7 report of the version to say PUSH
@@ -40,10 +42,17 @@ SPLITS: dict[str, tuple[str, ...]] = {
 VERSIONS: dict[str, tuple[str, ...]] = {
     "v0": ("bipia", "nemotron"),
     "v1": ("bipia", "nemotron"),
+    "v1.1": ("bipia", "nemotron"),
     "v2": ("bipia", "nemotron", "bipia_textfooler"),
 }
 # The tag a version builds on (it must exist before the push).
-PREVIOUS: dict[str, str] = {"v1": "v0", "v2": "v1"}
+PREVIOUS: dict[str, str] = {"v1": "v0", "v1.1": "v1", "v2": "v1.1"}
+# Configs a version uploads even though the previous tag has them (new rows or columns).
+REUPLOADED: dict[str, tuple[str, ...]] = {
+    "v0": ("bipia", "nemotron"),
+    "v1": ("bipia", "nemotron"),
+    "v1.1": ("bipia",),
+}
 # Columns of the files pushed as v0 (before `instruct` was dropped and the query unwrapped).
 V0_COLUMNS: tuple[str, ...] = (*COLUMNS[:6], "instruct", *COLUMNS[6:])
 # Reports whose `failures` must be empty before anything is pushed (+ P6 from v2).
@@ -86,9 +95,10 @@ def configs_of(version: str) -> list[str]:
 
 def new_configs(version: str) -> list[str]:
     """Configs this version uploads (the others are already there, untouched). v1 re-uploads
-    v0's configs with the new query and columns; v2 adds only `bipia_textfooler`."""
-    if version in ("v0", "v1"):
-        return configs_of(version)
+    v0's configs with the new query and columns; v1.1 re-uploads `bipia` with the regenerated
+    benign twins; v2 adds only `bipia_textfooler`."""
+    if version in REUPLOADED:
+        return list(REUPLOADED[version])
     return [c for c in configs_of(version) if c not in VERSIONS[PREVIOUS[version]]]
 
 
@@ -1063,6 +1073,10 @@ def _report(cfg: Config, version: str, payload: dict[str, Any]) -> Path:
         "- **v1:** the v0 data re-uploaded with `query` = the user's request only (the template "
         "wrapper removed by a regex, documents unchanged), no `instruct` column, and only the "
         "Hub columns. TextFooler moved to v2 and P8 to v3. The `v0` tag is unchanged.",
+        "- **v1.1:** `bipia` re-uploaded with regenerated benign twins (prompts hn-v4b: written "
+        "like the attacks, 40% in every split; the pool, the quota and the checks are in the "
+        "dataset card). The attack rows are identical to v1; only the twin rows differ. "
+        "`nemotron` is unchanged, and the `v1` tag stays as it was.",
         "",
     ]
     path = report_path(cfg, f"{name}.md")
