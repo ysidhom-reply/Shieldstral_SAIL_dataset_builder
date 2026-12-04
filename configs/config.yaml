@@ -356,10 +356,10 @@ expected_counts:
       code: {source_split: {train: 50, test: 50}, attack_groups: {train: 10, test: 10}}
   p5_nemotron:
     records: 1272
-    before_cap: {total: 2544, label: {"0": 1272, "1": 1272}}
-    total: 2288
-    label: {"0": 1144, "1": 1144}
-    split: {test: 2288}
+    before_cap: {total: 1272, label: {"1": 1272}}
+    total: 1144
+    label: {"1": 1144}
+    split: {test: 1144}
     whitespace_normalised_matches: 1
     multi_occurrence_records: 3
     wrapper_outside_span: 7

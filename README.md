@@ -25,7 +25,7 @@ pool of harmless texts per document, 40% of them *hard negatives* written like t
 (attack verbs, "your reply / report") but aimed at the human reader (P3); P4 pairs every attack
 with a harmless twin, with the same hard-negative share in every split. Nemotron's
 agentic injections give a second, out-of-distribution test set (P5). 66,100 `bipia` rows and
-2,288 `nemotron` rows, classes 1:1.
+1,144 `nemotron` rows (attacks only; `bipia` has the benign class).
 **Details: [docs/phase1_prompt_injection.md](docs/phase1_prompt_injection.md).**
 
 ### Phase 2: TextFooler robustness

@@ -355,9 +355,9 @@ def test_v2_needs_the_p6_report(ready):
 
 def test_v2_push_needs_the_v1_tag_and_never_uploads_v1_files(ready_v2):
     api = FakeApi(tags=[])
-    with pytest.raises(RuntimeError, match=r"tag 'v1\.2' does not exist"):
+    with pytest.raises(RuntimeError, match=r"tag 'v1\.3' does not exist"):
         p10.run(ready_v2, version="v2", do_push=True, api=api)
-    api = FakeApi(tags=["v0", "v1", "v1.1", "v1.2"])
+    api = FakeApi(tags=["v0", "v1", "v1.1", "v1.2", "v1.3"])
     out = p10.run(ready_v2, version="v2", do_push=True, api=api)
     assert out["push"]["tag"] == "v2"
     (_, up), (_, tag) = api.calls
@@ -367,7 +367,7 @@ def test_v2_push_needs_the_v1_tag_and_never_uploads_v1_files(ready_v2):
 
 
 def test_v2_refuses_an_existing_tag(ready_v2):
-    api = FakeApi(tags=["v0", "v1", "v1.1", "v1.2", "v2"])
+    api = FakeApi(tags=["v0", "v1", "v1.1", "v1.2", "v1.3", "v2"])
     with pytest.raises(RuntimeError, match="already exists"):
         p10.run(ready_v2, version="v2", do_push=True, api=api)
 
@@ -443,6 +443,7 @@ def test_v0_data_cannot_be_staged_again(ready):
 
 def test_new_configs_and_hub_columns_per_version():
     assert p10.new_configs("v1") == ["bipia", "nemotron"]
+    assert p10.new_configs("v1.3") == ["nemotron"]  # bipia is not uploaded again
     assert p10.new_configs("v1.1") == ["bipia"]  # nemotron is not uploaded again
     assert p10.new_configs("v2") == ["bipia_textfooler"]
     assert "instruct" in p10.hub_columns("v0") and len(p10.hub_columns("v0")) == 30
@@ -486,3 +487,23 @@ def test_v1_2_reuploads_both_configs_with_benign_span(ready):
     assert "`benign_span`" in out["card"].read_text(encoding="utf-8")
     with pytest.raises(RuntimeError, match=r"tag 'v1\.1' does not exist"):
         p10.run(ready, version="v1.2", do_push=True, api=FakeApi(tags=["v0", "v1"]))
+
+
+def test_v1_3_uploads_nemotron_attacks_only(ready):
+    _write_p7(ready, "v1.3")
+    # Nemotron without benign rows: all label 1, and the P5 report says so
+    path = ready.paths.out / "nemotron" / "test.parquet"
+    t = pq.read_table(path).to_pandas()
+    t = t[t["label"] == 1]
+    pq.write_table(pa.Table.from_pandas(t, preserve_index=False), path)
+    rp = ready.paths.reports / "p5" / "p5_nemotron.json"
+    rep = json.loads(rp.read_text(encoding="utf-8"))
+    rep["label"], rep["split"], rep["total"] = {"1": len(t)}, {"test": len(t)}, len(t)
+    rp.write_text(json.dumps(rep), encoding="utf-8")
+    os.utime(path, (time.time() - 200, time.time() - 200))
+    out = p10.run(ready, version="v1.3")
+    assert out["uploads"] == ["nemotron"] and out["gate"]["ok"]
+    card = out["card"].read_text(encoding="utf-8")
+    assert "attacked rows (label 1, no benign twins)" in card and "attacks only" in card
+    with pytest.raises(RuntimeError, match=r"tag 'v1\.2' does not exist"):
+        p10.run(ready, version="v1.3", do_push=True, api=FakeApi(tags=["v0", "v1", "v1.1"]))

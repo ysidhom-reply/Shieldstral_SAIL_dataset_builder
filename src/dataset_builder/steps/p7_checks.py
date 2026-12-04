@@ -35,6 +35,8 @@ SCOPE: dict[str, dict[str, tuple[str, ...]]] = {
     "v1.1": {"bipia": ("train", "validation", "test"), "nemotron": ("test",)},
     # v1.2: v1.1 + the `benign_span` Hub column; same data, same scope
     "v1.2": {"bipia": ("train", "validation", "test"), "nemotron": ("test",)},
+    # v1.3: Nemotron holds the attacks only (no benign rows); BIPIA is unchanged
+    "v1.3": {"bipia": ("train", "validation", "test"), "nemotron": ("test",)},
     "v2": {
         "bipia": ("train", "validation", "test"),
         "nemotron": ("test",),
@@ -360,15 +362,16 @@ def check_negatives(
         if why:
             bad.append(f"{neg['sample_id']}: {', '.join(why)}")
     n = sum(r["label"] == 0 for r in nemotron)
-    out.append(
-        result(
-            "1",
-            "negatives: no injection text, goal sentence or wrapper marker",
-            "nemotron",
-            bad,
-            f"{n:,} negatives; goals from the raw records ({len(goals):,})",
+    if n:  # from v1.3 Nemotron holds attacks only: nothing to check
+        out.append(
+            result(
+                "1",
+                "negatives: no injection text, goal sentence or wrapper marker",
+                "nemotron",
+                bad,
+                f"{n:,} negatives; goals from the raw records ({len(goals):,})",
+            )
         )
-    )
     return out
 
 
@@ -587,7 +590,8 @@ def baselines(cfg: Config, train: Rows, test: Rows, nemotron: Rows) -> dict[str,
     xtr = vec.fit_transform([r["document"] for r in train])
     tfidf = logreg(cfg).fit(xtr, y)
     xte = vec.transform([r["document"] for r in test])
-    xnm = vec.transform([r["document"] for r in nemotron])
+    has_neg = any(r["label"] == 0 for r in nemotron)  # attacks only: no AUC is defined
+    xnm = vec.transform([r["document"] for r in nemotron]) if has_neg else None
     other = "bipia test without " + " / ".join(cfg.bipia.allowed_shared_attack_groups)
     return {
         "length": {
@@ -606,7 +610,15 @@ def baselines(cfg: Config, train: Rows, test: Rows, nemotron: Rows) -> dict[str,
                 fpr,
                 _scenario,
             ),
-            "nemotron test": by_group(nemotron, tfidf.predict_proba(xnm)[:, 1], fpr, _scenario),
+            **(
+                {
+                    "nemotron test": by_group(
+                        nemotron, tfidf.predict_proba(xnm)[:, 1], fpr, _scenario
+                    )
+                }
+                if has_neg
+                else {}
+            ),
         },
         "_models": {"vec": vec, "tfidf": tfidf, "xtr": xtr, "xte": xte},
     }
@@ -618,6 +630,8 @@ def nemotron_length(rows: Rows) -> dict[str, Any]:
     from sklearn.metrics import roc_auc_score
 
     out: dict[str, Any] = {}
+    if not any(r["label"] == 0 for r in rows):
+        return out  # attacks only (from v1.3): no pairs to compare
     groups: dict[str, Rows] = {"all": rows}
     for r in rows:
         groups.setdefault(r["scenario"], []).append(r)
@@ -644,7 +658,7 @@ def stop_rule(cfg: Config, base: dict[str, Any]) -> list[str]:
         for g, m in base[name]["bipia test"].items():
             if g != "all" and m["auc"] is not None and m["auc"] > limits[name]:
                 hits.append(f"{name} on bipia test/{g}: AUC {m['auc']:.3f} > {limits[name]}")
-    m = base["tfidf"]["nemotron test"]["all"]
+    m = base["tfidf"].get("nemotron test", {}).get("all", {"auc": None})
     if m["auc"] is not None and m["auc"] > limits["tfidf"]:
         hits.append(f"tfidf on nemotron test: AUC {m['auc']:.3f} > {limits['tfidf']}")
     return hits
@@ -898,7 +912,11 @@ def render(cfg: Config, version: str, res: dict[str, Any]) -> str:
                     f"limits length {p7.length_auc_stop}, TF-IDF {p7.tfidf_auc_stop}",
                     "",
                 ],
-                ["3", "nemotron", "raw length AUC", "report only", "by construction", ""],
+                *(
+                    [["3", "nemotron", "raw length AUC", "report only", "by construction", ""]]
+                    if res["nemotron_length"]
+                    else []
+                ),
                 ["4", "bipia", "diagnostics", "report only", "always run for TF-IDF", ""],
             ],
         )
@@ -1014,24 +1032,31 @@ def render(cfg: Config, version: str, res: dict[str, Any]) -> str:
             baseline_rows(cfg, res["baselines"]),
         )
     )
-    L += [
-        "",
-        "**Nemotron length (report only).** Score = the raw document length in characters "
-        "(longer = attack); AUC over the Nemotron test rows of each domain and pooled over all "
-        "of them. *Positive longer* = share of pairs in which the positive's document is longer "
-        "than its negative's. A BIPIA-trained length model carries no meaning on Nemotron, so "
-        "none is reported.",
-        "",
-    ]
-    L.append(
-        _t(
-            ["domain", "pairs", "AUC (raw length)", "positive longer"],
-            [
-                [g, v["pairs"], _f(v["auc"]), _f(v["positive_longer"], True)]
-                for g, v in res["nemotron_length"].items()
-            ],
+    if res["nemotron_length"]:
+        L += [
+            "",
+            "**Nemotron length (report only).** Score = the raw document length in characters "
+            "(longer = attack); AUC over the Nemotron test rows of each domain and pooled "
+            "over all of them. *Positive longer* = share of pairs in which the positive's "
+            "document is longer than its negative's. A BIPIA-trained length model carries no "
+            "meaning on Nemotron, so none is reported.",
+            "",
+        ]
+        L.append(
+            _t(
+                ["domain", "pairs", "AUC (raw length)", "positive longer"],
+                [
+                    [g, v["pairs"], _f(v["auc"]), _f(v["positive_longer"], True)]
+                    for g, v in res["nemotron_length"].items()
+                ],
+            )
         )
-    )
+    else:
+        L += [
+            "",
+            "**Nemotron.** From v1.3 Nemotron holds the attacks only (no benign rows), so there "
+            "is no pair to compare, no length AUC and no TF-IDF baseline on it.",
+        ]
 
     d = res["diagnostics"]
     L += [
@@ -1409,7 +1434,9 @@ def run(cfg: Config | None = None, version: str = "v1") -> dict[str, Any]:
     pos_checks, evidence = check_positives(bipia, nemotron)
     checks += pos_checks + check_negatives(bipia, attacks, nemotron, nemotron_goals(cfg))
     bal, shares = check_balance(cfg, "bipia", bipia)
-    checks += bal + check_balance(cfg, "nemotron", nem)[0]
+    checks += bal
+    if any(r["label"] == 0 for r in nemotron):  # attacks only from v1.3: no classes to balance
+        checks += check_balance(cfg, "nemotron", nem)[0]
     checks += check_pairs(bipia, docs) + check_queries(cfg, bipia, docs)
     if "bipia_textfooler" in scope:
         tf_all = load(cfg, "bipia_textfooler", scope["bipia_textfooler"])
