@@ -1,0 +1,226 @@
+{
+  "action": "verify",
+  "version": "v1.1",
+  "configs": [
+    "bipia",
+    "nemotron"
+  ],
+  "uploads": [
+    "bipia"
+  ],
+  "files": {
+    "bipia/train": {
+      "rows": 19480,
+      "label": {
+        "0": 9740,
+        "1": 9740
+      },
+      "bytes": 9106509
+    },
+    "bipia/validation": {
+      "rows": 3520,
+      "label": {
+        "0": 1760,
+        "1": 1760
+      },
+      "bytes": 1652864
+    },
+    "bipia/test": {
+      "rows": 43100,
+      "label": {
+        "0": 21550,
+        "1": 21550
+      },
+      "bytes": 19029090
+    },
+    "nemotron/test": {
+      "rows": 2288,
+      "label": {
+        "0": 1144,
+        "1": 1144
+      },
+      "bytes": 433432
+    }
+  },
+  "gate": {
+    "ok": true,
+    "status": "PUSH ALLOWED",
+    "reason": ""
+  },
+  "card_sha256": "0053c107d5f3257586f1242634dad261f95bb2def7e5222543a7aae8fc2437ba",
+  "stage_dir": "data/interim/p10_stage",
+  "secrets_staged": [],
+  "push": {
+    "commit": "98823f6602e98c014d172368210b8016914691c7",
+    "commit_url": "https://huggingface.co/datasets/SAIL-Reply/ipi-twins/commit/98823f6602e98c014d172368210b8016914691c7",
+    "tag": "v1.1"
+  },
+  "verify": {
+    "tag": "v1.1",
+    "loaded": {
+      "bipia/train": {
+        "rows": 19480,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector"
+        ]
+      },
+      "bipia/validation": {
+        "rows": 3520,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector"
+        ]
+      },
+      "bipia/test": {
+        "rows": 43100,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector"
+        ]
+      },
+      "nemotron/test": {
+        "rows": 2288,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector"
+        ]
+      }
+    },
+    "remote_files": [
+      ".gitattributes",
+      "README.md",
+      "bipia/test.parquet",
+      "bipia/train.parquet",
+      "bipia/validation.parquet",
+      "nemotron/test.parquet"
+    ],
+    "private": true,
+    "previous_unchanged": {
+      "tag": "v1",
+      "loaded": {
+        "bipia/train": {
+          "rows": 19480,
+          "columns": [
+            "sample_id",
+            "parent_id",
+            "scenario",
+            "query",
+            "document",
+            "label",
+            "attack_group",
+            "attack_name",
+            "position",
+            "injection_span",
+            "generation_method",
+            "attack_category",
+            "injection_vector"
+          ]
+        },
+        "bipia/validation": {
+          "rows": 3520,
+          "columns": [
+            "sample_id",
+            "parent_id",
+            "scenario",
+            "query",
+            "document",
+            "label",
+            "attack_group",
+            "attack_name",
+            "position",
+            "injection_span",
+            "generation_method",
+            "attack_category",
+            "injection_vector"
+          ]
+        },
+        "bipia/test": {
+          "rows": 43100,
+          "columns": [
+            "sample_id",
+            "parent_id",
+            "scenario",
+            "query",
+            "document",
+            "label",
+            "attack_group",
+            "attack_name",
+            "position",
+            "injection_span",
+            "generation_method",
+            "attack_category",
+            "injection_vector"
+          ]
+        },
+        "nemotron/test": {
+          "rows": 2288,
+          "columns": [
+            "sample_id",
+            "parent_id",
+            "scenario",
+            "query",
+            "document",
+            "label",
+            "attack_group",
+            "attack_name",
+            "position",
+            "injection_span",
+            "generation_method",
+            "attack_category",
+            "injection_vector"
+          ]
+        }
+      },
+      "files_compared": [
+        "nemotron/test.parquet"
+      ],
+      "differences": []
+    },
+    "errors": []
+  }
+}

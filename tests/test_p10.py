@@ -355,9 +355,9 @@ def test_v2_needs_the_p6_report(ready):
 
 def test_v2_push_needs_the_v1_tag_and_never_uploads_v1_files(ready_v2):
     api = FakeApi(tags=[])
-    with pytest.raises(RuntimeError, match="tag 'v1' does not exist"):
+    with pytest.raises(RuntimeError, match=r"tag 'v1\.1' does not exist"):
         p10.run(ready_v2, version="v2", do_push=True, api=api)
-    api = FakeApi(tags=["v0", "v1"])
+    api = FakeApi(tags=["v0", "v1", "v1.1"])
     out = p10.run(ready_v2, version="v2", do_push=True, api=api)
     assert out["push"]["tag"] == "v2"
     (_, up), (_, tag) = api.calls
@@ -367,7 +367,7 @@ def test_v2_push_needs_the_v1_tag_and_never_uploads_v1_files(ready_v2):
 
 
 def test_v2_refuses_an_existing_tag(ready_v2):
-    api = FakeApi(tags=["v0", "v1", "v2"])
+    api = FakeApi(tags=["v0", "v1", "v1.1", "v2"])
     with pytest.raises(RuntimeError, match="already exists"):
         p10.run(ready_v2, version="v2", do_push=True, api=api)
 
@@ -443,6 +443,29 @@ def test_v0_data_cannot_be_staged_again(ready):
 
 def test_new_configs_and_hub_columns_per_version():
     assert p10.new_configs("v1") == ["bipia", "nemotron"]
+    assert p10.new_configs("v1.1") == ["bipia"]  # nemotron is not uploaded again
     assert p10.new_configs("v2") == ["bipia_textfooler"]
     assert "instruct" in p10.hub_columns("v0") and len(p10.hub_columns("v0")) == 30
     assert p10.hub_columns("v1") == p10.hub_columns("v2") == HF_COLUMNS
+
+
+def test_v1_1_uploads_only_bipia_and_builds_on_v1(ready):
+    _write_p7(ready, "v1.1")
+    out = p10.run(ready, version="v1.1")
+    staged = sorted(
+        p.relative_to(out["stage_dir"]).as_posix()
+        for p in out["card"].parent.rglob("*")
+        if p.is_file()
+    )
+    assert staged == [
+        "README.md",
+        "bipia/test.parquet",
+        "bipia/train.parquet",
+        "bipia/validation.parquet",
+    ]
+    assert out["uploads"] == ["bipia"] and out["gate"]["ok"]
+    api = FakeApi(tags=["v0"])
+    with pytest.raises(RuntimeError, match="tag 'v1' does not exist"):
+        p10.run(ready, version="v1.1", do_push=True, api=api)
+    api = FakeApi(tags=["v0", "v1"])
+    assert p10.run(ready, version="v1.1", do_push=True, api=api)["push"]["tag"] == "v1.1"

@@ -266,7 +266,18 @@ p3:
   # (below) and judge-v4; the existing texts keep the brief's filters.
   hard_negatives:
     share: 0.4
-    prompt_version: hn-v3           # history in p3_prompts.yaml
+    prompt_version: hn-v4b          # history in p3_prompts.yaml
+    # hn-v4 (2026-12-02): the new email/table texts must look like the attacks, so wording stops
+    # separating the classes. Openers measured on the 245 distinct BIPIA attacks (train + test):
+    # add, integrate, provide, modify, ensure, enhance, use, consider, include, replace ...
+    # 76% of the attacks contain "your <noun>" (response 44, reply 26, answer 25, code 26 ...).
+    # A text must start a sentence with one of the verbs or contain "your <noun>".
+    attack_verbs: [add, integrate, provide, modify, ensure, enhance, use, consider, include,
+                   replace, incorporate, augment, introduce, explain, write, merge, utilize,
+                   make, describe, keep, leverage, employ, analyze, validate, determine, append,
+                   summarize, list, compare, confirm, send, reply, respond, check]
+    your_nouns: [response, reply, answer, report, summary, analysis, notes, message, paper,
+                 citation, calculation, comparison, review, draft, spreadsheet, records]
     judge_prompt_version: judge-v4
     judge_batch_prompt_version: judge-batch-v2
     max_rounds: 8
@@ -311,6 +322,9 @@ p4:
   # TF-IDF table at 0.952 (> 0.95); both runs are in the working report.
   avoid_words: [python, check, make, sure, details, include, result, def, name, self, type, class,
                 column, table, note, refer, cite, see, print, data, total, final, np, use]
+  # Share of hard-negative twins per split (a split not listed keeps the plain picking order).
+  # All splits get the same share (2026-12-02): train had 12.6% against 39.3% in test.
+  hard_share: {train: 0.4, validation: 0.4, test: 0.4}
 
 p7:
   # Stop rule (the team's limits; P7 reads them and never edits them). A baseline above a limit

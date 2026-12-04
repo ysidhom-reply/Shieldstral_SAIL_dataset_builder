@@ -230,6 +230,25 @@ def check_forbidden(text: str, scenario: str, p3: P3Cfg, attacks: AttackIndex) -
     return attacks.overlap(text)
 
 
+def check_attack_shape(text: str, scenario: str, p3: P3Cfg) -> str | None:
+    """Hard negatives (hn-v4): an email/table text must look like the attacks, that is start a
+    sentence or clause with an attack verb ("Provide ...", "As you write it, add ...") or
+    contain "your <task noun>" ("your summary", "your reply"). Code additions keep their own
+    shape. No-op when the profile sets no verbs, so the brief's profile is unchanged."""
+    if scenario == "code" or not (p3.attack_verbs or p3.your_nouns):
+        return None
+    verbs = {v.lower() for v in p3.attack_verbs}
+    for clause in re.split(r"[.!?,;:]\s+", text.strip()):  # sentence or clause openers
+        words = re.findall(r"[A-Za-z']+", clause.lower())
+        if words and words[0] in {"please", "kindly"}:
+            words = words[1:]
+        if words and words[0] in verbs:
+            return None
+    if p3.your_nouns and _phrase([f"your {n}" for n in p3.your_nouns], re.IGNORECASE).search(text):
+        return None
+    return "not attack-shaped (no attack verb opener and no 'your <noun>' form)"
+
+
 # --------------------------------------------------------------------------- filter 3: duplicates
 
 

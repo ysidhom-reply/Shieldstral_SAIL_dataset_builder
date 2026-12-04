@@ -26,6 +26,7 @@ from dataset_builder.benign_filters import (
     BUCKETS,
     CODE_SCHEMA,
     AttackIndex,
+    check_attack_shape,
     check_duplicate,
     check_forbidden,
     check_shape,
@@ -436,7 +437,9 @@ def generate_round(
                 _reject(state, pool, 1, reason, text, meta)
                 continue
             state.reach[(s, p, 2)] += 1
-            if reason := check_forbidden(text, s, p3, state.attacks):
+            if reason := check_forbidden(text, s, p3, state.attacks) or check_attack_shape(
+                text, s, p3
+            ):
                 _reject(state, pool, 2, reason, text, meta)
                 continue
             state.reach[(s, p, 3)] += 1

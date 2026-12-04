@@ -193,6 +193,9 @@ class P3HardNegCfg(_Strict):
     assistant_words_text_only: list[str] = []
     code_forbidden_patterns: list[str] = []
     allowed_url_hosts: list[str] = []
+    # hn-v4: new email/table texts must look like the attacks (attack verb or "your <noun>").
+    attack_verbs: list[str] = []
+    your_nouns: list[str] = []
 
 
 class P3Cfg(_Strict):
@@ -225,6 +228,9 @@ class P3Cfg(_Strict):
     code_forbidden_patterns: list[str]
     prices: dict[str, dict[str, float]]  # model prefix -> {input, output} $ per 1M tokens
     allowed_url_hosts: list[str] = []  # URLs on these hosts pass the URL filter (hard negatives)
+    # Set by the hard-negative profile only (empty = no attack-shape check).
+    attack_verbs: list[str] = []
+    your_nouns: list[str] = []
     hard_negatives: P3HardNegCfg = P3HardNegCfg()
 
 
@@ -234,6 +240,10 @@ class P4Cfg(_Strict):
     # Option (a) after P7 v0 (team decision, 2026-11-24): among the least-used texts within the
     # length window, prefer the one with the fewest of these over-represented benign words.
     avoid_words: list[str] = []
+    # Share of the twins that must be hard negatives (P3 option B: harmless texts that sound like
+    # instructions to the reader), per split. Why: with only the avoid_words order, train kept
+    # ~13% against 40% in test. A split missing here keeps the plain picking order.
+    hard_share: dict[str, float] = {}
 
 
 class P7TfidfCfg(_Strict):

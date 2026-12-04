@@ -274,7 +274,7 @@ def p8_agreement(
 @app.command("p7-checks")
 def p7_checks(
     ctx: typer.Context,
-    version: Annotated[str, typer.Option(help="v0, v1, v2 or v3 (v0 to v2 run now).")] = "v1",
+    version: Annotated[str, typer.Option(help="v0, v1, v1.1, v2 or v3.")] = "v1.1",
 ) -> None:
     """P7: data checks, shortcut baselines and diagnostics for one version (reads data/out only).
     Exit 0 = PUSH ALLOWED, 1 = a data check failed, 2 = only a baseline limit is exceeded."""
@@ -303,9 +303,10 @@ def p10_push(
     version: Annotated[
         str,
         typer.Option(
-            "--version", help="v0, v1 (bipia + nemotron, lean columns) or v2 (+ textfooler)."
+            "--version",
+            help="v0, v1, v1.1 (bipia with the regenerated twins) or v2 (+ textfooler).",
         ),
-    ] = "v1",
+    ] = "v1.1",
     card_only: Annotated[
         bool,
         typer.Option(
@@ -355,7 +356,9 @@ def p10_push(
 @app.command("p10-verify")
 def p10_verify(
     ctx: typer.Context,
-    version: Annotated[str, typer.Option("--version", help="Tag to load: v0, v1 or v2.")] = "v1",
+    version: Annotated[
+        str, typer.Option("--version", help="Tag to load: v0, v1, v1.1 or v2.")
+    ] = "v1.1",
 ) -> None:
     """P10: load every config and split at the version's tag in a clean environment and check
     the counts against the reports (from v1: the previous tag still loads, and the files not

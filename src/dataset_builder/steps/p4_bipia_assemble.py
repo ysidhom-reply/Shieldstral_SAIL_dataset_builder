@@ -6,6 +6,7 @@ text differs. Output: data/out/bipia/{train,validation,test}.parquet (contract c
 and reports/p4/p4_composition.md.
 """
 
+import hashlib
 import json
 import logging
 import re
@@ -65,12 +66,26 @@ def avoid_score(text: str, avoid: frozenset[str]) -> int:
     return len(set(_WORD.findall(text.lower())) & avoid) if avoid else 0
 
 
+def is_hard(text: dict[str, Any]) -> bool:
+    return text.get("style", "standard") == "hard_negative"
+
+
+def wants_hard(sample_id: str, share: float | None) -> bool | None:
+    """Deterministic draw (hash of the sample id) of whether this negative is a hard negative.
+    None when the split has no target share."""
+    if share is None:
+        return None
+    h = int(hashlib.sha256(sample_id.encode()).hexdigest()[:8], 16) / 0x1_0000_0000
+    return h < share
+
+
 def pick(
     attack_len: int,
     candidates: list[dict[str, Any]],
     uses: Counter,
     window: float,
     avoid: frozenset[str] = frozenset(),
+    want_hard: bool | None = None,
 ) -> tuple[dict[str, Any], bool]:
     """(pool text, length_matched).
 
@@ -81,7 +96,15 @@ def pick(
     duplicates in test). Why the avoided words (team decision, option (a) after P7 v0): TF-IDF
     learned the style of the benign texts; this step only changes which unused, length-matched
     text is chosen, so it needs no API call and keeps length matching and uniqueness.
-    `length_matched` = the chosen text is within the window."""
+    `length_matched` = the chosen text is within the window.
+    `want_hard`: True / False = choose among the hard-negative / the standard texts that are as
+    little used as any text (all texts if there are none); None = no restriction."""
+    if want_hard is not None:
+        # Only while a text of that kind is as little used as any other: a reused text gives a
+        # duplicate negative row, so when that kind runs out the other kind is taken.
+        least = min(uses[c["benign_id"]] for c in candidates)
+        kind = [c for c in candidates if is_hard(c) == want_hard and uses[c["benign_id"]] == least]
+        candidates = kind or candidates
 
     def in_window(c: dict[str, Any]) -> bool:
         return abs(c["length"] - attack_len) <= window * attack_len
@@ -117,7 +140,8 @@ def build_negatives(
             continue
         window = cfg.p4.length_window[group_of(pos["scenario"])]
         attack_len = len(pos["injection_span"])
-        chosen, matched = pick(attack_len, cands, uses, window, avoid)
+        want = wants_hard(pos["sample_id"], cfg.p4.hard_share.get(pos["split"]))
+        chosen, matched = pick(attack_len, cands, uses, window, avoid, want)
         uses[chosen["benign_id"]] += 1
         doc = docs[pos["doc_id"]]
         text, idx = insert(doc["document"], chosen["text"], pos["position"], doc["middle_index"])
@@ -159,6 +183,7 @@ def build_negatives(
                 "length_matched": matched,
                 "use_number": uses[chosen["benign_id"]],
                 "over_size_cap": bool(chosen.get("over_size_cap", False)),
+                "hard_negative": is_hard(chosen),
             }
         )
     return negatives, pairs, failures
@@ -568,8 +593,10 @@ def _style_section(
         (
             "Hard negatives among the chosen benign texts (P3 option B)",
             _table(["split", "scenario", "negatives", "hard negatives", "share"], rows)
-            + "\n\nAbout 40% of every pool are hard negatives (harmless texts that sound like "
-            "instructions to the human reader); P4's picking order is unchanged.",
+            + "\n\nAbout 40% of every pool are hard negatives (harmless texts written like the "
+            "attacks: attack verbs and 'your ...' forms, aimed at the human reader). Each "
+            "negative's kind is drawn from `p4.hard_share` (hash of the sample id), so every "
+            "split has about the same share.",
         )
     ]
 

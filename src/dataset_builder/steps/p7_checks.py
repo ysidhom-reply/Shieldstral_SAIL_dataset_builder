@@ -31,6 +31,8 @@ SCOPE: dict[str, dict[str, tuple[str, ...]]] = {
     "v0": {"bipia": ("train", "validation", "test"), "nemotron": ("test",)},
     # v1: the v0 data with `query` = the user request only and no `instruct` column
     "v1": {"bipia": ("train", "validation", "test"), "nemotron": ("test",)},
+    # v1.1: v1 with regenerated benign twins (hn-v4b); same scope as v1
+    "v1.1": {"bipia": ("train", "validation", "test"), "nemotron": ("test",)},
     "v2": {
         "bipia": ("train", "validation", "test"),
         "nemotron": ("test",),

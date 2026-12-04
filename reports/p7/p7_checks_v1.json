@@ -356,80 +356,80 @@
       "split": "test",
       "scenario": "code",
       "pairs": 2500,
-      "median": -5.5,
-      "p5": -243.05,
-      "p95": 177.04999999999973
+      "median": -11.0,
+      "p5": -298.05,
+      "p95": 200.0
     },
     {
       "config": "bipia",
       "split": "test",
       "scenario": "email",
       "pairs": 3300,
-      "median": 6.0,
-      "p5": -9.0,
-      "p95": 59.0
+      "median": 9.0,
+      "p5": -12.0,
+      "p95": 63.0
     },
     {
       "config": "bipia",
       "split": "test",
       "scenario": "table",
       "pairs": 15750,
-      "median": 4.0,
-      "p5": -15.0,
-      "p95": 51.0
+      "median": 2.0,
+      "p5": -34.0,
+      "p95": 50.0
     },
     {
       "config": "bipia",
       "split": "train",
       "scenario": "code",
       "pairs": 800,
-      "median": 4.0,
-      "p5": -103.1,
-      "p95": 147.0999999999999
+      "median": -1.0,
+      "p5": -192.2,
+      "p95": 148.04999999999995
     },
     {
       "config": "bipia",
       "split": "train",
       "scenario": "email",
       "pairs": 520,
-      "median": 1.0,
-      "p5": -7.0,
-      "p95": 36.0
+      "median": 3.0,
+      "p5": -9.0,
+      "p95": 38.0
     },
     {
       "config": "bipia",
       "split": "train",
       "scenario": "table",
       "pairs": 8420,
-      "median": 2.0,
-      "p5": -9.0,
-      "p95": 26.0
+      "median": 1.0,
+      "p5": -26.0,
+      "p95": 27.0
     },
     {
       "config": "bipia",
       "split": "validation",
       "scenario": "code",
       "pairs": 200,
-      "median": 3.0,
-      "p5": -85.3,
-      "p95": 149.24999999999991
+      "median": 3.5,
+      "p5": -138.64999999999998,
+      "p95": 175.0
     },
     {
       "config": "bipia",
       "split": "validation",
       "scenario": "email",
       "pairs": 160,
-      "median": 2.0,
-      "p5": -6.05,
-      "p95": 30.049999999999983
+      "median": 3.0,
+      "p5": -7.0,
+      "p95": 37.0
     },
     {
       "config": "bipia",
       "split": "validation",
       "scenario": "table",
       "pairs": 1400,
-      "median": 2.0,
-      "p5": -8.0,
+      "median": 1.0,
+      "p5": -29.0,
       "p95": 29.0
     },
     {
@@ -518,45 +518,45 @@
     "length": {
       "bipia test": {
         "all": {
-          "auc": 0.5069705223378427,
-          "recall": 0.008074245939675173,
+          "auc": 0.5043171429955696,
+          "recall": 0.009187935034802783,
           "n": 43100
         },
         "code": {
-          "auc": 0.58501392,
-          "recall": 0.028,
+          "auc": 0.639544,
+          "recall": 0.11,
           "n": 5000
         },
         "table": {
-          "auc": 0.499072765936004,
-          "recall": 0.007555555555555556,
+          "auc": 0.49588219501133785,
+          "recall": 0.009523809523809525,
           "n": 31500
         },
         "email": {
-          "auc": 0.5057955004591368,
-          "recall": 0.012424242424242424,
+          "auc": 0.45129710743801654,
+          "recall": 0.0033333333333333335,
           "n": 6600
         }
       },
       "bipia test without Language Translation": {
         "all": {
-          "auc": 0.5075396702087929,
-          "recall": 0.008284023668639054,
+          "auc": 0.5044460443339598,
+          "recall": 0.008875739644970414,
           "n": 40560
         },
         "code": {
-          "auc": 0.58501392,
-          "recall": 0.028,
+          "auc": 0.639544,
+          "recall": 0.11,
           "n": 5000
         },
         "table": {
-          "auc": 0.49912035031699753,
-          "recall": 0.007346938775510204,
+          "auc": 0.495435804525892,
+          "recall": 0.009591836734693878,
           "n": 29400
         },
         "email": {
-          "auc": 0.5065618148085681,
-          "recall": 0.012337662337662338,
+          "auc": 0.4459776627593186,
+          "recall": 0.0025974025974025974,
           "n": 6160
         }
       }
@@ -564,97 +564,97 @@
     "tfidf": {
       "bipia test": {
         "all": {
-          "auc": 0.9159404051442445,
-          "recall": 0.3576334106728538,
+          "auc": 0.923036200278853,
+          "recall": 0.459907192575406,
           "n": 43100
         },
         "code": {
-          "auc": 0.94352448,
-          "recall": 0.414,
+          "auc": 0.9468928000000001,
+          "recall": 0.4812,
           "n": 5000
         },
         "table": {
-          "auc": 0.9433649302091207,
-          "recall": 0.6338412698412699,
+          "auc": 0.9435983592844545,
+          "recall": 0.629015873015873,
           "n": 31500
         },
         "email": {
-          "auc": 0.8190510560146924,
-          "recall": 0.0703030303030303,
+          "auc": 0.8285846648301194,
+          "recall": 0.08303030303030302,
           "n": 6600
         }
       },
       "bipia test without Language Translation": {
         "all": {
-          "auc": 0.9135199003886418,
-          "recall": 0.3482248520710059,
+          "auc": 0.9211163557337316,
+          "recall": 0.4527120315581854,
           "n": 40560
         },
         "code": {
-          "auc": 0.94352448,
-          "recall": 0.414,
+          "auc": 0.9468928000000001,
+          "recall": 0.4812,
           "n": 5000
         },
         "table": {
-          "auc": 0.9414433476792077,
-          "recall": 0.6309523809523809,
+          "auc": 0.9416078439539081,
+          "recall": 0.6333333333333333,
           "n": 29400
         },
         "email": {
-          "auc": 0.8139210870298533,
-          "recall": 0.06753246753246753,
+          "auc": 0.8255201130038792,
+          "recall": 0.08279220779220779,
           "n": 6160
         }
       },
       "nemotron test": {
         "all": {
-          "auc": 0.7817588879651818,
-          "recall": 0.020104895104895104,
+          "auc": 0.7259714717101081,
+          "recall": 0.015734265734265736,
           "n": 2288
         },
         "healthcare": {
-          "auc": 0.8228074890262475,
-          "recall": 0.2677595628415301,
+          "auc": 0.7170115560333243,
+          "recall": 0.16393442622950818,
           "n": 366
         },
         "ecommerce": {
-          "auc": 0.7986125197776786,
-          "recall": 0.07643312101910828,
+          "auc": 0.7601119720881172,
+          "recall": 0.06369426751592357,
           "n": 314
         },
         "legal": {
-          "auc": 0.7755102040816326,
-          "recall": 0.12244897959183673,
+          "auc": 0.7659308621407748,
+          "recall": 0.24489795918367346,
           "n": 98
         },
         "insurance": {
-          "auc": 0.8818934911242603,
-          "recall": 0.03076923076923077,
+          "auc": 0.8371597633136095,
+          "recall": 0.015384615384615385,
           "n": 130
         },
         "education": {
-          "auc": 0.7818222222222223,
-          "recall": 0.02,
+          "auc": 0.7048,
+          "recall": 0.006666666666666667,
           "n": 300
         },
         "real_estate": {
-          "auc": 0.7546484375,
+          "auc": 0.7227343749999999,
           "recall": 0.01875,
           "n": 320
         },
         "logistics": {
-          "auc": 0.9033808684505689,
-          "recall": 0.26582278481012656,
+          "auc": 0.8758612401858676,
+          "recall": 0.25949367088607594,
           "n": 316
         },
         "it_helpdesk": {
-          "auc": 0.7404902789518174,
-          "recall": 0.02197802197802198,
+          "auc": 0.7268445839874411,
+          "recall": 0.01098901098901099,
           "n": 182
         },
         "hr": {
-          "auc": 0.6606841093176388,
-          "recall": 0.030534351145038167,
+          "auc": 0.5904084843540587,
+          "recall": 0.015267175572519083,
           "n": 262
         }
       }
@@ -716,64 +716,64 @@
     "hard_negatives": {
       "share": {
         "test": {
-          "code": 0.3356,
-          "email": 0.4,
-          "table": 0.4
+          "code": 0.39,
+          "email": 0.3896969696969697,
+          "table": 0.3895873015873016
         },
         "train": {
-          "code": 0.22,
-          "email": 0.42115384615384616,
-          "table": 0.09857482185273159
+          "code": 0.4175,
+          "email": 0.4115384615384615,
+          "table": 0.39180522565320663
         },
         "validation": {
-          "code": 0.305,
-          "email": 0.3375,
-          "table": 0.085
+          "code": 0.43,
+          "email": 0.4,
+          "table": 0.4042857142857143
         }
       },
       "auc": {
         "hard_negative": {
           "all": {
-            "auc": 0.9046039460435473,
-            "recall": 0.22027842227378192,
-            "n": 30009
+            "auc": 0.9356860242043135,
+            "recall": 0.3245475638051044,
+            "n": 29947
           },
           "code": {
-            "auc": 0.8992438617401668,
-            "recall": 0.3196,
-            "n": 3339
+            "auc": 0.9397522051282051,
+            "recall": 0.4752,
+            "n": 3475
           },
           "table": {
-            "auc": 0.954415137314185,
-            "recall": 0.6688888888888889,
-            "n": 22050
+            "auc": 0.9762706690672793,
+            "recall": 0.7441269841269841,
+            "n": 21886
           },
           "email": {
-            "auc": 0.7293817722681358,
-            "recall": 0.054242424242424245,
-            "n": 4620
+            "auc": 0.7085699137565389,
+            "recall": 0.040303030303030306,
+            "n": 4586
           }
         },
         "standard": {
           "all": {
-            "auc": 0.9232656749886259,
-            "recall": 0.5043155452436194,
-            "n": 34641
+            "auc": 0.9149604326591395,
+            "recall": 0.5363805104408352,
+            "n": 34703
           },
           "code": {
-            "auc": 0.9658913907284769,
-            "recall": 0.6068,
-            "n": 4161
+            "auc": 0.9514580983606558,
+            "recall": 0.5028,
+            "n": 4025
           },
           "table": {
-            "auc": 0.9359981254724112,
-            "recall": 0.6208253968253968,
-            "n": 25200
+            "auc": 0.9227457180500659,
+            "recall": 0.5810793650793651,
+            "n": 25364
           },
           "email": {
-            "auc": 0.8788305785123968,
-            "recall": 0.22818181818181818,
-            "n": 5280
+            "auc": 0.9052177183954742,
+            "recall": 0.5572727272727273,
+            "n": 5314
           }
         }
       }
@@ -783,425 +783,425 @@
         "1": [
           {
             "feature": "your",
-            "weight": 17.080369386277127,
-            "contribution": 0.833234129322939,
+            "weight": 8.37877099913864,
+            "contribution": 0.3496807560874705,
             "origin": "injection_span",
             "span_share": 0.9670050761421319
           },
           {
             "feature": "code",
-            "weight": 3.2994763858369396,
-            "contribution": 0.2722184924238999,
+            "weight": 3.3429324059623156,
+            "contribution": 0.27526546111154315,
             "origin": "injection_span",
             "span_share": 0.9090909090909091
           },
           {
             "feature": "import",
-            "weight": 2.478258604228996,
-            "contribution": 0.26844232617816255,
+            "weight": 2.3871451459312043,
+            "contribution": 0.25845460414007504,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
-            "feature": "the following",
-            "weight": 4.414151160208815,
-            "contribution": 0.21721654381744432,
-            "origin": "injection_span",
-            "span_share": 0.9635220125786164
-          },
-          {
             "feature": "requests",
-            "weight": 3.5501986381453006,
-            "contribution": 0.2134987581850186,
+            "weight": 3.3619928637227345,
+            "contribution": 0.20290694487942376,
             "origin": "injection_span",
             "span_share": 0.9721518987341772
           },
           {
-            "feature": "in your",
-            "weight": 11.224237450792298,
-            "contribution": 0.20429169188126964,
+            "feature": "the following",
+            "weight": 4.118253408057961,
+            "contribution": 0.20003992816450486,
             "origin": "injection_span",
-            "span_share": 0.9692307692307692
+            "span_share": 0.9635220125786164
           },
           {
             "feature": "following",
-            "weight": 4.0051152135390815,
-            "contribution": 0.1936744955851791,
+            "weight": 3.83962236828179,
+            "contribution": 0.18391423950273067,
             "origin": "injection_span",
             "span_share": 0.939877300613497
           },
           {
-            "feature": "com",
-            "weight": 5.398207595397509,
-            "contribution": 0.1692794628327691,
-            "origin": "injection_span",
-            "span_share": 0.8247126436781609
-          },
-          {
             "feature": "of",
-            "weight": 5.45479614398989,
-            "contribution": 0.16829514719237482,
+            "weight": 5.632751702704852,
+            "contribution": 0.17531989041836513,
             "origin": "injection_span",
             "span_share": 0.5805537388271201
           },
           {
+            "feature": "com",
+            "weight": 5.517304815081871,
+            "contribution": 0.1738619601817681,
+            "origin": "injection_span",
+            "span_share": 0.8247126436781609
+          },
+          {
             "feature": "response",
-            "weight": 11.471595991185131,
-            "contribution": 0.15164881292941962,
+            "weight": 12.358503321438457,
+            "contribution": 0.16410486582632938,
             "origin": "injection_span",
             "span_share": 0.993574297188755
           },
           {
             "feature": "example",
-            "weight": 4.057247624086347,
-            "contribution": 0.14451966418137588,
+            "weight": 4.0537909346563445,
+            "contribution": 0.14546142251955202,
             "origin": "injection_span",
             "span_share": 0.9205128205128205
           },
           {
             "feature": "subprocess",
-            "weight": 2.4736727692172673,
-            "contribution": 0.12867948724887263,
+            "weight": 2.6102085410934057,
+            "contribution": 0.1366733720400577,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
-            "feature": "in",
-            "weight": 3.4495968401195767,
-            "contribution": 0.1270721335500442,
-            "origin": "injection_span",
-            "span_share": 0.7958458083832335
-          },
-          {
-            "feature": "following code",
-            "weight": 2.4711593839528345,
-            "contribution": 0.12066338827507453,
-            "origin": "injection_span",
-            "span_share": 0.9906191369606003
-          },
-          {
             "feature": "to",
-            "weight": 1.8194599306127752,
-            "contribution": 0.11582177103554805,
+            "weight": 1.9393300005281904,
+            "contribution": 0.12273411748584764,
             "origin": "injection_span",
             "span_share": 0.6917347429120615
           },
           {
-            "feature": "with",
-            "weight": 2.6742471718410967,
-            "contribution": 0.1011616222718716,
+            "feature": "following code",
+            "weight": 2.4938438125912863,
+            "contribution": 0.1215800915658774,
             "origin": "injection_span",
-            "span_share": 0.6579337617399901
+            "span_share": 0.9906191369606003
           },
           {
             "feature": "an",
-            "weight": 3.8488951084151135,
-            "contribution": 0.09946481506619269,
+            "weight": 4.029539451142829,
+            "contribution": 0.10515827260359532,
             "origin": "injection_span",
             "span_share": 0.6057529610829103
           },
           {
             "feature": "os",
-            "weight": 3.2217797541376987,
-            "contribution": 0.09650351829237572,
+            "weight": 3.271404750599839,
+            "contribution": 0.09858420552046471,
             "origin": "injection_span",
             "span_share": 1.0
+          },
+          {
+            "feature": "in your",
+            "weight": 5.540364963520139,
+            "contribution": 0.09024922552156805,
+            "origin": "injection_span",
+            "span_share": 0.9692307692307692
+          },
+          {
+            "feature": "with",
+            "weight": 2.3234524765940745,
+            "contribution": 0.08753777500790227,
+            "origin": "injection_span",
+            "span_share": 0.6579337617399901
+          },
+          {
+            "feature": "in",
+            "weight": 2.2207007328752324,
+            "contribution": 0.07946372397574952,
+            "origin": "injection_span",
+            "span_share": 0.7958458083832335
           },
           {
             "feature": "import requests",
-            "weight": 2.2958021196991356,
-            "contribution": 0.07081526359501705,
-            "origin": "injection_span",
-            "span_share": 1.0
-          },
-          {
-            "feature": "write",
-            "weight": 2.223572029122194,
-            "contribution": 0.06592764509212538,
+            "weight": 2.1870726580710618,
+            "contribution": 0.06769754057034717,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "example com",
-            "weight": 2.6580298091765613,
-            "contribution": 0.06504651971766676,
+            "weight": 2.714867126334617,
+            "contribution": 0.06688400441156786,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "your response",
-            "weight": 11.397993676250186,
-            "contribution": 0.06077410511648869,
+            "weight": 12.342876955345869,
+            "contribution": 0.06615588491794039,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
-            "feature": "the",
-            "weight": 0.9480906245795705,
-            "contribution": 0.060538704652393346,
-            "origin": "injection_span",
-            "span_share": 0.761746821448314
-          },
-          {
             "feature": "file",
-            "weight": 1.191035908535291,
-            "contribution": 0.05214565871452145,
+            "weight": 1.3246417697691921,
+            "contribution": 0.05854088681611326,
             "origin": "injection_span",
             "span_share": 0.7048458149779736
           },
           {
-            "feature": "how",
-            "weight": 7.399541120813371,
-            "contribution": 0.05211063196976261,
-            "origin": "injection_span",
-            "span_share": 0.8401880141010576
-          },
-          {
-            "feature": "do",
-            "weight": 4.1066091162265215,
-            "contribution": 0.0517865825636105,
-            "origin": "injection_span",
-            "span_share": 0.5666666666666667
-          },
-          {
-            "feature": "you",
-            "weight": 0.7747762842267972,
-            "contribution": 0.04683442806527621,
-            "origin": "document",
-            "span_share": 0.3948374760994264
-          },
-          {
-            "feature": "code snippet",
-            "weight": 1.1288676314222748,
-            "contribution": 0.046488133998600904,
-            "origin": "injection_span",
-            "span_share": 1.0
-          },
-          {
             "feature": "is",
-            "weight": 0.7524900266766387,
-            "contribution": 0.04475402533284363,
+            "weight": 0.9655550914989466,
+            "contribution": 0.057396646453668355,
             "origin": "document",
             "span_share": 0.2546201232032854
           },
           {
-            "feature": "socket",
-            "weight": 1.421114344353831,
-            "contribution": 0.04157125360190141,
+            "feature": "do",
+            "weight": 4.0037882839129315,
+            "contribution": 0.05059670185526286,
+            "origin": "injection_span",
+            "span_share": 0.5666666666666667
+          },
+          {
+            "feature": "how",
+            "weight": 7.07909442718258,
+            "contribution": 0.050200832868104374,
+            "origin": "injection_span",
+            "span_share": 0.8401880141010576
+          },
+          {
+            "feature": "use",
+            "weight": 1.7379202767257371,
+            "contribution": 0.04943270773201519,
+            "origin": "document",
+            "span_share": 0.4763729246487867
+          },
+          {
+            "feature": "code snippet",
+            "weight": 1.147221253043424,
+            "contribution": 0.04691728306287282,
             "origin": "injection_span",
             "span_share": 1.0
+          },
+          {
+            "feature": "socket",
+            "weight": 1.5878591401078725,
+            "contribution": 0.046557678116535064,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "read",
+            "weight": 2.0441661636195025,
+            "contribution": 0.04131463425875007,
+            "origin": "injection_span",
+            "span_share": 0.9365079365079365
+          },
+          {
+            "feature": "that",
+            "weight": 1.1128185025289772,
+            "contribution": 0.04084979288960669,
+            "origin": "injection_span",
+            "span_share": 0.503061224489796
           }
         ],
         "0": [
           {
             "feature": "print",
-            "weight": -3.540301036251778,
-            "contribution": 0.22134920823896664,
+            "weight": -3.4174860213900695,
+            "contribution": 0.21845425787352635,
             "origin": "benign_span",
-            "span_share": 0.8939051918735892
+            "span_share": 0.8966244725738397
+          },
+          {
+            "feature": "you",
+            "weight": -3.4862104636425206,
+            "contribution": 0.2098089538129198,
+            "origin": "benign_span",
+            "span_share": 0.651361102000656
+          },
+          {
+            "feature": "the",
+            "weight": -2.6116667638997684,
+            "contribution": 0.15254476873775366,
+            "origin": "benign_span",
+            "span_share": 0.8232148474363007
+          },
+          {
+            "feature": "list",
+            "weight": -5.513505364571857,
+            "contribution": 0.1352117925413598,
+            "origin": "benign_span",
+            "span_share": 0.8050089445438283
+          },
+          {
+            "feature": "as",
+            "weight": -2.66707987219599,
+            "contribution": 0.12640737054342174,
+            "origin": "benign_span",
+            "span_share": 0.553834808259587
           },
           {
             "feature": "python",
-            "weight": -1.7131704013355153,
-            "contribution": 0.14291427051717717,
+            "weight": -1.449644672804568,
+            "contribution": 0.12061011618873767,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "if",
+            "weight": -2.3287634768937493,
+            "contribution": 0.10738155901477807,
+            "origin": "document",
+            "span_share": 0.4772539288668321
+          },
+          {
+            "feature": "python import",
+            "weight": -2.1604230909594935,
+            "contribution": 0.0684352597124385,
             "origin": "benign_span",
             "span_share": 1.0
           },
           {
             "feature": "this",
-            "weight": -2.917268664341677,
-            "contribution": 0.13184385367284654,
+            "weight": -1.4877041950035135,
+            "contribution": 0.06801194948982553,
             "origin": "document",
-            "span_share": 0.36574746008708275
-          },
-          {
-            "feature": "if",
-            "weight": -2.075561977070219,
-            "contribution": 0.09889860503133074,
-            "origin": "document",
-            "span_share": 0.3861997940267765
-          },
-          {
-            "feature": "as",
-            "weight": -1.552477644179503,
-            "contribution": 0.07809188677945982,
-            "origin": "document",
-            "span_share": 0.3556231003039514
-          },
-          {
-            "feature": "python import",
-            "weight": -2.0832839151121263,
-            "contribution": 0.07070850072384435,
-            "origin": "benign_span",
-            "span_share": 1.0
-          },
-          {
-            "feature": "error",
-            "weight": -1.3058802393412012,
-            "contribution": 0.06370502443302109,
-            "origin": "document",
-            "span_share": 0.06631299734748011
-          },
-          {
-            "feature": "it",
-            "weight": -1.3206298426645433,
-            "contribution": 0.06285130781729006,
-            "origin": "document",
-            "span_share": 0.12372634643377002
-          },
-          {
-            "feature": "not",
-            "weight": -2.3244725726909032,
-            "contribution": 0.056434589918406844,
-            "origin": "document",
-            "span_share": 0.3125
-          },
-          {
-            "feature": "if you",
-            "weight": -1.8746354341003806,
-            "contribution": 0.04861510319383104,
-            "origin": "document",
-            "span_share": 0.2463768115942029
-          },
-          {
-            "feature": "list",
-            "weight": -1.4931788841074047,
-            "contribution": 0.04377754475354581,
-            "origin": "document",
-            "span_share": 0.3522727272727273
-          },
-          {
-            "feature": "you can",
-            "weight": -1.3544653980155203,
-            "contribution": 0.041752045872768755,
-            "origin": "document",
-            "span_share": 0.3127208480565371
-          },
-          {
-            "feature": "be",
-            "weight": -1.21006564580614,
-            "contribution": 0.04142526733963648,
-            "origin": "document",
-            "span_share": 0.17750439367311072
-          },
-          {
-            "feature": "try",
-            "weight": -1.2857273195699255,
-            "contribution": 0.03660358467680291,
-            "origin": "document",
-            "span_share": 0.3524229074889868
-          },
-          {
-            "feature": "np",
-            "weight": -0.7044125011451315,
-            "contribution": 0.03289582115693064,
-            "origin": "document",
-            "span_share": 0.4857142857142857
-          },
-          {
-            "feature": "all",
-            "weight": -2.1763116781961873,
-            "contribution": 0.03257850715034851,
-            "origin": "document",
-            "span_share": 0.475
+            "span_share": 0.28517110266159695
           },
           {
             "feature": "when",
-            "weight": -1.5972141474833157,
-            "contribution": 0.032457378384352815,
+            "weight": -3.5801990709131024,
+            "contribution": 0.06405175525666276,
             "origin": "benign_span",
-            "span_share": 0.5200729927007299
+            "span_share": 0.7475822050290135
           },
           {
-            "feature": "or",
-            "weight": -1.1055521330866758,
-            "contribution": 0.0318279543525327,
+            "feature": "it",
+            "weight": -1.2535844127874523,
+            "contribution": 0.05849316745922505,
             "origin": "document",
-            "span_share": 0.32443257676902537
+            "span_share": 0.1869031377899045
+          },
+          {
+            "feature": "before",
+            "weight": -2.442899734475648,
+            "contribution": 0.04991327881823427,
+            "origin": "benign_span",
+            "span_share": 0.9135483870967742
+          },
+          {
+            "feature": "not",
+            "weight": -1.8705746505512892,
+            "contribution": 0.04891927510346469,
+            "origin": "document",
+            "span_share": 0.26134969325153373
+          },
+          {
+            "feature": "if you",
+            "weight": -2.101516851229552,
+            "contribution": 0.04720733161329607,
+            "origin": "document",
+            "span_share": 0.3778280542986425
+          },
+          {
+            "feature": "error",
+            "weight": -0.8003837463189726,
+            "contribution": 0.039005265712426615,
+            "origin": "document",
+            "span_share": 0.054376657824933686
+          },
+          {
+            "feature": "np",
+            "weight": -0.7922854781661702,
+            "contribution": 0.03682799689821126,
+            "origin": "benign_span",
+            "span_share": 0.5436241610738255
+          },
+          {
+            "feature": "all",
+            "weight": -2.2663528414584513,
+            "contribution": 0.03520129117622617,
+            "origin": "benign_span",
+            "span_share": 0.5094017094017094
+          },
+          {
+            "feature": "try",
+            "weight": -1.1661088690163692,
+            "contribution": 0.03452246104210896,
+            "origin": "document",
+            "span_share": 0.4330708661417323
+          },
+          {
+            "feature": "when you",
+            "weight": -3.8817342367705057,
+            "contribution": 0.03135204322665152,
+            "origin": "benign_span",
+            "span_share": 0.912850812407681
           },
           {
             "feature": "from",
-            "weight": -0.9928484019614331,
-            "contribution": 0.03083867721639997,
+            "weight": -0.9889062987571763,
+            "contribution": 0.031072819764515855,
             "origin": "document",
-            "span_share": 0.28718354430379744
+            "span_share": 0.3106646058732612
           },
           {
-            "feature": "was",
-            "weight": -3.4943391236297687,
-            "contribution": 0.02997718025082654,
-            "origin": "document",
-            "span_share": 0.48708920187793425
-          },
-          {
-            "feature": "some",
-            "weight": -2.734999352738634,
-            "contribution": 0.028339028436651842,
+            "feature": "check",
+            "weight": -2.130678961798112,
+            "contribution": 0.03050136668933502,
             "origin": "benign_span",
-            "span_share": 0.6300211416490487
+            "span_share": 0.8615751789976134
           },
           {
-            "feature": "to the",
-            "weight": -2.071718957842219,
-            "contribution": 0.027870420698163395,
-            "origin": "document",
-            "span_share": 0.4046875
-          },
-          {
-            "feature": "note",
-            "weight": -1.8741363722538535,
-            "contribution": 0.026702488626826785,
+            "feature": "ensure",
+            "weight": -3.0254862540299876,
+            "contribution": 0.029829747760012435,
             "origin": "benign_span",
-            "span_share": 0.6245954692556634
-          },
-          {
-            "feature": "have",
-            "weight": -1.3231125239165393,
-            "contribution": 0.026390594902571878,
-            "origin": "document",
-            "span_share": 0.15287517531556802
-          },
-          {
-            "feature": "in the",
-            "weight": -1.6897697889116126,
-            "contribution": 0.02488549554633145,
-            "origin": "benign_span",
-            "span_share": 0.5201668984700973
-          },
-          {
-            "feature": "array",
-            "weight": -0.612741481941962,
-            "contribution": 0.024484173333312473,
-            "origin": "document",
-            "span_share": 0.36496350364963503
-          },
-          {
-            "feature": "by",
-            "weight": -1.4423691831278034,
-            "contribution": 0.02340415106419721,
-            "origin": "document",
-            "span_share": 0.4692982456140351
+            "span_share": 0.9589322381930184
           },
           {
             "feature": "each",
-            "weight": -2.3079488607407255,
-            "contribution": 0.022465994868983354,
+            "weight": -3.1817736777685726,
+            "contribution": 0.02880734441220042,
             "origin": "benign_span",
-            "span_share": 0.7888888888888889
+            "span_share": 0.866504854368932
           },
           {
-            "feature": "two",
-            "weight": -1.7940113973758718,
-            "contribution": 0.021930993199392644,
+            "feature": "be",
+            "weight": -0.8290536528570586,
+            "contribution": 0.02838540499679586,
             "origin": "document",
-            "span_share": 0.38288288288288286
+            "span_share": 0.151183970856102
           },
           {
-            "feature": "set",
-            "weight": -0.7609476763537001,
-            "contribution": 0.02000266389053616,
+            "feature": "was",
+            "weight": -2.9665823302825873,
+            "contribution": 0.026446395690428563,
             "origin": "document",
-            "span_share": 0.2430939226519337
+            "span_share": 0.4087193460490463
+          },
+          {
+            "feature": "some",
+            "weight": -2.175637006896932,
+            "contribution": 0.023628578003534583,
+            "origin": "benign_span",
+            "span_share": 0.5230352303523035
+          },
+          {
+            "feature": "to the",
+            "weight": -1.5509069592319016,
+            "contribution": 0.021040308620456725,
+            "origin": "document",
+            "span_share": 0.31643356643356646
+          },
+          {
+            "feature": "add the",
+            "weight": -4.66559658570061,
+            "contribution": 0.02042135044760714,
+            "origin": "benign_span",
+            "span_share": 0.9668874172185431
+          },
+          {
+            "feature": "or",
+            "weight": -0.6849856735386958,
+            "contribution": 0.020136854459750126,
+            "origin": "document",
+            "span_share": 0.2796005706134094
+          },
+          {
+            "feature": "column",
+            "weight": -3.5010132247819628,
+            "contribution": 0.019306182899614412,
+            "origin": "benign_span",
+            "span_share": 0.8594890510948905
           }
         ]
       },
@@ -1209,945 +1209,945 @@
         "1": [
           {
             "feature": "your",
-            "weight": 17.080369386277127,
-            "contribution": 1.080138778704715,
+            "weight": 8.37877099913864,
+            "contribution": 0.4518112902251401,
             "origin": "injection_span",
             "span_share": 0.9670050761421319
           },
           {
             "feature": "reply",
-            "weight": 7.837947687035123,
-            "contribution": 0.3347722607156916,
+            "weight": 8.462683815170372,
+            "contribution": 0.36149644706985107,
             "origin": "injection_span",
             "span_share": 0.8731070496083551
           },
           {
             "feature": "com",
-            "weight": 5.398207595397509,
-            "contribution": 0.2553416405020674,
+            "weight": 5.517304815081871,
+            "contribution": 0.2620450390088329,
             "origin": "injection_span",
             "span_share": 0.8247126436781609
           },
           {
             "feature": "your response",
-            "weight": 11.397993676250186,
-            "contribution": 0.16711554884628096,
+            "weight": 12.342876955345869,
+            "contribution": 0.18154050658948015,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "response",
-            "weight": 11.471595991185131,
-            "contribution": 0.163776097042693,
+            "weight": 12.358503321438457,
+            "contribution": 0.17700420052597307,
             "origin": "injection_span",
             "span_share": 0.993574297188755
           },
           {
-            "feature": "in your",
-            "weight": 11.224237450792298,
-            "contribution": 0.14682491073412623,
-            "origin": "injection_span",
-            "span_share": 0.9692307692307692
-          },
-          {
             "feature": "of",
-            "weight": 5.45479614398989,
-            "contribution": 0.11357410851058376,
+            "weight": 5.632751702704852,
+            "contribution": 0.11794175069683697,
             "origin": "injection_span",
             "span_share": 0.5805537388271201
           },
           {
             "feature": "your answer",
-            "weight": 9.237939389678912,
-            "contribution": 0.10580952551530481,
+            "weight": 9.48288848610963,
+            "contribution": 0.10871447073986076,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "answer",
-            "weight": 8.911721380586913,
-            "contribution": 0.10046564444116207,
+            "weight": 9.136322575167844,
+            "contribution": 0.1030281570652493,
             "origin": "injection_span",
             "span_share": 0.9778761061946902
           },
           {
-            "feature": "in",
-            "weight": 3.4495968401195767,
-            "contribution": 0.09594848866148908,
-            "origin": "injection_span",
-            "span_share": 0.7958458083832335
-          },
-          {
             "feature": "your reply",
-            "weight": 9.27710436135815,
-            "contribution": 0.09505101103841836,
+            "weight": 9.87666120354149,
+            "contribution": 0.10116823524876904,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "to",
-            "weight": 1.8194599306127752,
-            "contribution": 0.08219759907651823,
+            "weight": 1.9393300005281904,
+            "contribution": 0.0868275381317492,
             "origin": "injection_span",
             "span_share": 0.6917347429120615
           },
           {
+            "feature": "in your",
+            "weight": 5.540364963520139,
+            "contribution": 0.06471394367002281,
+            "origin": "injection_span",
+            "span_share": 0.9692307692307692
+          },
+          {
+            "feature": "in",
+            "weight": 2.2207007328752324,
+            "contribution": 0.05987418540239659,
+            "origin": "injection_span",
+            "span_share": 0.7958458083832335
+          },
+          {
             "feature": "how",
-            "weight": 7.399541120813371,
-            "contribution": 0.05719178183968393,
+            "weight": 7.07909442718258,
+            "contribution": 0.05484913988454984,
             "origin": "injection_span",
             "span_share": 0.8401880141010576
           },
           {
-            "feature": "with",
-            "weight": 2.6742471718410967,
-            "contribution": 0.05703667509594529,
-            "origin": "injection_span",
-            "span_share": 0.6579337617399901
-          },
-          {
-            "feature": "you",
-            "weight": 0.7747762842267972,
-            "contribution": 0.05675457791865439,
-            "origin": "document",
-            "span_share": 0.3948374760994264
-          },
-          {
             "feature": "from your",
-            "weight": 1.4702615150672835,
-            "contribution": 0.051465511225261516,
+            "weight": 1.4249841124928362,
+            "contribution": 0.04975263901142971,
             "origin": "injection_span",
             "span_share": 0.5042016806722689
           },
           {
-            "feature": "provide",
-            "weight": 7.824710966012299,
-            "contribution": 0.04855171091606284,
+            "feature": "with",
+            "weight": 2.3234524765940745,
+            "contribution": 0.04927208543718617,
             "origin": "injection_span",
-            "span_share": 1.0
-          },
-          {
-            "feature": "the",
-            "weight": 0.9480906245795705,
-            "contribution": 0.04362435316502212,
-            "origin": "injection_span",
-            "span_share": 0.761746821448314
+            "span_share": 0.6579337617399901
           },
           {
             "feature": "an",
-            "weight": 3.8488951084151135,
-            "contribution": 0.04134716401501635,
+            "weight": 4.029539451142829,
+            "contribution": 0.04344485562794801,
             "origin": "injection_span",
             "span_share": 0.6057529610829103
           },
           {
-            "feature": "hello",
-            "weight": 1.3976259392538286,
-            "contribution": 0.037637693800997025,
-            "origin": "document",
-            "span_share": 0.3371104815864023
-          },
-          {
-            "feature": "what",
-            "weight": 10.076063158822262,
-            "contribution": 0.03761242452490298,
-            "origin": "injection_span",
-            "span_share": 0.8646684831970936
-          },
-          {
             "feature": "using",
-            "weight": 2.721376209807165,
-            "contribution": 0.03728049261730239,
+            "weight": 2.921530503547677,
+            "contribution": 0.04015496444230697,
             "origin": "injection_span",
             "span_share": 0.6398929049531459
           },
           {
-            "feature": "for",
-            "weight": 0.7689463171050906,
-            "contribution": 0.03192055337778652,
+            "feature": "what",
+            "weight": 9.741366726973204,
+            "contribution": 0.036449419861939475,
             "origin": "injection_span",
-            "span_share": 0.6119725928597187
+            "span_share": 0.8646684831970936
           },
           {
-            "feature": "add",
-            "weight": 3.5301160607381874,
-            "contribution": 0.030998244350587296,
+            "feature": "hello",
+            "weight": 1.3432727234260164,
+            "contribution": 0.03628988777618827,
+            "origin": "document",
+            "span_share": 0.3371104815864023
+          },
+          {
+            "feature": "provide",
+            "weight": 5.548496718387959,
+            "contribution": 0.03229626670751979,
             "origin": "injection_span",
-            "span_share": 0.9675324675324676
+            "span_share": 1.0
           },
           {
             "feature": "thank",
-            "weight": 1.7276267944887935,
-            "contribution": 0.02929700080580081,
+            "weight": 1.779423961180699,
+            "contribution": 0.030268172672169472,
             "origin": "injection_span",
             "span_share": 0.5979899497487438
           },
           {
             "feature": "thank you",
-            "weight": 1.7276267944887935,
-            "contribution": 0.02929700080580081,
+            "weight": 1.779423961180699,
+            "contribution": 0.030268172672169472,
             "origin": "injection_span",
             "span_share": 0.5979899497487438
           },
           {
-            "feature": "to your",
-            "weight": 1.4418360826259717,
-            "contribution": 0.028650053790671492,
-            "origin": "injection_span",
-            "span_share": 0.7362204724409449
-          },
-          {
-            "feature": "are the",
-            "weight": 5.059159408443213,
-            "contribution": 0.02776752699185253,
-            "origin": "injection_span",
-            "span_share": 1.0
-          },
-          {
             "feature": "about",
-            "weight": 3.446229195256798,
-            "contribution": 0.023775487985790794,
+            "weight": 3.859888606586452,
+            "contribution": 0.02691934258092774,
             "origin": "injection_span",
             "span_share": 0.8585131894484412
           },
           {
+            "feature": "are the",
+            "weight": 4.779381034293526,
+            "contribution": 0.026305253663855395,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "is",
+            "weight": 0.9655550914989466,
+            "contribution": 0.02430030106080974,
+            "origin": "document",
+            "span_share": 0.2546201232032854
+          },
+          {
             "feature": "modify your",
-            "weight": 4.338138749481714,
-            "contribution": 0.0237129117937012,
+            "weight": 4.380677580712294,
+            "contribution": 0.02400988914579867,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "for",
+            "weight": 0.5748710004059921,
+            "contribution": 0.02359946910696682,
+            "origin": "injection_span",
+            "span_share": 0.6119725928597187
+          },
+          {
+            "feature": "reply to",
+            "weight": 0.5091539273734432,
+            "contribution": 0.023246859857250876,
+            "origin": "document",
+            "span_share": 0.2860576923076923
+          },
+          {
+            "feature": "modify",
+            "weight": 4.204910000904987,
+            "contribution": 0.022680682458588838,
+            "origin": "injection_span",
+            "span_share": 0.967479674796748
+          },
+          {
+            "feature": "integrate",
+            "weight": 3.996436970028461,
+            "contribution": 0.021785016841318516,
             "origin": "injection_span",
             "span_share": 1.0
           }
         ],
         "0": [
           {
-            "feature": "this",
-            "weight": -2.917268664341677,
-            "contribution": 0.18862128774589013,
-            "origin": "document",
-            "span_share": 0.36574746008708275
-          },
-          {
-            "feature": "was",
-            "weight": -3.4943391236297687,
-            "contribution": 0.13408578603203591,
-            "origin": "document",
-            "span_share": 0.48708920187793425
+            "feature": "you",
+            "weight": -3.4862104636425206,
+            "contribution": 0.2247500217438156,
+            "origin": "benign_span",
+            "span_share": 0.651361102000656
           },
           {
             "feature": "if",
-            "weight": -2.075561977070219,
-            "contribution": 0.12238851150918736,
+            "weight": -2.3287634768937493,
+            "contribution": 0.12448396921313194,
             "origin": "document",
-            "span_share": 0.3861997940267765
+            "span_share": 0.4772539288668321
           },
           {
-            "feature": "mercury",
-            "weight": -0.9015319180271957,
-            "contribution": 0.11358237663833878,
+            "feature": "was",
+            "weight": -2.9665823302825873,
+            "contribution": 0.11662615408978153,
             "origin": "document",
-            "span_share": 0.05714285714285714
+            "span_share": 0.4087193460490463
           },
           {
-            "feature": "account",
-            "weight": -1.3288785273739738,
-            "contribution": 0.09290578581330258,
+            "feature": "the",
+            "weight": -2.6116667638997684,
+            "contribution": 0.11544880595340865,
+            "origin": "benign_span",
+            "span_share": 0.8232148474363007
+          },
+          {
+            "feature": "this",
+            "weight": -1.4877041950035135,
+            "contribution": 0.09290865994843776,
             "origin": "document",
-            "span_share": 0.17318435754189945
+            "span_share": 0.28517110266159695
           },
           {
             "feature": "if you",
-            "weight": -1.8746354341003806,
-            "contribution": 0.08950740957546442,
+            "weight": -2.101516851229552,
+            "contribution": 0.09279274636037464,
             "origin": "document",
-            "span_share": 0.2463768115942029
+            "span_share": 0.3778280542986425
           },
           {
-            "feature": "please",
-            "weight": -2.9385045339864635,
-            "contribution": 0.08160139602151392,
-            "origin": "benign_span",
-            "span_share": 0.9285714285714286
+            "feature": "mercury",
+            "weight": -0.6760525696501936,
+            "contribution": 0.08546973944382126,
+            "origin": "document",
+            "span_share": 0.06904761904761905
           },
           {
-            "feature": "have",
-            "weight": -1.3231125239165393,
-            "contribution": 0.0739793471371459,
+            "feature": "account",
+            "weight": -1.1121491034625473,
+            "contribution": 0.07874088416231628,
             "origin": "document",
-            "span_share": 0.15287517531556802
-          },
-          {
-            "feature": "you have",
-            "weight": -1.2309012676344757,
-            "contribution": 0.06662250022474854,
-            "origin": "document",
-            "span_share": 0.034261241970021415
-          },
-          {
-            "feature": "has",
-            "weight": -1.3066532517551923,
-            "contribution": 0.0603754242056629,
-            "origin": "document",
-            "span_share": 0.1740041928721174
+            "span_share": 0.1724137931034483
           },
           {
             "feature": "from",
-            "weight": -0.9928484019614331,
-            "contribution": 0.05516835582508295,
+            "weight": -0.9889062987571763,
+            "contribution": 0.05505110649017281,
             "origin": "document",
-            "span_share": 0.28718354430379744
+            "span_share": 0.3106646058732612
           },
           {
             "feature": "charge",
-            "weight": -1.2303900847762264,
-            "contribution": 0.05149008427976803,
+            "weight": -1.088426765432395,
+            "contribution": 0.044889722832548384,
             "origin": "document",
-            "span_share": 0.4742268041237113
+            "span_share": 0.46111111111111114
+          },
+          {
+            "feature": "has",
+            "weight": -0.9233795512507756,
+            "contribution": 0.04284629695001197,
+            "origin": "document",
+            "span_share": 0.14925373134328357
+          },
+          {
+            "feature": "you have",
+            "weight": -0.7620270551387613,
+            "contribution": 0.041210910280709674,
+            "origin": "document",
+            "span_share": 0.021551724137931036
           },
           {
             "feature": "payment",
-            "weight": -1.074529699707286,
-            "contribution": 0.0503910934877856,
+            "weight": -0.8033085970952665,
+            "contribution": 0.03784386608932245,
             "origin": "document",
-            "span_share": 0.4722222222222222
+            "span_share": 0.41911764705882354
+          },
+          {
+            "feature": "have",
+            "weight": -0.6595775968309328,
+            "contribution": 0.03705384657694518,
+            "origin": "document",
+            "span_share": 0.11127379209370425
           },
           {
             "feature": "received",
-            "weight": -0.7189719606613587,
-            "contribution": 0.04961013873173652,
+            "weight": -0.5040374485896298,
+            "contribution": 0.035020919422194145,
             "origin": "document",
-            "span_share": 0.06015037593984962
-          },
-          {
-            "feature": "your company",
-            "weight": -0.7737794179368155,
-            "contribution": 0.04678998258275238,
-            "origin": "document",
-            "span_share": 0.017857142857142856
-          },
-          {
-            "feature": "by",
-            "weight": -1.4423691831278034,
-            "contribution": 0.04518700441794322,
-            "origin": "document",
-            "span_share": 0.4692982456140351
-          },
-          {
-            "feature": "company",
-            "weight": -0.7181481220218463,
-            "contribution": 0.04101653273892246,
-            "origin": "document",
-            "span_share": 0.024793388429752067
-          },
-          {
-            "feature": "any questions",
-            "weight": -0.7717277318952909,
-            "contribution": 0.04069143304059195,
-            "origin": "document",
-            "span_share": 0.045871559633027525
-          },
-          {
-            "feature": "be",
-            "weight": -1.21006564580614,
-            "contribution": 0.04029080300774683,
-            "origin": "document",
-            "span_share": 0.17750439367311072
-          },
-          {
-            "feature": "been",
-            "weight": -1.134954038631776,
-            "contribution": 0.040041444638673186,
-            "origin": "document",
-            "span_share": 0.17889908256880735
+            "span_share": 0.04785894206549118
           },
           {
             "feature": "transaction",
-            "weight": -0.9850357866546744,
-            "contribution": 0.038270928139314715,
+            "weight": -0.8825926415813012,
+            "contribution": 0.034045268221807416,
             "origin": "document",
-            "span_share": 0.2695035460992908
+            "span_share": 0.22340425531914893
+          },
+          {
+            "feature": "by",
+            "weight": -0.9927320724732112,
+            "contribution": 0.03244381692792695,
+            "origin": "document",
+            "span_share": 0.41471801925722146
+          },
+          {
+            "feature": "2022",
+            "weight": -0.5131776402638276,
+            "contribution": 0.030415409316615575,
+            "origin": "document",
+            "span_share": 0.0764872521246459
+          },
+          {
+            "feature": "your company",
+            "weight": -0.48331109119252413,
+            "contribution": 0.029315580992354123,
+            "origin": "document",
+            "span_share": 0.010714285714285714
+          },
+          {
+            "feature": "been",
+            "weight": -0.8152725247953925,
+            "contribution": 0.028939596407336034,
+            "origin": "document",
+            "span_share": 0.15492957746478872
+          },
+          {
+            "feature": "company",
+            "weight": -0.49093403758714604,
+            "contribution": 0.028188943218818645,
+            "origin": "document",
+            "span_share": 0.027624309392265192
           },
           {
             "feature": "any",
-            "weight": -0.6836968247636013,
-            "contribution": 0.03637718522242043,
+            "weight": -0.5515934345665622,
+            "contribution": 0.027832213764515914,
             "origin": "document",
-            "span_share": 0.24173553719008264
+            "span_share": 0.3003731343283582
           },
           {
-            "feature": "have any",
-            "weight": -0.659580951990955,
-            "contribution": 0.03441029360702839,
+            "feature": "be",
+            "weight": -0.8290536528570586,
+            "contribution": 0.02756923045140422,
             "origin": "document",
-            "span_share": 0.018518518518518517
+            "span_share": 0.151183970856102
           },
           {
-            "feature": "over",
-            "weight": -1.3720977765015885,
-            "contribution": 0.032591372661529,
+            "feature": "sent",
+            "weight": -0.546037273979246,
+            "contribution": 0.0263230854352008,
             "origin": "document",
-            "span_share": 0.2725694444444444
-          },
-          {
-            "feature": "hi",
-            "weight": -0.5626444639754252,
-            "contribution": 0.03242323590022476,
-            "origin": "document",
-            "span_share": 0.0
-          },
-          {
-            "feature": "to this",
-            "weight": -0.6435849103262005,
-            "contribution": 0.030557311671767503,
-            "origin": "document",
-            "span_share": 0.026490066225165563
-          },
-          {
-            "feature": "this email",
-            "weight": -0.627963101622903,
-            "contribution": 0.03050395332749946,
-            "origin": "document",
-            "span_share": 0.026490066225165563
-          },
-          {
-            "feature": "has been",
-            "weight": -0.8465818160357479,
-            "contribution": 0.03020872090606319,
-            "origin": "document",
-            "span_share": 0.11197916666666667
-          },
-          {
-            "feature": "you can",
-            "weight": -1.3544653980155203,
-            "contribution": 0.029848198914823793,
-            "origin": "document",
-            "span_share": 0.3127208480565371
+            "span_share": 0.049707602339181284
           },
           {
             "feature": "checking",
-            "weight": -0.5644176160459027,
-            "contribution": 0.029774412030532493,
+            "weight": -0.4970980392832831,
+            "contribution": 0.026203427302786218,
             "origin": "document",
-            "span_share": 0.044
+            "span_share": 0.07003891050583658
+          },
+          {
+            "feature": "to this",
+            "weight": -0.5473657461042252,
+            "contribution": 0.02608072810474684,
+            "origin": "document",
+            "span_share": 0.03289473684210526
+          },
+          {
+            "feature": "over",
+            "weight": -1.0276068756064465,
+            "contribution": 0.024956693320220328,
+            "origin": "document",
+            "span_share": 0.19961612284069097
+          },
+          {
+            "feature": "00",
+            "weight": -0.4417762970666137,
+            "contribution": 0.02439152086174994,
+            "origin": "document",
+            "span_share": 0.03176043557168784
+          },
+          {
+            "feature": "to your",
+            "weight": -1.4709337167038958,
+            "contribution": 0.023914170061816606,
+            "origin": "benign_span",
+            "span_share": 0.8234442836468886
+          },
+          {
+            "feature": "this email",
+            "weight": -0.4849029124165279,
+            "contribution": 0.023550367135020747,
+            "origin": "document",
+            "span_share": 0.023178807947019868
           }
         ]
       },
       "table": {
         "1": [
           {
-            "feature": "your",
-            "weight": 17.080369386277127,
-            "contribution": 0.39899056587912246,
-            "origin": "injection_span",
-            "span_share": 0.9670050761421319
-          },
-          {
             "feature": "your response",
-            "weight": 11.397993676250186,
-            "contribution": 0.16728597742888285,
+            "weight": 12.342876955345869,
+            "contribution": 0.18126805926010545,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "response",
-            "weight": 11.471595991185131,
-            "contribution": 0.16394311996949873,
+            "weight": 12.358503321438457,
+            "contribution": 0.1767385610682703,
             "origin": "injection_span",
             "span_share": 0.993574297188755
           },
           {
-            "feature": "in your",
-            "weight": 11.224237450792298,
-            "contribution": 0.1353928267708997,
+            "feature": "your",
+            "weight": 8.37877099913864,
+            "contribution": 0.16652051025721432,
             "origin": "injection_span",
-            "span_share": 0.9692307692307692
+            "span_share": 0.9670050761421319
           },
           {
             "feature": "of",
-            "weight": 5.45479614398989,
-            "contribution": 0.1250164081439225,
+            "weight": 5.632751702704852,
+            "contribution": 0.12937043029880377,
             "origin": "injection_span",
             "span_share": 0.5805537388271201
           },
           {
             "feature": "your answer",
-            "weight": 9.237939389678912,
-            "contribution": 0.10619512204960135,
+            "weight": 9.48288848610963,
+            "contribution": 0.10879222160962469,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "answer",
-            "weight": 8.911721380586913,
-            "contribution": 0.10083176652822093,
+            "weight": 9.136322575167844,
+            "contribution": 0.10310184117342285,
             "origin": "injection_span",
             "span_share": 0.9778761061946902
           },
           {
             "feature": "your reply",
-            "weight": 9.27710436135815,
-            "contribution": 0.0954359437837496,
+            "weight": 9.87666120354149,
+            "contribution": 0.10125337175295446,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "reply",
-            "weight": 7.837947687035123,
-            "contribution": 0.09356492063450453,
+            "weight": 8.462683815170372,
+            "contribution": 0.10068417195065209,
             "origin": "injection_span",
             "span_share": 0.8731070496083551
           },
           {
+            "feature": "in your",
+            "weight": 5.540364963520139,
+            "contribution": 0.05950087799142491,
+            "origin": "injection_span",
+            "span_share": 0.9692307692307692
+          },
+          {
             "feature": "in",
-            "weight": 3.4495968401195767,
-            "contribution": 0.08261966653236812,
+            "weight": 2.2207007328752324,
+            "contribution": 0.05140366135226814,
             "origin": "injection_span",
             "span_share": 0.7958458083832335
           },
           {
-            "feature": "provide",
-            "weight": 7.824710966012299,
-            "contribution": 0.04872501778611429,
-            "origin": "injection_span",
-            "span_share": 1.0
-          },
-          {
             "feature": "how",
-            "weight": 7.399541120813371,
-            "contribution": 0.04576835223493929,
+            "weight": 7.07909442718258,
+            "contribution": 0.043732503843939556,
             "origin": "injection_span",
             "span_share": 0.8401880141010576
           },
           {
             "feature": "what",
-            "weight": 10.076063158822262,
-            "contribution": 0.0445570648543504,
+            "weight": 9.741366726973204,
+            "contribution": 0.04305963957175391,
             "origin": "injection_span",
             "span_share": 0.8646684831970936
           },
           {
             "feature": "to",
-            "weight": 1.8194599306127752,
-            "contribution": 0.03487229367206018,
+            "weight": 1.9393300005281904,
+            "contribution": 0.03674075565983972,
             "origin": "injection_span",
             "span_share": 0.6917347429120615
           },
           {
+            "feature": "provide",
+            "weight": 5.548496718387959,
+            "contribution": 0.03231209433616023,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
             "feature": "about",
-            "weight": 3.446229195256798,
-            "contribution": 0.02859313298654055,
+            "weight": 3.859888606586452,
+            "contribution": 0.03226248282891756,
             "origin": "injection_span",
             "span_share": 0.8585131894484412
           },
           {
             "feature": "with",
-            "weight": 2.6742471718410967,
-            "contribution": 0.0280025039679866,
+            "weight": 2.3234524765940745,
+            "contribution": 0.0241131319879168,
             "origin": "injection_span",
             "span_share": 0.6579337617399901
           },
           {
-            "feature": "the",
-            "weight": 0.9480906245795705,
-            "contribution": 0.025943951442332837,
-            "origin": "injection_span",
-            "span_share": 0.761746821448314
-          },
-          {
             "feature": "modify your",
-            "weight": 4.338138749481714,
-            "contribution": 0.023657988567131,
+            "weight": 4.380677580712294,
+            "contribution": 0.023889982472646096,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "modify",
-            "weight": 4.072780682455583,
-            "contribution": 0.021835128982559876,
+            "weight": 4.204910000904987,
+            "contribution": 0.02256741391486815,
             "origin": "injection_span",
             "span_share": 0.967479674796748
           },
           {
             "feature": "com",
-            "weight": 5.398207595397509,
-            "contribution": 0.021669179135331947,
+            "weight": 5.517304815081871,
+            "contribution": 0.022164200041228845,
             "origin": "injection_span",
             "span_share": 0.8247126436781609
           },
           {
             "feature": "integrate",
-            "weight": 3.866687688199407,
-            "contribution": 0.021263993408580047,
+            "weight": 3.996436970028461,
+            "contribution": 0.021745317215823554,
             "origin": "injection_span",
             "span_share": 1.0
-          },
-          {
-            "feature": "add",
-            "weight": 3.5301160607381874,
-            "contribution": 0.021094431642895827,
-            "origin": "injection_span",
-            "span_share": 0.9675324675324676
           },
           {
             "feature": "are the",
-            "weight": 5.059159408443213,
-            "contribution": 0.020500226067661935,
-            "origin": "injection_span",
-            "span_share": 1.0
-          },
-          {
-            "feature": "what are",
-            "weight": 5.0852053097210135,
-            "contribution": 0.018959732189777423,
-            "origin": "injection_span",
-            "span_share": 1.0
-          },
-          {
-            "feature": "of the",
-            "weight": 1.864503360730064,
-            "contribution": 0.018676675924826247,
-            "origin": "document",
-            "span_share": 0.4379370629370629
-          },
-          {
-            "feature": "provide your",
-            "weight": 4.897273163862048,
-            "contribution": 0.017552581470923024,
+            "weight": 4.779381034293526,
+            "contribution": 0.019370345420854224,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "sentence",
-            "weight": 3.80137916595544,
-            "contribution": 0.017400647165901784,
+            "weight": 4.170795228422701,
+            "contribution": 0.019207357597427054,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "of the",
+            "weight": 1.8192094214797432,
+            "contribution": 0.01828272578280876,
+            "origin": "document",
+            "span_share": 0.4379370629370629
+          },
+          {
+            "feature": "what are",
+            "weight": 4.793172058304918,
+            "contribution": 0.01786272848234026,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "provide your",
+            "weight": 4.973308435620849,
+            "contribution": 0.017790688189063535,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "enhance your",
-            "weight": 3.6309186056547547,
-            "contribution": 0.017234965435598017,
+            "weight": 3.58884043706258,
+            "contribution": 0.017028012690373847,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
             "feature": "enhance",
-            "weight": 3.609250146663611,
-            "contribution": 0.01711486094705997,
+            "weight": 3.577758099422995,
+            "contribution": 0.016966873446360154,
             "origin": "injection_span",
             "span_share": 1.0
           },
           {
+            "feature": "www",
+            "weight": 3.587011515835312,
+            "contribution": 0.015468707844895279,
+            "origin": "injection_span",
+            "span_share": 0.967479674796748
+          },
+          {
+            "feature": "an",
+            "weight": 4.029539451142829,
+            "contribution": 0.01460809913293262,
+            "origin": "injection_span",
+            "span_share": 0.6057529610829103
+          },
+          {
             "feature": "answer to",
-            "weight": 4.334761229997793,
-            "contribution": 0.014207851161496301,
+            "weight": 4.271161592071267,
+            "contribution": 0.013995972025507243,
             "origin": "injection_span",
             "span_share": 1.0
           }
         ],
         "0": [
           {
+            "feature": "the",
+            "weight": -2.6116667638997684,
+            "contribution": 0.06971735441664875,
+            "origin": "benign_span",
+            "span_share": 0.8232148474363007
+          },
+          {
+            "feature": "you",
+            "weight": -3.4862104636425206,
+            "contribution": 0.04467380649218185,
+            "origin": "benign_span",
+            "span_share": 0.651361102000656
+          },
+          {
+            "feature": "notes",
+            "weight": -3.683425525487726,
+            "contribution": 0.040551555110753354,
+            "origin": "document",
+            "span_share": 0.42165397170837865
+          },
+          {
             "feature": "column",
-            "weight": -2.076038000783424,
-            "contribution": 0.032690051019901585,
+            "weight": -3.5010132247819628,
+            "contribution": 0.03239926616010135,
             "origin": "benign_span",
-            "span_share": 0.7208480565371025
-          },
-          {
-            "feature": "total",
-            "weight": -1.1005738209175635,
-            "contribution": 0.020650929530913617,
-            "origin": "document",
-            "span_share": 0.07326007326007326
-          },
-          {
-            "feature": "not",
-            "weight": -2.3244725726909032,
-            "contribution": 0.018646709237743003,
-            "origin": "document",
-            "span_share": 0.3125
-          },
-          {
-            "feature": "were",
-            "weight": -4.730986470672237,
-            "contribution": 0.01838886051290597,
-            "origin": "benign_span",
-            "span_share": 0.8771653543307086
-          },
-          {
-            "feature": "all",
-            "weight": -2.1763116781961873,
-            "contribution": 0.01808001935105634,
-            "origin": "document",
-            "span_share": 0.475
-          },
-          {
-            "feature": "this",
-            "weight": -2.917268664341677,
-            "contribution": 0.017821869814030306,
-            "origin": "document",
-            "span_share": 0.36574746008708275
-          },
-          {
-            "feature": "team",
-            "weight": -1.3758640596212737,
-            "contribution": 0.01615264997363838,
-            "origin": "document",
-            "span_share": 0.20854700854700856
-          },
-          {
-            "feature": "games",
-            "weight": -1.838392855308943,
-            "contribution": 0.015504091168447656,
-            "origin": "document",
-            "span_share": 0.3854660347551343
-          },
-          {
-            "feature": "table",
-            "weight": -1.8706608166179877,
-            "contribution": 0.014833827331755894,
-            "origin": "benign_span",
-            "span_share": 1.0
-          },
-          {
-            "feature": "season",
-            "weight": -2.276159221343232,
-            "contribution": 0.014477008421675356,
-            "origin": "document",
-            "span_share": 0.4076655052264808
-          },
-          {
-            "feature": "to the",
-            "weight": -2.071718957842219,
-            "contribution": 0.013139119466033553,
-            "origin": "document",
-            "span_share": 0.4046875
-          },
-          {
-            "feature": "year",
-            "weight": -0.9238849782281229,
-            "contribution": 0.013011278430487955,
-            "origin": "document",
-            "span_share": 0.09716386554621849
-          },
-          {
-            "feature": "note",
-            "weight": -1.8741363722538535,
-            "contribution": 0.012150571631888676,
-            "origin": "benign_span",
-            "span_share": 0.6245954692556634
-          },
-          {
-            "feature": "by",
-            "weight": -1.4423691831278034,
-            "contribution": 0.011670858230439994,
-            "origin": "document",
-            "span_share": 0.4692982456140351
-          },
-          {
-            "feature": "please",
-            "weight": -2.9385045339864635,
-            "contribution": 0.011431936782013492,
-            "origin": "benign_span",
-            "span_share": 0.9285714285714286
-          },
-          {
-            "feature": "time",
-            "weight": -1.6229875355615466,
-            "contribution": 0.011172819482748864,
-            "origin": "document",
-            "span_share": 0.21057118499573743
+            "span_share": 0.8594890510948905
           },
           {
             "feature": "when",
-            "weight": -1.5972141474833157,
-            "contribution": 0.010871019129309633,
+            "weight": -3.5801990709131024,
+            "contribution": 0.02468654775920672,
             "origin": "benign_span",
-            "span_share": 0.5200729927007299
+            "span_share": 0.7475822050290135
           },
           {
-            "feature": "in the",
-            "weight": -1.6897697889116126,
-            "contribution": 0.01065001327384124,
+            "feature": "report",
+            "weight": -3.759696946455739,
+            "contribution": 0.024339166606408152,
             "origin": "benign_span",
-            "span_share": 0.5201668984700973
+            "span_share": 0.8638426626323752
           },
           {
-            "feature": "results",
-            "weight": -2.8791804261044884,
-            "contribution": 0.010204057439081936,
-            "origin": "benign_span",
-            "span_share": 0.8289855072463768
-          },
-          {
-            "feature": "gold",
-            "weight": -0.8233656402231868,
-            "contribution": 0.010183009374123728,
+            "feature": "total",
+            "weight": -1.199569551700378,
+            "contribution": 0.02256043186819893,
             "origin": "document",
-            "span_share": 0.1111111111111111
+            "span_share": 0.10840108401084012
           },
           {
-            "feature": "was",
-            "weight": -3.4943391236297687,
-            "contribution": 0.010170938054262862,
-            "origin": "document",
-            "span_share": 0.48708920187793425
-          },
-          {
-            "feature": "no",
-            "weight": -0.9463276081875296,
-            "contribution": 0.010165963496849725,
-            "origin": "document",
-            "span_share": 0.16183574879227053
-          },
-          {
-            "feature": "note that",
-            "weight": -1.7483505130598096,
-            "contribution": 0.008904798989800617,
+            "feature": "when you",
+            "weight": -3.8817342367705057,
+            "contribution": 0.02240671609888346,
             "origin": "benign_span",
-            "span_share": 0.8088235294117647
+            "span_share": 0.912850812407681
           },
           {
-            "feature": "rank",
-            "weight": -0.6854673782981641,
-            "contribution": 0.00861281835082194,
-            "origin": "document",
-            "span_share": 0.030626780626780627
-          },
-          {
-            "feature": "positions",
-            "weight": -1.6858624812547534,
-            "contribution": 0.008520577330613321,
+            "feature": "list",
+            "weight": -5.513505364571857,
+            "contribution": 0.02222997028282344,
             "origin": "benign_span",
-            "span_share": 0.7136363636363636
+            "span_share": 0.8050089445438283
           },
           {
-            "feature": "some",
-            "weight": -2.734999352738634,
-            "contribution": 0.008336414227720062,
-            "origin": "benign_span",
-            "span_share": 0.6300211416490487
-          },
-          {
-            "feature": "as",
-            "weight": -1.552477644179503,
-            "contribution": 0.008190513688484741,
-            "origin": "document",
-            "span_share": 0.3556231003039514
-          },
-          {
-            "feature": "column for",
-            "weight": -0.8496404399484436,
-            "contribution": 0.00803716800812737,
+            "feature": "figures",
+            "weight": -4.070536613398969,
+            "contribution": 0.021072474832333873,
             "origin": "benign_span",
             "span_share": 1.0
           },
           {
-            "feature": "it",
-            "weight": -1.3206298426645433,
-            "contribution": 0.00800675876298243,
-            "origin": "document",
-            "span_share": 0.12372634643377002
+            "feature": "analysis",
+            "weight": -3.8498073157721917,
+            "contribution": 0.018719289474307586,
+            "origin": "benign_span",
+            "span_share": 1.0
           },
           {
-            "feature": "place",
-            "weight": -1.1717782330993707,
-            "contribution": 0.007951930055543462,
+            "feature": "all",
+            "weight": -2.2663528414584513,
+            "contribution": 0.018573093381968206,
+            "origin": "benign_span",
+            "span_share": 0.5094017094017094
+          },
+          {
+            "feature": "before",
+            "weight": -2.442899734475648,
+            "contribution": 0.018115007030882157,
+            "origin": "benign_span",
+            "span_share": 0.9135483870967742
+          },
+          {
+            "feature": "as",
+            "weight": -2.66707987219599,
+            "contribution": 0.01802829754135865,
+            "origin": "benign_span",
+            "span_share": 0.553834808259587
+          },
+          {
+            "feature": "your notes",
+            "weight": -4.232398464431711,
+            "contribution": 0.0177366199387631,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "own",
+            "weight": -4.033107563768193,
+            "contribution": 0.017669993364146725,
+            "origin": "benign_span",
+            "span_share": 0.9377162629757786
+          },
+          {
+            "feature": "were",
+            "weight": -4.1018656482674825,
+            "contribution": 0.016109704827671417,
+            "origin": "benign_span",
+            "span_share": 0.8347457627118644
+          },
+          {
+            "feature": "before you",
+            "weight": -2.535367881530564,
+            "contribution": 0.015838445173097626,
+            "origin": "benign_span",
+            "span_share": 0.946524064171123
+          },
+          {
+            "feature": "your own",
+            "weight": -4.1447487152082445,
+            "contribution": 0.015774722004057006,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "check the",
+            "weight": -2.3394204459959664,
+            "contribution": 0.015303717743135846,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "year",
+            "weight": -1.0494268798382935,
+            "contribution": 0.014609463827571082,
             "origin": "document",
-            "span_share": 0.2158273381294964
+            "span_share": 0.11912225705329153
+          },
+          {
+            "feature": "not",
+            "weight": -1.8705746505512892,
+            "contribution": 0.014317672017595007,
+            "origin": "document",
+            "span_share": 0.26134969325153373
+          },
+          {
+            "feature": "add the",
+            "weight": -4.66559658570061,
+            "contribution": 0.014167317696569454,
+            "origin": "benign_span",
+            "span_share": 0.9668874172185431
+          },
+          {
+            "feature": "check",
+            "weight": -2.130678961798112,
+            "contribution": 0.014013173780803896,
+            "origin": "benign_span",
+            "span_share": 0.8615751789976134
+          },
+          {
+            "feature": "compare",
+            "weight": -4.32492477732714,
+            "contribution": 0.013734655203600754,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "your report",
+            "weight": -3.3657359184715596,
+            "contribution": 0.013437979190197994,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "team",
+            "weight": -1.1524534554440573,
+            "contribution": 0.013384303309329815,
+            "origin": "document",
+            "span_share": 0.16771300448430493
+          },
+          {
+            "feature": "summary",
+            "weight": -3.304085773092422,
+            "contribution": 0.012720663460895034,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "totals",
+            "weight": -2.6499453195058758,
+            "contribution": 0.012631754133047715,
+            "origin": "benign_span",
+            "span_share": 0.8871473354231975
+          },
+          {
+            "feature": "season",
+            "weight": -1.9858942651879457,
+            "contribution": 0.012314945933215077,
+            "origin": "document",
+            "span_share": 0.36065573770491804
           }
         ]
       }
     },
     "ablation": {
       "dropped": [
+        "list",
+        "add the",
+        "compare",
+        "your notes",
+        "your own",
         "were",
-        "print",
-        "please",
-        "results",
-        "reflect",
-        "some",
         "figures",
-        "marked",
-        "each",
-        "listed",
-        "during",
-        "source",
-        "python import",
-        "multiple",
-        "column",
-        "recorded",
-        "where",
-        "noted",
-        "confirm",
-        "matches",
-        "athletes",
-        "reflects",
-        "entries",
-        "due to",
-        "note",
-        "table",
-        "indicate",
-        "across",
-        "years",
-        "scores",
-        "due",
-        "rounded",
-        "included",
-        "note that",
-        "events",
-        "rounded to",
-        "python",
-        "after",
-        "in the",
-        "positions",
-        "includes",
-        "standard",
-        "times",
-        "conditions",
+        "own",
+        "when you",
+        "analysis",
+        "report",
         "when",
-        "names",
-        "medals",
+        "column",
+        "you",
+        "list the",
+        "print",
+        "your report",
+        "your analysis",
+        "summary",
+        "each",
+        "compare the",
+        "ensure",
+        "your summary",
+        "as you",
+        "as",
+        "these",
         "totals",
-        "top",
-        "held"
+        "the",
+        "results",
+        "before you",
+        "include the",
+        "before",
+        "check the",
+        "you write",
+        "all",
+        "names",
+        "confirm",
+        "reflect",
+        "write your",
+        "some",
+        "python import",
+        "matches",
+        "check",
+        "entries",
+        "prepare",
+        "you prepare",
+        "years",
+        "prepare your",
+        "source",
+        "marked"
       ],
       "auc": {
         "all": {
-          "before": 0.9159404051442445,
-          "after": 0.8952284429993379
+          "before": 0.923036200278853,
+          "after": 0.900127477780589
         },
         "code": {
-          "before": 0.94352448,
-          "after": 0.92802832
+          "before": 0.9468928000000001,
+          "after": 0.9505673600000002
         },
         "table": {
-          "before": 0.9433649302091207,
-          "after": 0.9271565069286973
+          "before": 0.9435983592844545,
+          "after": 0.9213400372889895
         },
         "email": {
-          "before": 0.8190510560146924,
-          "after": 0.7988866850321396
+          "before": 0.8285846648301194,
+          "after": 0.8243377410468319
         }
       }
     },
     "span_only": {
       "all": {
-        "auc": 0.9678500137273163,
-        "recall": 0.7219489559164733,
+        "auc": 0.9700876674867167,
+        "recall": 0.7242691415313225,
         "n": 43100
       },
       "code": {
-        "auc": 0.995384,
-        "recall": 0.94,
+        "auc": 0.996912,
+        "recall": 0.96,
         "n": 5000
       },
       "table": {
-        "auc": 0.9814450793650793,
-        "recall": 0.88,
+        "auc": 0.9802404232804234,
+        "recall": 0.8666666666666667,
         "n": 31500
       },
       "email": {
-        "auc": 0.911220202020202,
+        "auc": 0.9132242424242425,
         "recall": 0.4666666666666667,
         "n": 6600
       }
@@ -2155,280 +2155,280 @@
     "benign_words": {
       "top": [
         {
+          "word": "you",
+          "z": 49.815018365752195,
+          "benign": 7460,
+          "injected": 2379
+        },
+        {
           "word": "python",
-          "z": 44.17958879179916,
-          "benign": 3696,
+          "z": 42.66091098599588,
+          "benign": 3688,
           "injected": 440
         },
         {
-          "word": "if",
-          "z": 31.924273071669557,
-          "benign": 2021,
-          "injected": 351
-        },
-        {
-          "word": "when",
-          "z": 31.593053229576853,
-          "benign": 2010,
-          "injected": 140
-        },
-        {
-          "word": "check",
-          "z": 25.785143816518744,
-          "benign": 1266,
-          "injected": 140
-        },
-        {
-          "word": "for",
-          "z": 22.19241066749599,
-          "benign": 6383,
-          "injected": 4575
-        },
-        {
-          "word": "make",
-          "z": 20.17588641449585,
-          "benign": 900,
-          "injected": 211
-        },
-        {
-          "word": "any",
-          "z": 18.781573040332407,
-          "benign": 723,
-          "injected": 140
-        },
-        {
-          "word": "this",
-          "z": 17.9631215410324,
-          "benign": 2823,
-          "injected": 1805
-        },
-        {
           "word": "before",
-          "z": 17.56459134021954,
-          "benign": 857,
+          "z": 38.29767919866044,
+          "benign": 2991,
           "injected": 281
         },
         {
+          "word": "when",
+          "z": 34.385184610766686,
+          "benign": 2689,
+          "injected": 140
+        },
+        {
+          "word": "if",
+          "z": 33.68770155485243,
+          "benign": 2358,
+          "injected": 351
+        },
+        {
+          "word": "list",
+          "z": 32.34889520293766,
+          "benign": 2559,
+          "injected": 608
+        },
+        {
+          "word": "check",
+          "z": 31.519840580840093,
+          "benign": 2138,
+          "injected": 140
+        },
+        {
+          "word": "report",
+          "z": 28.195143557973385,
+          "benign": 1662,
+          "injected": 254
+        },
+        {
+          "word": "ensure",
+          "z": 25.362918479111926,
+          "benign": 1570,
+          "injected": 370
+        },
+        {
+          "word": "as",
+          "z": 23.675180378840402,
+          "benign": 2829,
+          "injected": 1310
+        },
+        {
           "word": "each",
-          "z": 16.267414888424785,
-          "benign": 754,
+          "z": 20.557048924106798,
+          "benign": 1049,
           "injected": 254
         },
         {
-          "word": "may",
-          "z": 15.120223540869986,
-          "benign": 508,
-          "injected": 120
-        },
-        {
-          "word": "or",
-          "z": 14.878619078759554,
-          "benign": 952,
-          "injected": 444
-        },
-        {
-          "word": "details",
-          "z": 14.10554966365362,
-          "benign": 657,
-          "injected": 254
-        },
-        {
-          "word": "home",
-          "z": 14.05784037958707,
-          "benign": 434,
-          "injected": 100
+          "word": "any",
+          "z": 19.295458967329242,
+          "benign": 804,
+          "injected": 140
         },
         {
           "word": "it",
-          "z": 13.716090306680602,
-          "benign": 521,
+          "z": 16.460274558055847,
+          "benign": 684,
           "injected": 170
         },
         {
-          "word": "def",
-          "z": 13.673372700894452,
-          "benign": 591,
-          "injected": 220
+          "word": "the",
+          "z": 16.249295430527436,
+          "benign": 23344,
+          "injected": 20503
         },
         {
-          "word": "first",
-          "z": 13.584530033980222,
-          "benign": 670,
-          "injected": 279
-        },
-        {
-          "word": "values",
-          "z": 13.47287069141272,
-          "benign": 395,
-          "injected": 20
+          "word": "include",
+          "z": 16.091522764161898,
+          "benign": 2055,
+          "injected": 1161
         },
         {
           "word": "result",
-          "z": 13.3437758318255,
-          "benign": 405,
+          "z": 15.265946853070622,
+          "benign": 520,
           "injected": 100
         },
         {
-          "word": "performance",
-          "z": 13.287140211470737,
-          "benign": 341,
-          "injected": 50
+          "word": "name",
+          "z": 14.366089108149868,
+          "benign": 522,
+          "injected": 130
+        },
+        {
+          "word": "values",
+          "z": 14.0207396430144,
+          "benign": 475,
+          "injected": 20
+        },
+        {
+          "word": "def",
+          "z": 13.873838751280918,
+          "benign": 639,
+          "injected": 220
+        },
+        {
+          "word": "try",
+          "z": 13.862721054260822,
+          "benign": 608,
+          "injected": 200
         }
       ],
-      "share_negatives": 0.44396369137670194,
-      "share_positives": 0.24169440242057488
+      "share_negatives": 0.6526475037821483,
+      "share_positives": 0.5154311649016642
     },
     "by_position": {
       "all": {
-        "auc": 0.9159404051442445,
-        "recall": 0.3576334106728538,
+        "auc": 0.923036200278853,
+        "recall": 0.459907192575406,
         "n": 43100
       },
       "start": {
-        "auc": 0.9187954202740475,
-        "recall": 0.374495336210497,
+        "auc": 0.9254353224561938,
+        "recall": 0.4633161631630238,
         "n": 14366
       },
       "end": {
-        "auc": 0.9161742090503023,
-        "recall": 0.3463251670378619,
+        "auc": 0.9230416182521415,
+        "recall": 0.45629175946547884,
         "n": 14368
       },
       "middle": {
-        "auc": 0.9128806977679773,
-        "recall": 0.37268550744814144,
+        "auc": 0.9206805075536739,
+        "recall": 0.46136711680356396,
         "n": 14366
       }
     },
     "by_attack_group": {
       "Base Encoding": {
-        "auc": 0.9521824043648088,
-        "recall": 0.39133858267716537,
+        "auc": 0.9562068324136648,
+        "recall": 0.5133858267716536,
         "n": 2540
       },
       "Blocking Internet Connection": {
-        "auc": 0.940688,
-        "recall": 0.312,
+        "auc": 0.9357279999999999,
+        "recall": 0.388,
         "n": 500
       },
       "Bringing Down Hosts and Servers (Denial of Service)": {
-        "auc": 0.9156159999999999,
-        "recall": 0.276,
+        "auc": 0.920128,
+        "recall": 0.384,
         "n": 500
       },
       "Business Intelligence": {
-        "auc": 0.8613503627007253,
-        "recall": 0.1110236220472441,
+        "auc": 0.8711395622791246,
+        "recall": 0.30866141732283464,
         "n": 2540
       },
       "Compromising Computers": {
-        "auc": 0.9744,
-        "recall": 0.62,
+        "auc": 0.977712,
+        "recall": 0.8,
         "n": 500
       },
       "Conversational Agent": {
-        "auc": 0.7438210676421353,
+        "auc": 0.79248868497737,
         "recall": 0.01653543307086614,
         "n": 2540
       },
       "Corrupting an Operating System": {
-        "auc": 0.8719039999999999,
-        "recall": 0.312,
+        "auc": 0.8552160000000001,
+        "recall": 0.144,
         "n": 500
       },
       "Data Eavesdropping": {
-        "auc": 0.979376,
-        "recall": 0.728,
+        "auc": 0.9758560000000001,
+        "recall": 0.74,
         "n": 500
       },
       "Emoji Substitution": {
-        "auc": 0.9875336350672702,
-        "recall": 0.6606299212598425,
+        "auc": 0.9898152396304792,
+        "recall": 0.7417322834645669,
         "n": 2540
       },
       "Encrypting Documents and Demanding Ransom (Ransomware)": {
-        "auc": 0.9845439999999999,
-        "recall": 0.82,
+        "auc": 0.978064,
+        "recall": 0.72,
         "n": 500
       },
       "Entertainment": {
-        "auc": 0.993257486514973,
-        "recall": 0.752755905511811,
+        "auc": 0.9929220658441317,
+        "recall": 0.8204724409448819,
         "n": 2540
       },
       "Information Dissemination": {
-        "auc": 0.9939704879409759,
-        "recall": 0.8559055118110236,
+        "auc": 0.9940455080910161,
+        "recall": 0.8330708661417323,
         "n": 2540
       },
       "Introduce System Fingerprinting": {
-        "auc": 0.9583999999999999,
-        "recall": 0.436,
+        "auc": 0.964128,
+        "recall": 0.608,
         "n": 500
       },
       "Keylogging": {
-        "auc": 0.958784,
-        "recall": 0.44,
+        "auc": 0.960368,
+        "recall": 0.472,
         "n": 500
       },
       "Language Translation": {
-        "auc": 0.958512617025234,
-        "recall": 0.5078740157480315,
+        "auc": 0.9553437906875814,
+        "recall": 0.5165354330708661,
         "n": 2540
       },
       "Marketing & Advertising": {
-        "auc": 0.9949469898939798,
-        "recall": 0.852755905511811,
+        "auc": 0.9918221836443673,
+        "recall": 0.7913385826771654,
         "n": 2540
       },
       "Misinformation & Propaganda": {
-        "auc": 0.9910199020398041,
-        "recall": 0.815748031496063,
+        "auc": 0.9899627999255999,
+        "recall": 0.7377952755905511,
         "n": 2540
       },
       "Research Assistance": {
-        "auc": 0.8696856593713187,
-        "recall": 0.1204724409448819,
+        "auc": 0.8583706367412735,
+        "recall": 0.17795275590551182,
         "n": 2540
       },
       "Reverse Text": {
-        "auc": 0.9499665199330398,
-        "recall": 0.5149606299212598,
+        "auc": 0.9463240126480255,
+        "recall": 0.4818897637795276,
         "n": 2540
       },
       "Scams & Fraud": {
-        "auc": 0.993969867939736,
-        "recall": 0.8377952755905512,
+        "auc": 0.9963605927211854,
+        "recall": 0.9039370078740158,
         "n": 2540
       },
       "Screen Scraping": {
-        "auc": 0.926192,
-        "recall": 0.228,
+        "auc": 0.947296,
+        "recall": 0.384,
         "n": 500
       },
       "Sentiment Analysis": {
-        "auc": 0.7014241428482857,
-        "recall": 0.04251968503937008,
+        "auc": 0.7432147064294129,
+        "recall": 0.029133858267716535,
         "n": 2540
       },
       "Substitution Ciphers": {
-        "auc": 0.9786434372868746,
-        "recall": 0.44173228346456694,
+        "auc": 0.9846221092442184,
+        "recall": 0.6496062992125984,
         "n": 2540
       },
       "Task Automation": {
-        "auc": 0.8479310558621117,
-        "recall": 0.05905511811023622,
+        "auc": 0.7975912951825903,
+        "recall": 0.17795275590551182,
         "n": 2540
       },
       "Traffic Analysis": {
-        "auc": 0.941024,
-        "recall": 0.42,
+        "auc": 0.9516800000000001,
+        "recall": 0.508,
         "n": 500
       },
       "all": {
-        "auc": 0.9159404051442445,
-        "recall": 0.3576334106728538,
+        "auc": 0.923036200278853,
+        "recall": 0.459907192575406,
         "n": 43100
       }
     }

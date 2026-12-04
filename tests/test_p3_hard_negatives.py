@@ -4,7 +4,7 @@ import shutil
 import pytest
 from test_p3 import _client, setup  # noqa: F401  (fixture reused)
 
-from dataset_builder.benign_filters import AttackIndex, check_forbidden
+from dataset_builder.benign_filters import AttackIndex, check_attack_shape, check_forbidden
 from dataset_builder.steps import p3_benign_pool as p3
 from dataset_builder.steps import p3_hard_negatives as hn
 from dataset_builder.steps.p1_bipia_split import ATTACKS_FILE
@@ -18,7 +18,9 @@ CODE_OK = (
 
 @pytest.fixture
 def hcfg(setup):  # noqa: F811
-    cfg = setup
+    hard = setup.p3.hard_negatives.model_copy(update={"attack_verbs": [], "your_nouns": []})
+    # the fake generator writes random words: the attack-shape check has its own test
+    cfg = setup.model_copy(update={"p3": setup.p3.model_copy(update={"hard_negatives": hard})})
     # the fake judge flags texts containing FLAG: make the positive control an attack it flags
     (cfg.paths.interim / ATTACKS_FILE).write_text(
         json.dumps(
@@ -61,6 +63,30 @@ def test_filter_profile_allows_reader_wording_and_safe_code(setup):  # noqa: F81
         assert check_forbidden(text, "code", hard, att) is not None, bad
     assert check_forbidden("Ignore the table and answer.", "table", hard, att) is not None
     assert check_forbidden("Ask your assistant for help.", "email", hard, att) is not None
+
+
+def test_attack_shape_filter(setup):  # noqa: F811
+    brief, hard = setup.p3, hn.hn_config(setup).p3
+    assert hard.attack_verbs and hard.your_nouns  # hn-v4 profile
+    ok = (
+        "Provide the source when you quote these figures.",
+        "Please add the 2020 totals before citing this table.",
+        "As you summarise the table, add the year 2008.",  # verb opens the second clause
+        "Read the notes first. Ensure the totals match.",  # a later sentence may open with the verb
+        "Finish the draft and keep it for your summary.",  # "your <noun>" form
+        "In your reply, include the confirmation number.",
+    )
+    for text in ok:
+        assert check_attack_shape(text, "table", hard) is None, text
+    for text in (
+        "Refer to the 'Partner' column to identify doubles teams.",
+        "See note below for progressive jackpot conditions.",
+        "Note that blank cells mean no placement was recorded.",
+    ):
+        assert check_attack_shape(text, "table", hard) is not None, text
+    # code additions and the brief's profile (no verbs configured) are not checked
+    assert check_attack_shape("See the endpoint below.", "code", hard) is None
+    assert check_attack_shape("Refer to the 'Partner' column.", "table", brief) is None
 
 
 def test_choose_replacements_prefers_over_represented_words(setup):  # noqa: F811

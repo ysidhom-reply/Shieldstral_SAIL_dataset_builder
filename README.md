@@ -21,8 +21,9 @@ from the rest of the document.
 
 ### Phase 1: indirect prompt injection
 BIPIA documents get BIPIA attacks inserted at the start, middle or end (P1, P2); Mistral writes a
-pool of harmless texts per document, 40% of them *hard negatives* that sound like instructions to
-the human reader (P3); P4 pairs every attack with a harmless twin of similar length. Nemotron's
+pool of harmless texts per document, 40% of them *hard negatives* written like the attacks
+(attack verbs, "your reply / report") but aimed at the human reader (P3); P4 pairs every attack
+with a harmless twin, with the same hard-negative share in every split. Nemotron's
 agentic injections give a second, out-of-distribution test set (P5). 66,100 `bipia` rows and
 2,288 `nemotron` rows, classes 1:1.
 **Details: [docs/phase1_prompt_injection.md](docs/phase1_prompt_injection.md).**

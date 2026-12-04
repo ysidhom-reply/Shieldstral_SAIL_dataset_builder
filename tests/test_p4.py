@@ -153,3 +153,27 @@ def test_pick_prefers_fewer_avoided_words_within_the_window():
     assert chosen["benign_id"] == "a"  # the length window comes first
     chosen, _ = p4.pick(52, cands, Counter({"b": 1}), 0.3, avoid)
     assert chosen["benign_id"] != "b"  # least used comes first
+
+
+def test_pick_want_hard_restricts_the_kind_and_falls_back():
+    cands = [
+        {"benign_id": "s1", "length": 52, "style": "standard"},
+        {"benign_id": "s2", "length": 53},  # no style = standard
+        {"benign_id": "h1", "length": 60, "style": "hard_negative"},
+    ]
+    assert p4.pick(52, cands, Counter(), 0.3, want_hard=True)[0]["benign_id"] == "h1"
+    assert p4.pick(52, cands, Counter(), 0.3, want_hard=False)[0]["benign_id"] == "s1"
+    assert p4.pick(52, cands, Counter(), 0.3)[0]["benign_id"] == "s1"  # None: plain order
+    # a hard text that was already used is skipped while an unused standard text exists
+    assert p4.pick(52, cands, Counter({"h1": 1}), 0.3, want_hard=True)[0]["benign_id"] == "s1"
+    only_std = cands[:2]
+    assert p4.pick(52, only_std, Counter(), 0.3, want_hard=True)[0]["benign_id"] == "s1"
+
+
+def test_wants_hard_is_deterministic_and_matches_the_share():
+    ids = [f"bipia-pos-{i:05d}" for i in range(4000)]
+    assert p4.wants_hard("x", None) is None
+    draws = [p4.wants_hard(i, 0.4) for i in ids]
+    assert draws == [p4.wants_hard(i, 0.4) for i in ids]  # no randomness
+    assert abs(sum(draws) / len(draws) - 0.4) < 0.03
+    assert not any(p4.wants_hard(i, 0.0) for i in ids) and all(p4.wants_hard(i, 1.0) for i in ids)
