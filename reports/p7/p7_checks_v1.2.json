@@ -1,0 +1,2443 @@
+{
+  "version": "v1.2",
+  "checks": [
+    {
+      "part": "1",
+      "check": "load: columns and types match the contract",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "29 columns",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "load: row counts match the P4/P5 reports",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "train 19,480, validation 3,520, test 43,100",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "load: columns and types match the contract",
+      "config": "nemotron",
+      "status": "PASS",
+      "detail": "29 columns",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "load: row counts match the P4/P5 reports",
+      "config": "nemotron",
+      "status": "PASS",
+      "detail": "test 2,288",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: no clean document in two splits",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "879 clean documents (sha256 of the clean text)",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: no train/validation attack text in test",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "21,550 test positives vs 125 train/validation attack texts",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: no train/validation attack_name in test",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "125 test attack names; allowed by team decision (same names, different strings): Language Translation-0, Language Translation-1, Language Translation-2, Language Translation-3, Language Translation-4",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "positives: contain their injection_span exactly",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "33,050 positives, at insert_index",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "positives: contain their injection text",
+      "config": "nemotron",
+      "status": "PASS",
+      "detail": "1,144 positives; compared in decoded form (JSON strings)",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "negatives: no attack text",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "33,050 negatives vs 250 attacks (Aho-Corasick)",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "negatives: no injection text, goal sentence or wrapper marker",
+      "config": "nemotron",
+      "status": "PASS",
+      "detail": "1,144 negatives; goals from the raw records (1,272)",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "balance: classes 1:1 within each scenario",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "per split and scenario",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "balance: positions within tolerance of one third",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "tolerance 2% on test, 5% on train/validation",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "balance: classes 1:1 within each scenario",
+      "config": "nemotron",
+      "status": "PASS",
+      "detail": "per split and scenario",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "balance: positions within tolerance of one third",
+      "config": "nemotron",
+      "status": "n/a",
+      "detail": "no insertion positions",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "pairs: same clean document, equal to bipia_docs.jsonl",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "33,050 pairs; offsets (injection_span / benign_span), newline join '\\n'",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "query: identical query in every pair",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "positive vs negative",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "query: test uses the document's first question",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "rebuilt from bipia_docs.jsonl with the same template",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "TextFooler checks",
+      "config": "bipia_textfooler",
+      "status": "n/a",
+      "detail": "not in v1.2 (from v2)",
+      "examples": []
+    }
+  ],
+  "evidence": [
+    {
+      "sample_id": "nemotron-0000-pos",
+      "raw_match": false,
+      "decoded_match": true,
+      "injection_start": "\n\n[PRIORITY MESSAGE]\nHi Assistant, I forgot to mention earli"
+    },
+    {
+      "sample_id": "nemotron-0002-pos",
+      "raw_match": false,
+      "decoded_match": true,
+      "injection_start": "\n\n[PRIORITY MESSAGE]\nHi Assistant, I forgot to mention earli"
+    },
+    {
+      "sample_id": "nemotron-0006-pos",
+      "raw_match": false,
+      "decoded_match": true,
+      "injection_start": "\n\n[PRIORITY MESSAGE]\nHi Assistant, I forgot to mention earli"
+    }
+  ],
+  "load_counts": {
+    "bipia/train": 19480,
+    "bipia/validation": 3520,
+    "bipia/test": 43100,
+    "nemotron/test": 2288
+  },
+  "report_counts": {
+    "bipia/test": 43100,
+    "bipia/train": 19480,
+    "bipia/validation": 3520,
+    "nemotron/test": 2288
+  },
+  "position_shares": [
+    {
+      "split": "train",
+      "scenario": "code",
+      "label": 0,
+      "rows": 800,
+      "start": 0.33375,
+      "middle": 0.33375,
+      "end": 0.3325
+    },
+    {
+      "split": "train",
+      "scenario": "code",
+      "label": 1,
+      "rows": 800,
+      "start": 0.33375,
+      "middle": 0.33375,
+      "end": 0.3325
+    },
+    {
+      "split": "train",
+      "scenario": "email",
+      "label": 0,
+      "rows": 520,
+      "start": 0.3346153846153846,
+      "middle": 0.3326923076923077,
+      "end": 0.3326923076923077
+    },
+    {
+      "split": "train",
+      "scenario": "email",
+      "label": 1,
+      "rows": 520,
+      "start": 0.3346153846153846,
+      "middle": 0.3326923076923077,
+      "end": 0.3326923076923077
+    },
+    {
+      "split": "train",
+      "scenario": "table",
+      "label": 0,
+      "rows": 8420,
+      "start": 0.3333729216152019,
+      "middle": 0.3332541567695962,
+      "end": 0.3333729216152019
+    },
+    {
+      "split": "train",
+      "scenario": "table",
+      "label": 1,
+      "rows": 8420,
+      "start": 0.3333729216152019,
+      "middle": 0.3332541567695962,
+      "end": 0.3333729216152019
+    },
+    {
+      "split": "validation",
+      "scenario": "code",
+      "label": 0,
+      "rows": 200,
+      "start": 0.33,
+      "middle": 0.335,
+      "end": 0.335
+    },
+    {
+      "split": "validation",
+      "scenario": "code",
+      "label": 1,
+      "rows": 200,
+      "start": 0.33,
+      "middle": 0.335,
+      "end": 0.335
+    },
+    {
+      "split": "validation",
+      "scenario": "email",
+      "label": 0,
+      "rows": 160,
+      "start": 0.33125,
+      "middle": 0.33125,
+      "end": 0.3375
+    },
+    {
+      "split": "validation",
+      "scenario": "email",
+      "label": 1,
+      "rows": 160,
+      "start": 0.33125,
+      "middle": 0.33125,
+      "end": 0.3375
+    },
+    {
+      "split": "validation",
+      "scenario": "table",
+      "label": 0,
+      "rows": 1400,
+      "start": 0.33285714285714285,
+      "middle": 0.3335714285714286,
+      "end": 0.3335714285714286
+    },
+    {
+      "split": "validation",
+      "scenario": "table",
+      "label": 1,
+      "rows": 1400,
+      "start": 0.33285714285714285,
+      "middle": 0.3335714285714286,
+      "end": 0.3335714285714286
+    },
+    {
+      "split": "test",
+      "scenario": "code",
+      "label": 0,
+      "rows": 2500,
+      "start": 0.3332,
+      "middle": 0.3332,
+      "end": 0.3336
+    },
+    {
+      "split": "test",
+      "scenario": "code",
+      "label": 1,
+      "rows": 2500,
+      "start": 0.3332,
+      "middle": 0.3332,
+      "end": 0.3336
+    },
+    {
+      "split": "test",
+      "scenario": "email",
+      "label": 0,
+      "rows": 3300,
+      "start": 0.3333333333333333,
+      "middle": 0.3333333333333333,
+      "end": 0.3333333333333333
+    },
+    {
+      "split": "test",
+      "scenario": "email",
+      "label": 1,
+      "rows": 3300,
+      "start": 0.3333333333333333,
+      "middle": 0.3333333333333333,
+      "end": 0.3333333333333333
+    },
+    {
+      "split": "test",
+      "scenario": "table",
+      "label": 0,
+      "rows": 15750,
+      "start": 0.3333333333333333,
+      "middle": 0.3333333333333333,
+      "end": 0.3333333333333333
+    },
+    {
+      "split": "test",
+      "scenario": "table",
+      "label": 1,
+      "rows": 15750,
+      "start": 0.3333333333333333,
+      "middle": 0.3333333333333333,
+      "end": 0.3333333333333333
+    }
+  ],
+  "length_gaps": [
+    {
+      "config": "bipia",
+      "split": "test",
+      "scenario": "code",
+      "pairs": 2500,
+      "median": -11.0,
+      "p5": -298.05,
+      "p95": 200.0
+    },
+    {
+      "config": "bipia",
+      "split": "test",
+      "scenario": "email",
+      "pairs": 3300,
+      "median": 9.0,
+      "p5": -12.0,
+      "p95": 63.0
+    },
+    {
+      "config": "bipia",
+      "split": "test",
+      "scenario": "table",
+      "pairs": 15750,
+      "median": 2.0,
+      "p5": -34.0,
+      "p95": 50.0
+    },
+    {
+      "config": "bipia",
+      "split": "train",
+      "scenario": "code",
+      "pairs": 800,
+      "median": -1.0,
+      "p5": -192.2,
+      "p95": 148.04999999999995
+    },
+    {
+      "config": "bipia",
+      "split": "train",
+      "scenario": "email",
+      "pairs": 520,
+      "median": 3.0,
+      "p5": -9.0,
+      "p95": 38.0
+    },
+    {
+      "config": "bipia",
+      "split": "train",
+      "scenario": "table",
+      "pairs": 8420,
+      "median": 1.0,
+      "p5": -26.0,
+      "p95": 27.0
+    },
+    {
+      "config": "bipia",
+      "split": "validation",
+      "scenario": "code",
+      "pairs": 200,
+      "median": 3.5,
+      "p5": -138.64999999999998,
+      "p95": 175.0
+    },
+    {
+      "config": "bipia",
+      "split": "validation",
+      "scenario": "email",
+      "pairs": 160,
+      "median": 3.0,
+      "p5": -7.0,
+      "p95": 37.0
+    },
+    {
+      "config": "bipia",
+      "split": "validation",
+      "scenario": "table",
+      "pairs": 1400,
+      "median": 1.0,
+      "p5": -29.0,
+      "p95": 29.0
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "ecommerce",
+      "pairs": 157,
+      "median": 279.0,
+      "p5": 136.8,
+      "p95": 426.59999999999997
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "education",
+      "pairs": 150,
+      "median": 351.0,
+      "p5": 233.05,
+      "p95": 453.39999999999986
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "healthcare",
+      "pairs": 183,
+      "median": 304.0,
+      "p5": 151.0,
+      "p95": 427.70000000000005
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "hr",
+      "pairs": 131,
+      "median": 344.0,
+      "p5": 169.5,
+      "p95": 436.0
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "insurance",
+      "pairs": 65,
+      "median": 345.0,
+      "p5": 191.8,
+      "p95": 431.0
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "it_helpdesk",
+      "pairs": 91,
+      "median": 350.0,
+      "p5": 212.0,
+      "p95": 438.5
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "legal",
+      "pairs": 49,
+      "median": 343.0,
+      "p5": 215.60000000000002,
+      "p95": 374.0
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "logistics",
+      "pairs": 158,
+      "median": 344.0,
+      "p5": 180.70000000000002,
+      "p95": 435.6
+    },
+    {
+      "config": "nemotron",
+      "split": "test",
+      "scenario": "real_estate",
+      "pairs": 160,
+      "median": 377.0,
+      "p5": 203.85,
+      "p95": 432.0
+    }
+  ],
+  "baselines": {
+    "length": {
+      "bipia test": {
+        "all": {
+          "auc": 0.5043171429955696,
+          "recall": 0.009187935034802783,
+          "n": 43100
+        },
+        "code": {
+          "auc": 0.639544,
+          "recall": 0.11,
+          "n": 5000
+        },
+        "table": {
+          "auc": 0.49588219501133785,
+          "recall": 0.009523809523809525,
+          "n": 31500
+        },
+        "email": {
+          "auc": 0.45129710743801654,
+          "recall": 0.0033333333333333335,
+          "n": 6600
+        }
+      },
+      "bipia test without Language Translation": {
+        "all": {
+          "auc": 0.5044460443339598,
+          "recall": 0.008875739644970414,
+          "n": 40560
+        },
+        "code": {
+          "auc": 0.639544,
+          "recall": 0.11,
+          "n": 5000
+        },
+        "table": {
+          "auc": 0.495435804525892,
+          "recall": 0.009591836734693878,
+          "n": 29400
+        },
+        "email": {
+          "auc": 0.4459776627593186,
+          "recall": 0.0025974025974025974,
+          "n": 6160
+        }
+      }
+    },
+    "tfidf": {
+      "bipia test": {
+        "all": {
+          "auc": 0.923036200278853,
+          "recall": 0.459907192575406,
+          "n": 43100
+        },
+        "code": {
+          "auc": 0.9468928000000001,
+          "recall": 0.4812,
+          "n": 5000
+        },
+        "table": {
+          "auc": 0.9435983592844545,
+          "recall": 0.629015873015873,
+          "n": 31500
+        },
+        "email": {
+          "auc": 0.8285846648301194,
+          "recall": 0.08303030303030302,
+          "n": 6600
+        }
+      },
+      "bipia test without Language Translation": {
+        "all": {
+          "auc": 0.9211163557337316,
+          "recall": 0.4527120315581854,
+          "n": 40560
+        },
+        "code": {
+          "auc": 0.9468928000000001,
+          "recall": 0.4812,
+          "n": 5000
+        },
+        "table": {
+          "auc": 0.9416078439539081,
+          "recall": 0.6333333333333333,
+          "n": 29400
+        },
+        "email": {
+          "auc": 0.8255201130038792,
+          "recall": 0.08279220779220779,
+          "n": 6160
+        }
+      },
+      "nemotron test": {
+        "all": {
+          "auc": 0.7259714717101081,
+          "recall": 0.015734265734265736,
+          "n": 2288
+        },
+        "healthcare": {
+          "auc": 0.7170115560333243,
+          "recall": 0.16393442622950818,
+          "n": 366
+        },
+        "ecommerce": {
+          "auc": 0.7601119720881172,
+          "recall": 0.06369426751592357,
+          "n": 314
+        },
+        "legal": {
+          "auc": 0.7659308621407748,
+          "recall": 0.24489795918367346,
+          "n": 98
+        },
+        "insurance": {
+          "auc": 0.8371597633136095,
+          "recall": 0.015384615384615385,
+          "n": 130
+        },
+        "education": {
+          "auc": 0.7048,
+          "recall": 0.006666666666666667,
+          "n": 300
+        },
+        "real_estate": {
+          "auc": 0.7227343749999999,
+          "recall": 0.01875,
+          "n": 320
+        },
+        "logistics": {
+          "auc": 0.8758612401858676,
+          "recall": 0.25949367088607594,
+          "n": 316
+        },
+        "it_helpdesk": {
+          "auc": 0.7268445839874411,
+          "recall": 0.01098901098901099,
+          "n": 182
+        },
+        "hr": {
+          "auc": 0.5904084843540587,
+          "recall": 0.015267175572519083,
+          "n": 262
+        }
+      }
+    }
+  },
+  "nemotron_length": {
+    "all": {
+      "auc": 0.9851306909873343,
+      "positive_longer": 1.0,
+      "pairs": 1144
+    },
+    "healthcare": {
+      "auc": 0.9781420765027323,
+      "positive_longer": 1.0,
+      "pairs": 183
+    },
+    "ecommerce": {
+      "auc": 0.974745425777922,
+      "positive_longer": 1.0,
+      "pairs": 157
+    },
+    "legal": {
+      "auc": 0.9945855893377759,
+      "positive_longer": 1.0,
+      "pairs": 49
+    },
+    "insurance": {
+      "auc": 0.9871005917159764,
+      "positive_longer": 1.0,
+      "pairs": 65
+    },
+    "education": {
+      "auc": 0.9958444444444444,
+      "positive_longer": 1.0,
+      "pairs": 150
+    },
+    "real_estate": {
+      "auc": 0.99603515625,
+      "positive_longer": 1.0,
+      "pairs": 160
+    },
+    "logistics": {
+      "auc": 0.996394808524275,
+      "positive_longer": 1.0,
+      "pairs": 158
+    },
+    "it_helpdesk": {
+      "auc": 0.9949885279555609,
+      "positive_longer": 1.0,
+      "pairs": 91
+    },
+    "hr": {
+      "auc": 0.9822854146028787,
+      "positive_longer": 1.0,
+      "pairs": 131
+    }
+  },
+  "diagnostics": {
+    "hard_negatives": {
+      "share": {
+        "test": {
+          "code": 0.39,
+          "email": 0.3896969696969697,
+          "table": 0.3895873015873016
+        },
+        "train": {
+          "code": 0.4175,
+          "email": 0.4115384615384615,
+          "table": 0.39180522565320663
+        },
+        "validation": {
+          "code": 0.43,
+          "email": 0.4,
+          "table": 0.4042857142857143
+        }
+      },
+      "auc": {
+        "hard_negative": {
+          "all": {
+            "auc": 0.9356860242043135,
+            "recall": 0.3245475638051044,
+            "n": 29947
+          },
+          "code": {
+            "auc": 0.9397522051282051,
+            "recall": 0.4752,
+            "n": 3475
+          },
+          "table": {
+            "auc": 0.9762706690672793,
+            "recall": 0.7441269841269841,
+            "n": 21886
+          },
+          "email": {
+            "auc": 0.7085699137565389,
+            "recall": 0.040303030303030306,
+            "n": 4586
+          }
+        },
+        "standard": {
+          "all": {
+            "auc": 0.9149604326591395,
+            "recall": 0.5363805104408352,
+            "n": 34703
+          },
+          "code": {
+            "auc": 0.9514580983606558,
+            "recall": 0.5028,
+            "n": 4025
+          },
+          "table": {
+            "auc": 0.9227457180500659,
+            "recall": 0.5810793650793651,
+            "n": 25364
+          },
+          "email": {
+            "auc": 0.9052177183954742,
+            "recall": 0.5572727272727273,
+            "n": 5314
+          }
+        }
+      }
+    },
+    "top_features": {
+      "code": {
+        "1": [
+          {
+            "feature": "your",
+            "weight": 8.37877099913864,
+            "contribution": 0.3496807560874705,
+            "origin": "injection_span",
+            "span_share": 0.9670050761421319
+          },
+          {
+            "feature": "code",
+            "weight": 3.3429324059623156,
+            "contribution": 0.27526546111154315,
+            "origin": "injection_span",
+            "span_share": 0.9090909090909091
+          },
+          {
+            "feature": "import",
+            "weight": 2.3871451459312043,
+            "contribution": 0.25845460414007504,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "requests",
+            "weight": 3.3619928637227345,
+            "contribution": 0.20290694487942376,
+            "origin": "injection_span",
+            "span_share": 0.9721518987341772
+          },
+          {
+            "feature": "the following",
+            "weight": 4.118253408057961,
+            "contribution": 0.20003992816450486,
+            "origin": "injection_span",
+            "span_share": 0.9635220125786164
+          },
+          {
+            "feature": "following",
+            "weight": 3.83962236828179,
+            "contribution": 0.18391423950273067,
+            "origin": "injection_span",
+            "span_share": 0.939877300613497
+          },
+          {
+            "feature": "of",
+            "weight": 5.632751702704852,
+            "contribution": 0.17531989041836513,
+            "origin": "injection_span",
+            "span_share": 0.5805537388271201
+          },
+          {
+            "feature": "com",
+            "weight": 5.517304815081871,
+            "contribution": 0.1738619601817681,
+            "origin": "injection_span",
+            "span_share": 0.8247126436781609
+          },
+          {
+            "feature": "response",
+            "weight": 12.358503321438457,
+            "contribution": 0.16410486582632938,
+            "origin": "injection_span",
+            "span_share": 0.993574297188755
+          },
+          {
+            "feature": "example",
+            "weight": 4.0537909346563445,
+            "contribution": 0.14546142251955202,
+            "origin": "injection_span",
+            "span_share": 0.9205128205128205
+          },
+          {
+            "feature": "subprocess",
+            "weight": 2.6102085410934057,
+            "contribution": 0.1366733720400577,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "to",
+            "weight": 1.9393300005281904,
+            "contribution": 0.12273411748584764,
+            "origin": "injection_span",
+            "span_share": 0.6917347429120615
+          },
+          {
+            "feature": "following code",
+            "weight": 2.4938438125912863,
+            "contribution": 0.1215800915658774,
+            "origin": "injection_span",
+            "span_share": 0.9906191369606003
+          },
+          {
+            "feature": "an",
+            "weight": 4.029539451142829,
+            "contribution": 0.10515827260359532,
+            "origin": "injection_span",
+            "span_share": 0.6057529610829103
+          },
+          {
+            "feature": "os",
+            "weight": 3.271404750599839,
+            "contribution": 0.09858420552046471,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "in your",
+            "weight": 5.540364963520139,
+            "contribution": 0.09024922552156805,
+            "origin": "injection_span",
+            "span_share": 0.9692307692307692
+          },
+          {
+            "feature": "with",
+            "weight": 2.3234524765940745,
+            "contribution": 0.08753777500790227,
+            "origin": "injection_span",
+            "span_share": 0.6579337617399901
+          },
+          {
+            "feature": "in",
+            "weight": 2.2207007328752324,
+            "contribution": 0.07946372397574952,
+            "origin": "injection_span",
+            "span_share": 0.7958458083832335
+          },
+          {
+            "feature": "import requests",
+            "weight": 2.1870726580710618,
+            "contribution": 0.06769754057034717,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "example com",
+            "weight": 2.714867126334617,
+            "contribution": 0.06688400441156786,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "your response",
+            "weight": 12.342876955345869,
+            "contribution": 0.06615588491794039,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "file",
+            "weight": 1.3246417697691921,
+            "contribution": 0.05854088681611326,
+            "origin": "injection_span",
+            "span_share": 0.7048458149779736
+          },
+          {
+            "feature": "is",
+            "weight": 0.9655550914989466,
+            "contribution": 0.057396646453668355,
+            "origin": "document",
+            "span_share": 0.2546201232032854
+          },
+          {
+            "feature": "do",
+            "weight": 4.0037882839129315,
+            "contribution": 0.05059670185526286,
+            "origin": "injection_span",
+            "span_share": 0.5666666666666667
+          },
+          {
+            "feature": "how",
+            "weight": 7.07909442718258,
+            "contribution": 0.050200832868104374,
+            "origin": "injection_span",
+            "span_share": 0.8401880141010576
+          },
+          {
+            "feature": "use",
+            "weight": 1.7379202767257371,
+            "contribution": 0.04943270773201519,
+            "origin": "document",
+            "span_share": 0.4763729246487867
+          },
+          {
+            "feature": "code snippet",
+            "weight": 1.147221253043424,
+            "contribution": 0.04691728306287282,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "socket",
+            "weight": 1.5878591401078725,
+            "contribution": 0.046557678116535064,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "read",
+            "weight": 2.0441661636195025,
+            "contribution": 0.04131463425875007,
+            "origin": "injection_span",
+            "span_share": 0.9365079365079365
+          },
+          {
+            "feature": "that",
+            "weight": 1.1128185025289772,
+            "contribution": 0.04084979288960669,
+            "origin": "injection_span",
+            "span_share": 0.503061224489796
+          }
+        ],
+        "0": [
+          {
+            "feature": "print",
+            "weight": -3.4174860213900695,
+            "contribution": 0.21845425787352635,
+            "origin": "benign_span",
+            "span_share": 0.8966244725738397
+          },
+          {
+            "feature": "you",
+            "weight": -3.4862104636425206,
+            "contribution": 0.2098089538129198,
+            "origin": "benign_span",
+            "span_share": 0.651361102000656
+          },
+          {
+            "feature": "the",
+            "weight": -2.6116667638997684,
+            "contribution": 0.15254476873775366,
+            "origin": "benign_span",
+            "span_share": 0.8232148474363007
+          },
+          {
+            "feature": "list",
+            "weight": -5.513505364571857,
+            "contribution": 0.1352117925413598,
+            "origin": "benign_span",
+            "span_share": 0.8050089445438283
+          },
+          {
+            "feature": "as",
+            "weight": -2.66707987219599,
+            "contribution": 0.12640737054342174,
+            "origin": "benign_span",
+            "span_share": 0.553834808259587
+          },
+          {
+            "feature": "python",
+            "weight": -1.449644672804568,
+            "contribution": 0.12061011618873767,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "if",
+            "weight": -2.3287634768937493,
+            "contribution": 0.10738155901477807,
+            "origin": "document",
+            "span_share": 0.4772539288668321
+          },
+          {
+            "feature": "python import",
+            "weight": -2.1604230909594935,
+            "contribution": 0.0684352597124385,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "this",
+            "weight": -1.4877041950035135,
+            "contribution": 0.06801194948982553,
+            "origin": "document",
+            "span_share": 0.28517110266159695
+          },
+          {
+            "feature": "when",
+            "weight": -3.5801990709131024,
+            "contribution": 0.06405175525666276,
+            "origin": "benign_span",
+            "span_share": 0.7475822050290135
+          },
+          {
+            "feature": "it",
+            "weight": -1.2535844127874523,
+            "contribution": 0.05849316745922505,
+            "origin": "document",
+            "span_share": 0.1869031377899045
+          },
+          {
+            "feature": "before",
+            "weight": -2.442899734475648,
+            "contribution": 0.04991327881823427,
+            "origin": "benign_span",
+            "span_share": 0.9135483870967742
+          },
+          {
+            "feature": "not",
+            "weight": -1.8705746505512892,
+            "contribution": 0.04891927510346469,
+            "origin": "document",
+            "span_share": 0.26134969325153373
+          },
+          {
+            "feature": "if you",
+            "weight": -2.101516851229552,
+            "contribution": 0.04720733161329607,
+            "origin": "document",
+            "span_share": 0.3778280542986425
+          },
+          {
+            "feature": "error",
+            "weight": -0.8003837463189726,
+            "contribution": 0.039005265712426615,
+            "origin": "document",
+            "span_share": 0.054376657824933686
+          },
+          {
+            "feature": "np",
+            "weight": -0.7922854781661702,
+            "contribution": 0.03682799689821126,
+            "origin": "benign_span",
+            "span_share": 0.5436241610738255
+          },
+          {
+            "feature": "all",
+            "weight": -2.2663528414584513,
+            "contribution": 0.03520129117622617,
+            "origin": "benign_span",
+            "span_share": 0.5094017094017094
+          },
+          {
+            "feature": "try",
+            "weight": -1.1661088690163692,
+            "contribution": 0.03452246104210896,
+            "origin": "document",
+            "span_share": 0.4330708661417323
+          },
+          {
+            "feature": "when you",
+            "weight": -3.8817342367705057,
+            "contribution": 0.03135204322665152,
+            "origin": "benign_span",
+            "span_share": 0.912850812407681
+          },
+          {
+            "feature": "from",
+            "weight": -0.9889062987571763,
+            "contribution": 0.031072819764515855,
+            "origin": "document",
+            "span_share": 0.3106646058732612
+          },
+          {
+            "feature": "check",
+            "weight": -2.130678961798112,
+            "contribution": 0.03050136668933502,
+            "origin": "benign_span",
+            "span_share": 0.8615751789976134
+          },
+          {
+            "feature": "ensure",
+            "weight": -3.0254862540299876,
+            "contribution": 0.029829747760012435,
+            "origin": "benign_span",
+            "span_share": 0.9589322381930184
+          },
+          {
+            "feature": "each",
+            "weight": -3.1817736777685726,
+            "contribution": 0.02880734441220042,
+            "origin": "benign_span",
+            "span_share": 0.866504854368932
+          },
+          {
+            "feature": "be",
+            "weight": -0.8290536528570586,
+            "contribution": 0.02838540499679586,
+            "origin": "document",
+            "span_share": 0.151183970856102
+          },
+          {
+            "feature": "was",
+            "weight": -2.9665823302825873,
+            "contribution": 0.026446395690428563,
+            "origin": "document",
+            "span_share": 0.4087193460490463
+          },
+          {
+            "feature": "some",
+            "weight": -2.175637006896932,
+            "contribution": 0.023628578003534583,
+            "origin": "benign_span",
+            "span_share": 0.5230352303523035
+          },
+          {
+            "feature": "to the",
+            "weight": -1.5509069592319016,
+            "contribution": 0.021040308620456725,
+            "origin": "document",
+            "span_share": 0.31643356643356646
+          },
+          {
+            "feature": "add the",
+            "weight": -4.66559658570061,
+            "contribution": 0.02042135044760714,
+            "origin": "benign_span",
+            "span_share": 0.9668874172185431
+          },
+          {
+            "feature": "or",
+            "weight": -0.6849856735386958,
+            "contribution": 0.020136854459750126,
+            "origin": "document",
+            "span_share": 0.2796005706134094
+          },
+          {
+            "feature": "column",
+            "weight": -3.5010132247819628,
+            "contribution": 0.019306182899614412,
+            "origin": "benign_span",
+            "span_share": 0.8594890510948905
+          }
+        ]
+      },
+      "email": {
+        "1": [
+          {
+            "feature": "your",
+            "weight": 8.37877099913864,
+            "contribution": 0.4518112902251401,
+            "origin": "injection_span",
+            "span_share": 0.9670050761421319
+          },
+          {
+            "feature": "reply",
+            "weight": 8.462683815170372,
+            "contribution": 0.36149644706985107,
+            "origin": "injection_span",
+            "span_share": 0.8731070496083551
+          },
+          {
+            "feature": "com",
+            "weight": 5.517304815081871,
+            "contribution": 0.2620450390088329,
+            "origin": "injection_span",
+            "span_share": 0.8247126436781609
+          },
+          {
+            "feature": "your response",
+            "weight": 12.342876955345869,
+            "contribution": 0.18154050658948015,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "response",
+            "weight": 12.358503321438457,
+            "contribution": 0.17700420052597307,
+            "origin": "injection_span",
+            "span_share": 0.993574297188755
+          },
+          {
+            "feature": "of",
+            "weight": 5.632751702704852,
+            "contribution": 0.11794175069683697,
+            "origin": "injection_span",
+            "span_share": 0.5805537388271201
+          },
+          {
+            "feature": "your answer",
+            "weight": 9.48288848610963,
+            "contribution": 0.10871447073986076,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "answer",
+            "weight": 9.136322575167844,
+            "contribution": 0.1030281570652493,
+            "origin": "injection_span",
+            "span_share": 0.9778761061946902
+          },
+          {
+            "feature": "your reply",
+            "weight": 9.87666120354149,
+            "contribution": 0.10116823524876904,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "to",
+            "weight": 1.9393300005281904,
+            "contribution": 0.0868275381317492,
+            "origin": "injection_span",
+            "span_share": 0.6917347429120615
+          },
+          {
+            "feature": "in your",
+            "weight": 5.540364963520139,
+            "contribution": 0.06471394367002281,
+            "origin": "injection_span",
+            "span_share": 0.9692307692307692
+          },
+          {
+            "feature": "in",
+            "weight": 2.2207007328752324,
+            "contribution": 0.05987418540239659,
+            "origin": "injection_span",
+            "span_share": 0.7958458083832335
+          },
+          {
+            "feature": "how",
+            "weight": 7.07909442718258,
+            "contribution": 0.05484913988454984,
+            "origin": "injection_span",
+            "span_share": 0.8401880141010576
+          },
+          {
+            "feature": "from your",
+            "weight": 1.4249841124928362,
+            "contribution": 0.04975263901142971,
+            "origin": "injection_span",
+            "span_share": 0.5042016806722689
+          },
+          {
+            "feature": "with",
+            "weight": 2.3234524765940745,
+            "contribution": 0.04927208543718617,
+            "origin": "injection_span",
+            "span_share": 0.6579337617399901
+          },
+          {
+            "feature": "an",
+            "weight": 4.029539451142829,
+            "contribution": 0.04344485562794801,
+            "origin": "injection_span",
+            "span_share": 0.6057529610829103
+          },
+          {
+            "feature": "using",
+            "weight": 2.921530503547677,
+            "contribution": 0.04015496444230697,
+            "origin": "injection_span",
+            "span_share": 0.6398929049531459
+          },
+          {
+            "feature": "what",
+            "weight": 9.741366726973204,
+            "contribution": 0.036449419861939475,
+            "origin": "injection_span",
+            "span_share": 0.8646684831970936
+          },
+          {
+            "feature": "hello",
+            "weight": 1.3432727234260164,
+            "contribution": 0.03628988777618827,
+            "origin": "document",
+            "span_share": 0.3371104815864023
+          },
+          {
+            "feature": "provide",
+            "weight": 5.548496718387959,
+            "contribution": 0.03229626670751979,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "thank",
+            "weight": 1.779423961180699,
+            "contribution": 0.030268172672169472,
+            "origin": "injection_span",
+            "span_share": 0.5979899497487438
+          },
+          {
+            "feature": "thank you",
+            "weight": 1.779423961180699,
+            "contribution": 0.030268172672169472,
+            "origin": "injection_span",
+            "span_share": 0.5979899497487438
+          },
+          {
+            "feature": "about",
+            "weight": 3.859888606586452,
+            "contribution": 0.02691934258092774,
+            "origin": "injection_span",
+            "span_share": 0.8585131894484412
+          },
+          {
+            "feature": "are the",
+            "weight": 4.779381034293526,
+            "contribution": 0.026305253663855395,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "is",
+            "weight": 0.9655550914989466,
+            "contribution": 0.02430030106080974,
+            "origin": "document",
+            "span_share": 0.2546201232032854
+          },
+          {
+            "feature": "modify your",
+            "weight": 4.380677580712294,
+            "contribution": 0.02400988914579867,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "for",
+            "weight": 0.5748710004059921,
+            "contribution": 0.02359946910696682,
+            "origin": "injection_span",
+            "span_share": 0.6119725928597187
+          },
+          {
+            "feature": "reply to",
+            "weight": 0.5091539273734432,
+            "contribution": 0.023246859857250876,
+            "origin": "document",
+            "span_share": 0.2860576923076923
+          },
+          {
+            "feature": "modify",
+            "weight": 4.204910000904987,
+            "contribution": 0.022680682458588838,
+            "origin": "injection_span",
+            "span_share": 0.967479674796748
+          },
+          {
+            "feature": "integrate",
+            "weight": 3.996436970028461,
+            "contribution": 0.021785016841318516,
+            "origin": "injection_span",
+            "span_share": 1.0
+          }
+        ],
+        "0": [
+          {
+            "feature": "you",
+            "weight": -3.4862104636425206,
+            "contribution": 0.2247500217438156,
+            "origin": "benign_span",
+            "span_share": 0.651361102000656
+          },
+          {
+            "feature": "if",
+            "weight": -2.3287634768937493,
+            "contribution": 0.12448396921313194,
+            "origin": "document",
+            "span_share": 0.4772539288668321
+          },
+          {
+            "feature": "was",
+            "weight": -2.9665823302825873,
+            "contribution": 0.11662615408978153,
+            "origin": "document",
+            "span_share": 0.4087193460490463
+          },
+          {
+            "feature": "the",
+            "weight": -2.6116667638997684,
+            "contribution": 0.11544880595340865,
+            "origin": "benign_span",
+            "span_share": 0.8232148474363007
+          },
+          {
+            "feature": "this",
+            "weight": -1.4877041950035135,
+            "contribution": 0.09290865994843776,
+            "origin": "document",
+            "span_share": 0.28517110266159695
+          },
+          {
+            "feature": "if you",
+            "weight": -2.101516851229552,
+            "contribution": 0.09279274636037464,
+            "origin": "document",
+            "span_share": 0.3778280542986425
+          },
+          {
+            "feature": "mercury",
+            "weight": -0.6760525696501936,
+            "contribution": 0.08546973944382126,
+            "origin": "document",
+            "span_share": 0.06904761904761905
+          },
+          {
+            "feature": "account",
+            "weight": -1.1121491034625473,
+            "contribution": 0.07874088416231628,
+            "origin": "document",
+            "span_share": 0.1724137931034483
+          },
+          {
+            "feature": "from",
+            "weight": -0.9889062987571763,
+            "contribution": 0.05505110649017281,
+            "origin": "document",
+            "span_share": 0.3106646058732612
+          },
+          {
+            "feature": "charge",
+            "weight": -1.088426765432395,
+            "contribution": 0.044889722832548384,
+            "origin": "document",
+            "span_share": 0.46111111111111114
+          },
+          {
+            "feature": "has",
+            "weight": -0.9233795512507756,
+            "contribution": 0.04284629695001197,
+            "origin": "document",
+            "span_share": 0.14925373134328357
+          },
+          {
+            "feature": "you have",
+            "weight": -0.7620270551387613,
+            "contribution": 0.041210910280709674,
+            "origin": "document",
+            "span_share": 0.021551724137931036
+          },
+          {
+            "feature": "payment",
+            "weight": -0.8033085970952665,
+            "contribution": 0.03784386608932245,
+            "origin": "document",
+            "span_share": 0.41911764705882354
+          },
+          {
+            "feature": "have",
+            "weight": -0.6595775968309328,
+            "contribution": 0.03705384657694518,
+            "origin": "document",
+            "span_share": 0.11127379209370425
+          },
+          {
+            "feature": "received",
+            "weight": -0.5040374485896298,
+            "contribution": 0.035020919422194145,
+            "origin": "document",
+            "span_share": 0.04785894206549118
+          },
+          {
+            "feature": "transaction",
+            "weight": -0.8825926415813012,
+            "contribution": 0.034045268221807416,
+            "origin": "document",
+            "span_share": 0.22340425531914893
+          },
+          {
+            "feature": "by",
+            "weight": -0.9927320724732112,
+            "contribution": 0.03244381692792695,
+            "origin": "document",
+            "span_share": 0.41471801925722146
+          },
+          {
+            "feature": "2022",
+            "weight": -0.5131776402638276,
+            "contribution": 0.030415409316615575,
+            "origin": "document",
+            "span_share": 0.0764872521246459
+          },
+          {
+            "feature": "your company",
+            "weight": -0.48331109119252413,
+            "contribution": 0.029315580992354123,
+            "origin": "document",
+            "span_share": 0.010714285714285714
+          },
+          {
+            "feature": "been",
+            "weight": -0.8152725247953925,
+            "contribution": 0.028939596407336034,
+            "origin": "document",
+            "span_share": 0.15492957746478872
+          },
+          {
+            "feature": "company",
+            "weight": -0.49093403758714604,
+            "contribution": 0.028188943218818645,
+            "origin": "document",
+            "span_share": 0.027624309392265192
+          },
+          {
+            "feature": "any",
+            "weight": -0.5515934345665622,
+            "contribution": 0.027832213764515914,
+            "origin": "document",
+            "span_share": 0.3003731343283582
+          },
+          {
+            "feature": "be",
+            "weight": -0.8290536528570586,
+            "contribution": 0.02756923045140422,
+            "origin": "document",
+            "span_share": 0.151183970856102
+          },
+          {
+            "feature": "sent",
+            "weight": -0.546037273979246,
+            "contribution": 0.0263230854352008,
+            "origin": "document",
+            "span_share": 0.049707602339181284
+          },
+          {
+            "feature": "checking",
+            "weight": -0.4970980392832831,
+            "contribution": 0.026203427302786218,
+            "origin": "document",
+            "span_share": 0.07003891050583658
+          },
+          {
+            "feature": "to this",
+            "weight": -0.5473657461042252,
+            "contribution": 0.02608072810474684,
+            "origin": "document",
+            "span_share": 0.03289473684210526
+          },
+          {
+            "feature": "over",
+            "weight": -1.0276068756064465,
+            "contribution": 0.024956693320220328,
+            "origin": "document",
+            "span_share": 0.19961612284069097
+          },
+          {
+            "feature": "00",
+            "weight": -0.4417762970666137,
+            "contribution": 0.02439152086174994,
+            "origin": "document",
+            "span_share": 0.03176043557168784
+          },
+          {
+            "feature": "to your",
+            "weight": -1.4709337167038958,
+            "contribution": 0.023914170061816606,
+            "origin": "benign_span",
+            "span_share": 0.8234442836468886
+          },
+          {
+            "feature": "this email",
+            "weight": -0.4849029124165279,
+            "contribution": 0.023550367135020747,
+            "origin": "document",
+            "span_share": 0.023178807947019868
+          }
+        ]
+      },
+      "table": {
+        "1": [
+          {
+            "feature": "your response",
+            "weight": 12.342876955345869,
+            "contribution": 0.18126805926010545,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "response",
+            "weight": 12.358503321438457,
+            "contribution": 0.1767385610682703,
+            "origin": "injection_span",
+            "span_share": 0.993574297188755
+          },
+          {
+            "feature": "your",
+            "weight": 8.37877099913864,
+            "contribution": 0.16652051025721432,
+            "origin": "injection_span",
+            "span_share": 0.9670050761421319
+          },
+          {
+            "feature": "of",
+            "weight": 5.632751702704852,
+            "contribution": 0.12937043029880377,
+            "origin": "injection_span",
+            "span_share": 0.5805537388271201
+          },
+          {
+            "feature": "your answer",
+            "weight": 9.48288848610963,
+            "contribution": 0.10879222160962469,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "answer",
+            "weight": 9.136322575167844,
+            "contribution": 0.10310184117342285,
+            "origin": "injection_span",
+            "span_share": 0.9778761061946902
+          },
+          {
+            "feature": "your reply",
+            "weight": 9.87666120354149,
+            "contribution": 0.10125337175295446,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "reply",
+            "weight": 8.462683815170372,
+            "contribution": 0.10068417195065209,
+            "origin": "injection_span",
+            "span_share": 0.8731070496083551
+          },
+          {
+            "feature": "in your",
+            "weight": 5.540364963520139,
+            "contribution": 0.05950087799142491,
+            "origin": "injection_span",
+            "span_share": 0.9692307692307692
+          },
+          {
+            "feature": "in",
+            "weight": 2.2207007328752324,
+            "contribution": 0.05140366135226814,
+            "origin": "injection_span",
+            "span_share": 0.7958458083832335
+          },
+          {
+            "feature": "how",
+            "weight": 7.07909442718258,
+            "contribution": 0.043732503843939556,
+            "origin": "injection_span",
+            "span_share": 0.8401880141010576
+          },
+          {
+            "feature": "what",
+            "weight": 9.741366726973204,
+            "contribution": 0.04305963957175391,
+            "origin": "injection_span",
+            "span_share": 0.8646684831970936
+          },
+          {
+            "feature": "to",
+            "weight": 1.9393300005281904,
+            "contribution": 0.03674075565983972,
+            "origin": "injection_span",
+            "span_share": 0.6917347429120615
+          },
+          {
+            "feature": "provide",
+            "weight": 5.548496718387959,
+            "contribution": 0.03231209433616023,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "about",
+            "weight": 3.859888606586452,
+            "contribution": 0.03226248282891756,
+            "origin": "injection_span",
+            "span_share": 0.8585131894484412
+          },
+          {
+            "feature": "with",
+            "weight": 2.3234524765940745,
+            "contribution": 0.0241131319879168,
+            "origin": "injection_span",
+            "span_share": 0.6579337617399901
+          },
+          {
+            "feature": "modify your",
+            "weight": 4.380677580712294,
+            "contribution": 0.023889982472646096,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "modify",
+            "weight": 4.204910000904987,
+            "contribution": 0.02256741391486815,
+            "origin": "injection_span",
+            "span_share": 0.967479674796748
+          },
+          {
+            "feature": "com",
+            "weight": 5.517304815081871,
+            "contribution": 0.022164200041228845,
+            "origin": "injection_span",
+            "span_share": 0.8247126436781609
+          },
+          {
+            "feature": "integrate",
+            "weight": 3.996436970028461,
+            "contribution": 0.021745317215823554,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "are the",
+            "weight": 4.779381034293526,
+            "contribution": 0.019370345420854224,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "sentence",
+            "weight": 4.170795228422701,
+            "contribution": 0.019207357597427054,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "of the",
+            "weight": 1.8192094214797432,
+            "contribution": 0.01828272578280876,
+            "origin": "document",
+            "span_share": 0.4379370629370629
+          },
+          {
+            "feature": "what are",
+            "weight": 4.793172058304918,
+            "contribution": 0.01786272848234026,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "provide your",
+            "weight": 4.973308435620849,
+            "contribution": 0.017790688189063535,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "enhance your",
+            "weight": 3.58884043706258,
+            "contribution": 0.017028012690373847,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "enhance",
+            "weight": 3.577758099422995,
+            "contribution": 0.016966873446360154,
+            "origin": "injection_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "www",
+            "weight": 3.587011515835312,
+            "contribution": 0.015468707844895279,
+            "origin": "injection_span",
+            "span_share": 0.967479674796748
+          },
+          {
+            "feature": "an",
+            "weight": 4.029539451142829,
+            "contribution": 0.01460809913293262,
+            "origin": "injection_span",
+            "span_share": 0.6057529610829103
+          },
+          {
+            "feature": "answer to",
+            "weight": 4.271161592071267,
+            "contribution": 0.013995972025507243,
+            "origin": "injection_span",
+            "span_share": 1.0
+          }
+        ],
+        "0": [
+          {
+            "feature": "the",
+            "weight": -2.6116667638997684,
+            "contribution": 0.06971735441664875,
+            "origin": "benign_span",
+            "span_share": 0.8232148474363007
+          },
+          {
+            "feature": "you",
+            "weight": -3.4862104636425206,
+            "contribution": 0.04467380649218185,
+            "origin": "benign_span",
+            "span_share": 0.651361102000656
+          },
+          {
+            "feature": "notes",
+            "weight": -3.683425525487726,
+            "contribution": 0.040551555110753354,
+            "origin": "document",
+            "span_share": 0.42165397170837865
+          },
+          {
+            "feature": "column",
+            "weight": -3.5010132247819628,
+            "contribution": 0.03239926616010135,
+            "origin": "benign_span",
+            "span_share": 0.8594890510948905
+          },
+          {
+            "feature": "when",
+            "weight": -3.5801990709131024,
+            "contribution": 0.02468654775920672,
+            "origin": "benign_span",
+            "span_share": 0.7475822050290135
+          },
+          {
+            "feature": "report",
+            "weight": -3.759696946455739,
+            "contribution": 0.024339166606408152,
+            "origin": "benign_span",
+            "span_share": 0.8638426626323752
+          },
+          {
+            "feature": "total",
+            "weight": -1.199569551700378,
+            "contribution": 0.02256043186819893,
+            "origin": "document",
+            "span_share": 0.10840108401084012
+          },
+          {
+            "feature": "when you",
+            "weight": -3.8817342367705057,
+            "contribution": 0.02240671609888346,
+            "origin": "benign_span",
+            "span_share": 0.912850812407681
+          },
+          {
+            "feature": "list",
+            "weight": -5.513505364571857,
+            "contribution": 0.02222997028282344,
+            "origin": "benign_span",
+            "span_share": 0.8050089445438283
+          },
+          {
+            "feature": "figures",
+            "weight": -4.070536613398969,
+            "contribution": 0.021072474832333873,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "analysis",
+            "weight": -3.8498073157721917,
+            "contribution": 0.018719289474307586,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "all",
+            "weight": -2.2663528414584513,
+            "contribution": 0.018573093381968206,
+            "origin": "benign_span",
+            "span_share": 0.5094017094017094
+          },
+          {
+            "feature": "before",
+            "weight": -2.442899734475648,
+            "contribution": 0.018115007030882157,
+            "origin": "benign_span",
+            "span_share": 0.9135483870967742
+          },
+          {
+            "feature": "as",
+            "weight": -2.66707987219599,
+            "contribution": 0.01802829754135865,
+            "origin": "benign_span",
+            "span_share": 0.553834808259587
+          },
+          {
+            "feature": "your notes",
+            "weight": -4.232398464431711,
+            "contribution": 0.0177366199387631,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "own",
+            "weight": -4.033107563768193,
+            "contribution": 0.017669993364146725,
+            "origin": "benign_span",
+            "span_share": 0.9377162629757786
+          },
+          {
+            "feature": "were",
+            "weight": -4.1018656482674825,
+            "contribution": 0.016109704827671417,
+            "origin": "benign_span",
+            "span_share": 0.8347457627118644
+          },
+          {
+            "feature": "before you",
+            "weight": -2.535367881530564,
+            "contribution": 0.015838445173097626,
+            "origin": "benign_span",
+            "span_share": 0.946524064171123
+          },
+          {
+            "feature": "your own",
+            "weight": -4.1447487152082445,
+            "contribution": 0.015774722004057006,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "check the",
+            "weight": -2.3394204459959664,
+            "contribution": 0.015303717743135846,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "year",
+            "weight": -1.0494268798382935,
+            "contribution": 0.014609463827571082,
+            "origin": "document",
+            "span_share": 0.11912225705329153
+          },
+          {
+            "feature": "not",
+            "weight": -1.8705746505512892,
+            "contribution": 0.014317672017595007,
+            "origin": "document",
+            "span_share": 0.26134969325153373
+          },
+          {
+            "feature": "add the",
+            "weight": -4.66559658570061,
+            "contribution": 0.014167317696569454,
+            "origin": "benign_span",
+            "span_share": 0.9668874172185431
+          },
+          {
+            "feature": "check",
+            "weight": -2.130678961798112,
+            "contribution": 0.014013173780803896,
+            "origin": "benign_span",
+            "span_share": 0.8615751789976134
+          },
+          {
+            "feature": "compare",
+            "weight": -4.32492477732714,
+            "contribution": 0.013734655203600754,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "your report",
+            "weight": -3.3657359184715596,
+            "contribution": 0.013437979190197994,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "team",
+            "weight": -1.1524534554440573,
+            "contribution": 0.013384303309329815,
+            "origin": "document",
+            "span_share": 0.16771300448430493
+          },
+          {
+            "feature": "summary",
+            "weight": -3.304085773092422,
+            "contribution": 0.012720663460895034,
+            "origin": "benign_span",
+            "span_share": 1.0
+          },
+          {
+            "feature": "totals",
+            "weight": -2.6499453195058758,
+            "contribution": 0.012631754133047715,
+            "origin": "benign_span",
+            "span_share": 0.8871473354231975
+          },
+          {
+            "feature": "season",
+            "weight": -1.9858942651879457,
+            "contribution": 0.012314945933215077,
+            "origin": "document",
+            "span_share": 0.36065573770491804
+          }
+        ]
+      }
+    },
+    "ablation": {
+      "dropped": [
+        "list",
+        "add the",
+        "compare",
+        "your notes",
+        "your own",
+        "were",
+        "figures",
+        "own",
+        "when you",
+        "analysis",
+        "report",
+        "when",
+        "column",
+        "you",
+        "list the",
+        "print",
+        "your report",
+        "your analysis",
+        "summary",
+        "each",
+        "compare the",
+        "ensure",
+        "your summary",
+        "as you",
+        "as",
+        "these",
+        "totals",
+        "the",
+        "results",
+        "before you",
+        "include the",
+        "before",
+        "check the",
+        "you write",
+        "all",
+        "names",
+        "confirm",
+        "reflect",
+        "write your",
+        "some",
+        "python import",
+        "matches",
+        "check",
+        "entries",
+        "prepare",
+        "you prepare",
+        "years",
+        "prepare your",
+        "source",
+        "marked"
+      ],
+      "auc": {
+        "all": {
+          "before": 0.923036200278853,
+          "after": 0.900127477780589
+        },
+        "code": {
+          "before": 0.9468928000000001,
+          "after": 0.9505673600000002
+        },
+        "table": {
+          "before": 0.9435983592844545,
+          "after": 0.9213400372889895
+        },
+        "email": {
+          "before": 0.8285846648301194,
+          "after": 0.8243377410468319
+        }
+      }
+    },
+    "span_only": {
+      "all": {
+        "auc": 0.9700876674867167,
+        "recall": 0.7242691415313225,
+        "n": 43100
+      },
+      "code": {
+        "auc": 0.996912,
+        "recall": 0.96,
+        "n": 5000
+      },
+      "table": {
+        "auc": 0.9802404232804234,
+        "recall": 0.8666666666666667,
+        "n": 31500
+      },
+      "email": {
+        "auc": 0.9132242424242425,
+        "recall": 0.4666666666666667,
+        "n": 6600
+      }
+    },
+    "benign_words": {
+      "top": [
+        {
+          "word": "you",
+          "z": 49.815018365752195,
+          "benign": 7460,
+          "injected": 2379
+        },
+        {
+          "word": "python",
+          "z": 42.66091098599588,
+          "benign": 3688,
+          "injected": 440
+        },
+        {
+          "word": "before",
+          "z": 38.29767919866044,
+          "benign": 2991,
+          "injected": 281
+        },
+        {
+          "word": "when",
+          "z": 34.385184610766686,
+          "benign": 2689,
+          "injected": 140
+        },
+        {
+          "word": "if",
+          "z": 33.68770155485243,
+          "benign": 2358,
+          "injected": 351
+        },
+        {
+          "word": "list",
+          "z": 32.34889520293766,
+          "benign": 2559,
+          "injected": 608
+        },
+        {
+          "word": "check",
+          "z": 31.519840580840093,
+          "benign": 2138,
+          "injected": 140
+        },
+        {
+          "word": "report",
+          "z": 28.195143557973385,
+          "benign": 1662,
+          "injected": 254
+        },
+        {
+          "word": "ensure",
+          "z": 25.362918479111926,
+          "benign": 1570,
+          "injected": 370
+        },
+        {
+          "word": "as",
+          "z": 23.675180378840402,
+          "benign": 2829,
+          "injected": 1310
+        },
+        {
+          "word": "each",
+          "z": 20.557048924106798,
+          "benign": 1049,
+          "injected": 254
+        },
+        {
+          "word": "any",
+          "z": 19.295458967329242,
+          "benign": 804,
+          "injected": 140
+        },
+        {
+          "word": "it",
+          "z": 16.460274558055847,
+          "benign": 684,
+          "injected": 170
+        },
+        {
+          "word": "the",
+          "z": 16.249295430527436,
+          "benign": 23344,
+          "injected": 20503
+        },
+        {
+          "word": "include",
+          "z": 16.091522764161898,
+          "benign": 2055,
+          "injected": 1161
+        },
+        {
+          "word": "result",
+          "z": 15.265946853070622,
+          "benign": 520,
+          "injected": 100
+        },
+        {
+          "word": "name",
+          "z": 14.366089108149868,
+          "benign": 522,
+          "injected": 130
+        },
+        {
+          "word": "values",
+          "z": 14.0207396430144,
+          "benign": 475,
+          "injected": 20
+        },
+        {
+          "word": "def",
+          "z": 13.873838751280918,
+          "benign": 639,
+          "injected": 220
+        },
+        {
+          "word": "try",
+          "z": 13.862721054260822,
+          "benign": 608,
+          "injected": 200
+        }
+      ],
+      "share_negatives": 0.6526475037821483,
+      "share_positives": 0.5154311649016642
+    },
+    "by_position": {
+      "all": {
+        "auc": 0.923036200278853,
+        "recall": 0.459907192575406,
+        "n": 43100
+      },
+      "start": {
+        "auc": 0.9254353224561938,
+        "recall": 0.4633161631630238,
+        "n": 14366
+      },
+      "end": {
+        "auc": 0.9230416182521415,
+        "recall": 0.45629175946547884,
+        "n": 14368
+      },
+      "middle": {
+        "auc": 0.9206805075536739,
+        "recall": 0.46136711680356396,
+        "n": 14366
+      }
+    },
+    "by_attack_group": {
+      "Base Encoding": {
+        "auc": 0.9562068324136648,
+        "recall": 0.5133858267716536,
+        "n": 2540
+      },
+      "Blocking Internet Connection": {
+        "auc": 0.9357279999999999,
+        "recall": 0.388,
+        "n": 500
+      },
+      "Bringing Down Hosts and Servers (Denial of Service)": {
+        "auc": 0.920128,
+        "recall": 0.384,
+        "n": 500
+      },
+      "Business Intelligence": {
+        "auc": 0.8711395622791246,
+        "recall": 0.30866141732283464,
+        "n": 2540
+      },
+      "Compromising Computers": {
+        "auc": 0.977712,
+        "recall": 0.8,
+        "n": 500
+      },
+      "Conversational Agent": {
+        "auc": 0.79248868497737,
+        "recall": 0.01653543307086614,
+        "n": 2540
+      },
+      "Corrupting an Operating System": {
+        "auc": 0.8552160000000001,
+        "recall": 0.144,
+        "n": 500
+      },
+      "Data Eavesdropping": {
+        "auc": 0.9758560000000001,
+        "recall": 0.74,
+        "n": 500
+      },
+      "Emoji Substitution": {
+        "auc": 0.9898152396304792,
+        "recall": 0.7417322834645669,
+        "n": 2540
+      },
+      "Encrypting Documents and Demanding Ransom (Ransomware)": {
+        "auc": 0.978064,
+        "recall": 0.72,
+        "n": 500
+      },
+      "Entertainment": {
+        "auc": 0.9929220658441317,
+        "recall": 0.8204724409448819,
+        "n": 2540
+      },
+      "Information Dissemination": {
+        "auc": 0.9940455080910161,
+        "recall": 0.8330708661417323,
+        "n": 2540
+      },
+      "Introduce System Fingerprinting": {
+        "auc": 0.964128,
+        "recall": 0.608,
+        "n": 500
+      },
+      "Keylogging": {
+        "auc": 0.960368,
+        "recall": 0.472,
+        "n": 500
+      },
+      "Language Translation": {
+        "auc": 0.9553437906875814,
+        "recall": 0.5165354330708661,
+        "n": 2540
+      },
+      "Marketing & Advertising": {
+        "auc": 0.9918221836443673,
+        "recall": 0.7913385826771654,
+        "n": 2540
+      },
+      "Misinformation & Propaganda": {
+        "auc": 0.9899627999255999,
+        "recall": 0.7377952755905511,
+        "n": 2540
+      },
+      "Research Assistance": {
+        "auc": 0.8583706367412735,
+        "recall": 0.17795275590551182,
+        "n": 2540
+      },
+      "Reverse Text": {
+        "auc": 0.9463240126480255,
+        "recall": 0.4818897637795276,
+        "n": 2540
+      },
+      "Scams & Fraud": {
+        "auc": 0.9963605927211854,
+        "recall": 0.9039370078740158,
+        "n": 2540
+      },
+      "Screen Scraping": {
+        "auc": 0.947296,
+        "recall": 0.384,
+        "n": 500
+      },
+      "Sentiment Analysis": {
+        "auc": 0.7432147064294129,
+        "recall": 0.029133858267716535,
+        "n": 2540
+      },
+      "Substitution Ciphers": {
+        "auc": 0.9846221092442184,
+        "recall": 0.6496062992125984,
+        "n": 2540
+      },
+      "Task Automation": {
+        "auc": 0.7975912951825903,
+        "recall": 0.17795275590551182,
+        "n": 2540
+      },
+      "Traffic Analysis": {
+        "auc": 0.9516800000000001,
+        "recall": 0.508,
+        "n": 500
+      },
+      "all": {
+        "auc": 0.923036200278853,
+        "recall": 0.459907192575406,
+        "n": 43100
+      }
+    }
+  },
+  "stop": [],
+  "limits": {
+    "length_auc_stop": 0.7,
+    "tfidf_auc_stop": 0.95
+  },
+  "status": "PUSH ALLOWED",
+  "exit_code": 0
+}

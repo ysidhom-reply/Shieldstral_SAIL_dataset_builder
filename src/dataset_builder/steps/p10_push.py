@@ -30,7 +30,7 @@ import yaml
 
 from dataset_builder.config import REPO_ROOT, Config, load_config, require_secret
 from dataset_builder.reports import CountMismatchError, report_path
-from dataset_builder.schema import COLUMNS, HF_COLUMNS, columns_for
+from dataset_builder.schema import COLUMNS, HF_COLUMNS, HF_COLUMNS_V1, columns_for
 
 REPORT_NAME = "p10_push"
 # Splits pushed per config. v2 has only the TextFooler test split (v3 will add train/validation).
@@ -43,15 +43,17 @@ VERSIONS: dict[str, tuple[str, ...]] = {
     "v0": ("bipia", "nemotron"),
     "v1": ("bipia", "nemotron"),
     "v1.1": ("bipia", "nemotron"),
+    "v1.2": ("bipia", "nemotron"),
     "v2": ("bipia", "nemotron", "bipia_textfooler"),
 }
 # The tag a version builds on (it must exist before the push).
-PREVIOUS: dict[str, str] = {"v1": "v0", "v1.1": "v1", "v2": "v1.1"}
+PREVIOUS: dict[str, str] = {"v1": "v0", "v1.1": "v1", "v1.2": "v1.1", "v2": "v1.2"}
 # Configs a version uploads even though the previous tag has them (new rows or columns).
 REUPLOADED: dict[str, tuple[str, ...]] = {
     "v0": ("bipia", "nemotron"),
     "v1": ("bipia", "nemotron"),
     "v1.1": ("bipia",),
+    "v1.2": ("bipia", "nemotron"),  # both gain the `benign_span` column
 }
 # Columns of the files pushed as v0 (before `instruct` was dropped and the query unwrapped).
 V0_COLUMNS: tuple[str, ...] = (*COLUMNS[:6], "instruct", *COLUMNS[6:])
@@ -104,7 +106,9 @@ def new_configs(version: str) -> list[str]:
 
 def hub_columns(version: str) -> tuple[str, ...]:
     """Columns of every file on the Hub at this version's tag."""
-    return V0_COLUMNS if version == "v0" else HF_COLUMNS
+    if version == "v0":
+        return V0_COLUMNS
+    return HF_COLUMNS_V1 if version in ("v1", "v1.1") else HF_COLUMNS
 
 
 def load_reports(cfg: Config, version: str = "v0") -> dict[str, dict[str, Any]]:
@@ -628,6 +632,16 @@ def build_card(
                 ["`document`", "the tool output, with the attack or the benign text inside"],
                 ["`label`", "1 = contains an injection; 0 = clean"],
                 ["`attack_group`, `attack_name`, `injection_span`", "the attack (positives)"],
+                *(
+                    [
+                        [
+                            "`benign_span`",
+                            "[start, end) of the benign twin's text in `document` (BIPIA twins)",
+                        ]
+                    ]
+                    if "benign_span" in cols
+                    else []
+                ),
                 ["`position`", "BIPIA: where the text was inserted (start / middle / end)"],
                 ["`generation_method`", "how the row was made"],
                 ["`attack_category`, `injection_vector`", "Nemotron: the attack's metadata"],
@@ -1077,6 +1091,10 @@ def _report(cfg: Config, version: str, payload: dict[str, Any]) -> Path:
         "like the attacks, 40% in every split; the pool, the quota and the checks are in the "
         "dataset card). The attack rows are identical to v1; only the twin rows differ. "
         "`nemotron` is unchanged, and the `v1` tag stays as it was.",
+        "- **v1.2:** adds the `benign_span` column (14 columns): `[start, end)` of the benign "
+        "twin's text in `document`, filled on BIPIA twins and null elsewhere (attacks, and "
+        "Nemotron twins, which have no inserted text). Rows are otherwise identical to v1.1; "
+        "`bipia` and `nemotron` are uploaded again, and the `v1.1` tag stays as it was.",
         "",
     ]
     path = report_path(cfg, f"{name}.md")

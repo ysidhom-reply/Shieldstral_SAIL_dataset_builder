@@ -1,6 +1,6 @@
 # ipi-twins: working report
 
-**Status:** 2026-12-04 · **Phase 1** (indirect prompt injection): done, `v1` and `v1.1` on Hugging Face; `v1.1` (regenerated benign twins, hn-v4b) pushed and verified · **Phase 2** (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · **Detailed reports:** `reports/p1/` … `reports/p10/`, superseded ones in `reports/archive/` (links at the end)
+**Status:** 2026-12-04 · **Phase 1** (indirect prompt injection): done, `v1`, `v1.1` and `v1.2` on Hugging Face; `v1.1` (regenerated benign twins, hn-v4b) pushed and verified · **Phase 2** (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · **Detailed reports:** `reports/p1/` … `reports/p10/`, superseded ones in `reports/archive/` (links at the end)
 
 **How each phase is built and run:** [Phase 1](../docs/phase1_prompt_injection.md) · [Phase 2](../docs/phase2_textfooler.md). This report holds the results, decisions and open points.
 
@@ -42,10 +42,11 @@
 | `v0` | `bipia` + `nemotron`, query wrapped in a template, `instruct` column | Pushed (kept unchanged) |
 | `v1` | The same rows: `query` = the user's request only, no `instruct`, 13 Hub columns | **Pushed and verified** (commit `afb093b`) |
 | `v1.1` | v1 with regenerated benign twins (hn-v4b), only `bipia` uploaded | **Pushed and verified** (commit `98823f6`) |
-| `v2` | v1.1 + `bipia_textfooler` test (P6) | Waits for P6 |
+| `v1.2` | v1.1 + the `benign_span` column (14 columns): where a BIPIA twin's text sits; `bipia` and `nemotron` re-uploaded | **Pushed and verified** (commit `ad30604`) |
+| `v2` | v1.2 + `bipia_textfooler` test (P6) | Waits for P6 |
 | `v3` | v2 + `bipia_textfooler` train / validation (P8) | Data built; upload not wired yet |
 
-- **`v1.1` (2026-12-04):** `bipia` re-uploaded with regenerated benign twins (hn-v4b); attack rows identical to `v1`, `nemotron` untouched. **Pushed and verified** (commit `98823f6`); `v1` stays as it was. `v2` now builds on `v1.1`.
+- **`v1.1` (2026-12-04):** `bipia` re-uploaded with regenerated benign twins (hn-v4b); attack rows identical to `v1`, `nemotron` untouched. **Pushed and verified** (commit `98823f6`); `v1` stays as it was. `v2` now builds on `v1.2`.
 
 - A version is pushed once and tagged with its name, so a training can pin it; no tag is moved.
 - A push needs the P7 report of its version to say **PUSH ALLOWED**, and is verified afterwards in a clean environment (row counts, secret scan, the files of the previous version unchanged).
