@@ -733,11 +733,13 @@ def run(cfg: Config | None = None, force: bool = False, pilot_run: bool = False)
 
     pairs = [build_pair(r, repairs, cfg) for r in records]
     kept, capped = apply_cap(pairs, cfg.nemotron.goal_cap, cfg)
-    samples = [s for p in kept for s in (p.pos, p.neg)]
+    # From v1.3 only the attacks are written: the cut-out twins are still built (they locate and
+    # check each injection) but they are not part of the dataset.
+    samples = [p.pos for p in kept]
     hard_all = hard_negatives(pairs, cfg.nemotron.hard_negative_words)
     hard = hard_negatives(kept, cfg.nemotron.hard_negative_words)
 
-    before = compute_counts([s for p in pairs for s in (p.pos, p.neg)], ("label",))
+    before = compute_counts([p.pos for p in pairs], ("label",))
     after = compute_counts(samples, ("label", "split"))
     stats: dict[str, Any] = {
         "records": n_records,
@@ -770,6 +772,9 @@ def run(cfg: Config | None = None, force: bool = False, pilot_run: bool = False)
             )
 
     deviations = [
+        "Attacks only (v1.3): the negatives (the document with the injection cut out) are built "
+        "and checked but not written; BIPIA's benign twins cover the benign class. Counts below "
+        "are the attacks; pair-level numbers (repairs, hard negatives) still describe the cuts.",
         "Document = environment[collection][key] (first two levels of the matched path), "
         "serialised with json.dumps(ensure_ascii=False, indent=2). The injection inside is left "
         "exactly as released.",

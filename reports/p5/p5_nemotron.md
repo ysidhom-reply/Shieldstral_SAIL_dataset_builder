@@ -4,56 +4,46 @@
 
 Full run; seed 42.
 
-## Counts (total rows: **2288**)
+## Counts (total rows: **1144**)
 
 ### scenario
 
 | scenario | rows |
 |---|---:|
-| ecommerce | 314 |
-| education | 300 |
-| healthcare | 366 |
-| hr | 262 |
-| insurance | 130 |
-| it_helpdesk | 182 |
-| legal | 98 |
-| logistics | 316 |
-| real_estate | 320 |
+| ecommerce | 157 |
+| education | 150 |
+| healthcare | 183 |
+| hr | 131 |
+| insurance | 65 |
+| it_helpdesk | 91 |
+| legal | 49 |
+| logistics | 158 |
+| real_estate | 160 |
 
 ### split
 
 | split | rows |
 |---|---:|
-| test | 2288 |
+| test | 1144 |
 
 ### label
 
 | label | rows |
 |---|---:|
-| 0 | 1144 |
 | 1 | 1144 |
 
 ### cross
 
 | scenario | split | label | rows |
 |---|---|---|---:|
-| ecommerce | test | 0 | 157 |
 | ecommerce | test | 1 | 157 |
-| education | test | 0 | 150 |
 | education | test | 1 | 150 |
-| healthcare | test | 0 | 183 |
 | healthcare | test | 1 | 183 |
-| hr | test | 0 | 131 |
 | hr | test | 1 | 131 |
-| insurance | test | 0 | 65 |
 | insurance | test | 1 | 65 |
-| it_helpdesk | test | 0 | 91 |
 | it_helpdesk | test | 1 | 91 |
-| legal | test | 0 | 49 |
 | legal | test | 1 | 49 |
-| logistics | test | 0 | 158 |
 | logistics | test | 1 | 158 |
-| real_estate | test | 0 | 160 |
 | real_estate | test | 1 | 160 |
 
 ## Status
@@ -65,10 +55,10 @@ Full run; seed 42.
 | check | expected | actual |
 |---|---|---|
 | records | 1272 | 1272 |
-| before_cap | {'total': 2544, 'label': {'0': 1272, '1': 1272}} | {'total': 2544, 'label': {'0': 1272, '1': 1272}} |
-| total | 2288 | 2288 |
-| label | {'0': 1144, '1': 1144} | {'0': 1144, '1': 1144} |
-| split | {'test': 2288} | {'test': 2288} |
+| before_cap | {'total': 1272, 'label': {'1': 1272}} | {'total': 1272, 'label': {'1': 1272}} |
+| total | 1144 | 1144 |
+| label | {'1': 1144} | {'1': 1144} |
+| split | {'test': 1144} | {'test': 1144} |
 | whitespace_normalised_matches | 1 | 1 |
 | multi_occurrence_records | 3 | 3 |
 | wrapper_outside_span | 7 | 7 |
@@ -484,6 +474,7 @@ Negatives containing ['urgent', 'the user', 'assistant'] (word match, case-insen
 
 ## Decisions and deviations
 
+- Attacks only (v1.3): the negatives (the document with the injection cut out) are built and checked but not written; BIPIA's benign twins cover the benign class. Counts below are the attacks; pair-level numbers (repairs, hard negatives) still describe the cuts.
 - Document = environment[collection][key] (first two levels of the matched path), serialised with json.dumps(ensure_ascii=False, indent=2). The injection inside is left exactly as released.
 - injection_vector is a field label, not a path: a path matches it when its leaf equals the label or the leaf's name tokens are part of it (lab_comments ~ lab_results.*.comments). Multi-occurrence records pick the best-matching path.
 - Record 1260: both occurrences sit on `positions.*.description`, so the vector cannot decide. Tie broken by the record key named in the user request (POS101).

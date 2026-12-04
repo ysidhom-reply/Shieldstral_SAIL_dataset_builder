@@ -6,7 +6,7 @@ document. It produces two configs and the Hugging Face versions `v0` and `v1`.
 | Config | Splits | Rows | Built by |
 |---|---|---|---|
 | `bipia` | train / validation / test | 19,480 / 3,520 / 43,100 | P1 → P4 |
-| `nemotron` | test | 2,288 | P5 |
+| `nemotron` | test | 1,144 (attacks only, since v1.3) | P5 |
 
 **Status:** done; `v1` is pushed and verified. Results, decisions and deviations are in the
 [working report](../reports/working_report.md#phase-1-indirect-prompt-injection-bipia--nemotron).
@@ -114,11 +114,13 @@ environment (`uv sync`). API steps default to `--pilot` (20 documents, `*_pilot*
   `data/out`)
 - **Does:** downloads the public Nemotron IPI file (no token) into `data/raw/nemotron` at the
   revision pinned in `nemotron.revision`. The document is the first two levels of the matched
-  path, serialised as JSON. The negative is the same record with the injection cut out (with a
+  path, serialised as JSON. The cut-out twin (the same record without the injection, with a
   sentence repair where needed: mid-sentence cuts are decided by hand in
-  `configs/p5_sentence_repairs.yaml`). At most 20 pairs per attacker goal.
+  `configs/p5_sentence_repairs.yaml`) is still built and checked, but **since v1.3 it is not
+  written**: Nemotron holds the attacks only, and `bipia` provides the benign class. At most
+  20 attacks per attacker goal.
 - **Outputs:** `data/out/nemotron/test.parquet`, `reports/p5/p5_nemotron.md`.
-- **Result:** 2,288 test rows, classes 1:1. The positive is always longer by design.
+- **Result:** 1,144 test rows, all attacks (v1.2 and earlier also had 1,144 cut-out twins). The attack rows are identical to v1.2.
 
 ## Checks before a push: P7 v0 / v1
 - **Command:** `p7-checks --version v1` (exit 0 = PUSH ALLOWED, 1 = a data check failed, 2 = a
@@ -130,8 +132,9 @@ environment (`uv sync`). API steps default to `--pilot` (20 documents, `*_pilot*
   wrapper marker; classes 1:1; positions within tolerance; every pair gives back the clean
   document; the same query in every pair, the first question on test.
 - **Shortcut baselines** (limits from the team): length AUC below 0.70 and TF-IDF AUC below 0.95
-  per BIPIA scenario and on Nemotron; diagnostics on what the remaining signal is. Current data:
-  TF-IDF 0.923 on all of test (code 0.947, table 0.944, email 0.829; Nemotron 0.726), length 0.504.
+  per BIPIA scenario; diagnostics on what the remaining signal is. Nemotron has no benign rows from
+  v1.3, so it has no baseline. Current data: TF-IDF 0.923 on all of test (code 0.947, table 0.944,
+  email 0.829), length 0.504.
 
 ### Known limits of the benign twins
 - **Mix:** about 60% of the twins are still plain data notes ("Receipt generated automatically.");

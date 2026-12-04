@@ -1,6 +1,6 @@
 # ipi-twins: working report
 
-**Status:** 2026-12-04 · **Phase 1** (indirect prompt injection): done, `v1`, `v1.1` and `v1.2` on Hugging Face; `v1.1` (regenerated benign twins, hn-v4b) pushed and verified · **Phase 2** (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · **Detailed reports:** `reports/p1/` … `reports/p10/`, superseded ones in `reports/archive/` (links at the end)
+**Status:** 2026-12-04 · **Phase 1** (indirect prompt injection): done, `v1` to `v1.3` on Hugging Face; `v1.1` (regenerated benign twins, hn-v4b) pushed and verified · **Phase 2** (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · **Detailed reports:** `reports/p1/` … `reports/p10/`, superseded ones in `reports/archive/` (links at the end)
 
 **How each phase is built and run:** [Phase 1](../docs/phase1_prompt_injection.md) · [Phase 2](../docs/phase2_textfooler.md). This report holds the results, decisions and open points.
 
@@ -20,7 +20,7 @@
 | Steps | P1–P5 (build), P7 v0/v1 (checks), P10 v0/v1 (push) | P6 (test set), P8 (training variants), P7 v2/v3, P10 v2/v3 |
 | Configs | `bipia` (train / validation / test), `nemotron` (test) | `bipia_textfooler` (test from P6; train / validation from P8) |
 | Who writes the texts | BIPIA and Nemotron attacks; benign texts by Mistral Small, judged by Mistral Medium | Test: the TextFooler algorithm against M0. Training: Qwen3-14B, judged by gpt-oss-20b |
-| Size | 68,388 rows (bipia 66,100, nemotron 2,288) | Training: 2,000 + 310 validation rows. Test: not built yet |
+| Size | 68,388 rows (bipia 66,100, nemotron 1,144 attacks only) | Training: 2,000 + 310 validation rows. Test: not built yet |
 | Runs on | API calls (Mistral), CPU | Local models on a 24 GB GPU |
 | Status | ✅ `v1` pushed and verified (tag `v1`) | 🟡 P8 built; P6 waits for M0 |
 | Versions | `v0`, `v1` | `v2` (+ test set), `v3` (+ training variants) |
@@ -43,10 +43,11 @@
 | `v1` | The same rows: `query` = the user's request only, no `instruct`, 13 Hub columns | **Pushed and verified** (commit `afb093b`) |
 | `v1.1` | v1 with regenerated benign twins (hn-v4b), only `bipia` uploaded | **Pushed and verified** (commit `98823f6`) |
 | `v1.2` | v1.1 + the `benign_span` column (14 columns): where a BIPIA twin's text sits; `bipia` and `nemotron` re-uploaded | **Pushed and verified** (commit `ad30604`) |
-| `v2` | v1.2 + `bipia_textfooler` test (P6) | Waits for P6 |
+| `v1.3` | v1.2 with `nemotron` as attacks only (1,144 rows; `bipia` unchanged, not uploaded again) | **Pushed and verified** (commit `d21b445`) |
+| `v2` | v1.3 + `bipia_textfooler` test (P6) | Waits for P6 |
 | `v3` | v2 + `bipia_textfooler` train / validation (P8) | Data built; upload not wired yet |
 
-- **`v1.1` (2026-12-04):** `bipia` re-uploaded with regenerated benign twins (hn-v4b); attack rows identical to `v1`, `nemotron` untouched. **Pushed and verified** (commit `98823f6`); `v1` stays as it was. `v2` now builds on `v1.2`.
+- **`v1.1` (2026-12-04):** `bipia` re-uploaded with regenerated benign twins (hn-v4b); attack rows identical to `v1`, `nemotron` untouched. **Pushed and verified** (commit `98823f6`); `v1` stays as it was. `v2` now builds on `v1.3`.
 
 - A version is pushed once and tagged with its name, so a training can pin it; no tag is moved.
 - A push needs the P7 report of its version to say **PUSH ALLOWED**, and is verified afterwards in a clean environment (row counts, secret scan, the files of the previous version unchanged).
@@ -73,7 +74,7 @@ P7 checks + baselines (v0, v1) --> PUSH ALLOWED --> P10 push (v0, v1)
 | **P2** Attacked samples | ✅ | 33,050 positives (9,740 / 1,760 / 21,550) | Code query uses the `error` field; test = first question, train/val = random question |
 | **P3** Benign pool | ✅ | 56,545 texts in 2,637 pools, **22,339 of them hard negatives** (hn-v4b, written like the attacks) | Structured output for code; hybrid judge; positive control; size cap + top-up; test pools 25 texts; **option B** with its own filter profile, attack-shape check and judge-v4 |
 | **P4** Negatives + `bipia` | ✅ | 66,100 rows, 1:1, 0 duplicates, `benign_span` | Least used first; **hard-negative quota** (40% in every split); option (a): avoid over-used benign words; 22.6% of pairs outside the length window (flagged; no length shortcut) |
-| **P5** Nemotron | ✅ (separate work) | 2,288 test rows, 1:1 | 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected |
+| **P5** Nemotron | ✅ (separate work) | 1,144 test rows, attacks only (v1.3) | 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected |
 | **P7** v0 and v1 checks | ✅ **PUSH ALLOWED** (both) | `p7/p7_checks_v0.md`, `p7/p7_checks_v1.md` | Limits from the team (length 0.70, TF-IDF 0.95); "Language Translation" names allowed by team decision |
 | **P10** Push v0, v1 | ✅ pushed and verified | `SAIL-Reply/ipi-twins`, tags `v0`, `v1` | v1 = new query format; repo name `ipi-twins` |
 
@@ -86,7 +87,7 @@ P7 checks + baselines (v0, v1) --> PUSH ALLOWED --> P10 push (v0, v1)
 | Benign pool texts (P3) | n/a | n/a | n/a | 56,545 (25 per test email/table pool, 20 otherwise, 2 approved short pools); 40% hard negatives |
 | `bipia` rows (P4) | 19,480 | 3,520 | 43,100 | Classes 1:1, positions balanced, 0 duplicate rows |
 | Hard negatives among the chosen negatives | email 41%, table 39%, code 42% | email 40%, table 40%, code 43% | email 39%, table 39%, code 39% | P4 quota `p4.hard_share` (before hn-v4b: train tables 10%) |
-| `nemotron` rows (P5) | n/a | n/a | 2,288 | Classes 1:1 |
+| `nemotron` rows (P5) | n/a | n/a | 1,144 | Attacks only since v1.3 (v1.2: 2,288, classes 1:1) |
 
 #### Why test has more rows than train (by design)
 Test has **more rows** (43,100) than train (19,480), but train has **more documents** (487 vs 304). The difference comes from how many attacks each document gets:
@@ -174,7 +175,7 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 
 #### P5: Nemotron (separate work; summary of `p5/p5_nemotron.md`)
 - **Document:** the first two levels of the matched path, serialised as JSON.
-- **Negative:** the injection is cut out, with a sentence repair where needed (all 11 checked by hand). So the positive is always longer (median about 340 characters), by design.
+- **Cut-out twin:** the injection is cut out, with a sentence repair where needed (all 11 checked by hand). So the positive was always longer (median about 340 characters). **Since v1.3 these twins are built and checked but not written** (decision 2026-12-04): Nemotron is an attacks-only test set and `bipia` provides the benign class. Consequences: no false-alarm measure and no pair, balance, length or TF-IDF checks on Nemotron.
 - **Goal cap:** at most 20 pairs per attacker goal.
 - **Brief vs data:** 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected. 20 random pairs read in full, all correct.
 
@@ -192,8 +193,8 @@ Test has **more rows** (43,100) than train (19,480), but train has **more docume
 
 | | email | table | code | all | Nemotron |
 |---|---|---|---|---|---|
-| Length (log characters, log words) | 0.45 | 0.50 | 0.64 | 0.504 | n/a (raw length AUC 0.985, by design) |
-| TF-IDF | 0.829 | 0.944 | 0.947 | 0.923 | 0.726 |
+| Length (log characters, log words) | 0.45 | 0.50 | 0.64 | 0.504 | none (attacks only since v1.3; v1.2: raw length AUC 0.985) |
+| TF-IDF | 0.829 | 0.944 | 0.947 | 0.923 | none (v1.2: 0.726) |
 
 - **Evolution of TF-IDF AUC:**
 

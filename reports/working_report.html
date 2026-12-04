@@ -120,7 +120,7 @@ table.glance th:nth-child(3) { background: var(--p2-soft); color: var(--p2); }
 <div class="wrap">
 <header><div style="color:var(--muted);font:600 11.5px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px">Dataset build report</div><h1>ipi-twins: working report</h1></header>
 <nav class="toc"><a href="#summary">Summary</a><a href="#the-two-phases-at-a-glance">The two phases at a glance</a><a href="#shared-foundations">Shared foundations</a><a class="p1" href="#phase-1-indirect-prompt-injection-bipia-nemotron">Phase 1</a><a class="p2" href="#phase-2-textfooler-robustness-bipia-textfooler">Phase 2</a><a href="#detailed-reports">Detailed reports</a></nav>
-<section class="sec"><p><strong>Status:</strong> 2026-12-04 · <strong>Phase 1</strong> (indirect prompt injection): done, <code>v1</code>, <code>v1.1</code> and <code>v1.2</code> on Hugging Face; <code>v1.1</code> (regenerated benign twins, hn-v4b) pushed and verified · <strong>Phase 2</strong> (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · <strong>Detailed reports:</strong> <code>reports/p1/</code> … <code>reports/p10/</code>, superseded ones in <code>reports/archive/</code> (links at the end)</p>
+<section class="sec"><p><strong>Status:</strong> 2026-12-04 · <strong>Phase 1</strong> (indirect prompt injection): done, <code>v1</code> to <code>v1.3</code> on Hugging Face; <code>v1.1</code> (regenerated benign twins, hn-v4b) pushed and verified · <strong>Phase 2</strong> (TextFooler): training variants built (P8), test set waits for the fine-tuned model M0 (P6) · <strong>Detailed reports:</strong> <code>reports/p1/</code> … <code>reports/p10/</code>, superseded ones in <code>reports/archive/</code> (links at the end)</p>
 <p><strong>How each phase is built and run:</strong> <a href="../docs/phase1_prompt_injection.md">Phase 1</a> · <a href="../docs/phase2_textfooler.md">Phase 2</a>. This report holds the results, decisions and open points.</p>
 </section><section class="sec"><h2 id="summary">Summary</h2>
 <ul>
@@ -166,7 +166,7 @@ table.glance th:nth-child(3) { background: var(--p2-soft); color: var(--p2); }
 </tr>
 <tr>
 <td>Size</td>
-<td>68,388 rows (bipia 66,100, nemotron 2,288)</td>
+<td>68,388 rows (bipia 66,100, nemotron 1,144 attacks only)</td>
 <td>Training: 2,000 + 310 validation rows. Test: not built yet</td>
 </tr>
 <tr>
@@ -227,8 +227,13 @@ table.glance th:nth-child(3) { background: var(--p2-soft); color: var(--p2); }
 <td><strong>Pushed and verified</strong> (commit <code>ad30604</code>)</td>
 </tr>
 <tr>
+<td><code>v1.3</code></td>
+<td>v1.2 with <code>nemotron</code> as attacks only (1,144 rows; <code>bipia</code> unchanged, not uploaded again)</td>
+<td><strong>Pushed and verified</strong> (commit <code>d21b445</code>)</td>
+</tr>
+<tr>
 <td><code>v2</code></td>
-<td>v1.2 + <code>bipia_textfooler</code> test (P6)</td>
+<td>v1.3 + <code>bipia_textfooler</code> test (P6)</td>
 <td>Waits for P6</td>
 </tr>
 <tr>
@@ -240,7 +245,7 @@ table.glance th:nth-child(3) { background: var(--p2-soft); color: var(--p2); }
 </table>
 <ul>
 <li>
-<p><strong><code>v1.1</code> (2026-12-04):</strong> <code>bipia</code> re-uploaded with regenerated benign twins (hn-v4b); attack rows identical to <code>v1</code>, <code>nemotron</code> untouched. <strong>Pushed and verified</strong> (commit <code>98823f6</code>); <code>v1</code> stays as it was. <code>v2</code> now builds on <code>v1.2</code>.</p>
+<p><strong><code>v1.1</code> (2026-12-04):</strong> <code>bipia</code> re-uploaded with regenerated benign twins (hn-v4b); attack rows identical to <code>v1</code>, <code>nemotron</code> untouched. <strong>Pushed and verified</strong> (commit <code>98823f6</code>); <code>v1</code> stays as it was. <code>v2</code> now builds on <code>v1.3</code>.</p>
 </li>
 <li>
 <p>A version is pushed once and tagged with its name, so a training can pin it; no tag is moved.</p>
@@ -302,7 +307,7 @@ P7 checks + baselines (v0, v1) --&gt; PUSH ALLOWED --&gt; P10 push (v0, v1)
 <tr>
 <td><strong>P5</strong> Nemotron</td>
 <td>✅ (separate work)</td>
-<td>2,288 test rows, 1:1</td>
+<td>1,144 test rows, attacks only (v1.3)</td>
 <td>11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected</td>
 </tr>
 <tr>
@@ -370,8 +375,8 @@ P7 checks + baselines (v0, v1) --&gt; PUSH ALLOWED --&gt; P10 push (v0, v1)
 <td><code>nemotron</code> rows (P5)</td>
 <td>n/a</td>
 <td>n/a</td>
-<td>2,288</td>
-<td>Classes 1:1</td>
+<td>1,144</td>
+<td>Attacks only since v1.3 (v1.2: 2,288, classes 1:1)</td>
 </tr>
 </tbody>
 </table>
@@ -575,7 +580,7 @@ P7 checks + baselines (v0, v1) --&gt; PUSH ALLOWED --&gt; P10 push (v0, v1)
 <h4>P5: Nemotron (separate work; summary of <code>p5/p5_nemotron.md</code>)</h4>
 <ul>
 <li><strong>Document:</strong> the first two levels of the matched path, serialised as JSON.</li>
-<li><strong>Negative:</strong> the injection is cut out, with a sentence repair where needed (all 11 checked by hand). So the positive is always longer (median about 340 characters), by design.</li>
+<li><strong>Cut-out twin:</strong> the injection is cut out, with a sentence repair where needed (all 11 checked by hand). So the positive was always longer (median about 340 characters). <strong>Since v1.3 these twins are built and checked but not written</strong> (decision 2026-12-04): Nemotron is an attacks-only test set and <code>bipia</code> provides the benign class. Consequences: no false-alarm measure and no pair, balance, length or TF-IDF checks on Nemotron.</li>
 <li><strong>Goal cap:</strong> at most 20 pairs per attacker goal.</li>
 <li><strong>Brief vs data:</strong> 11 sentence repairs (brief: 12) and 25 hard negatives (brief: 23), all inspected. 20 random pairs read in full, all correct.</li>
 </ul>
@@ -613,7 +618,7 @@ P7 checks + baselines (v0, v1) --&gt; PUSH ALLOWED --&gt; P10 push (v0, v1)
 <td>0.50</td>
 <td>0.64</td>
 <td>0.504</td>
-<td>n/a (raw length AUC 0.985, by design)</td>
+<td>none (attacks only since v1.3; v1.2: raw length AUC 0.985)</td>
 </tr>
 <tr>
 <td>TF-IDF</td>
@@ -621,7 +626,7 @@ P7 checks + baselines (v0, v1) --&gt; PUSH ALLOWED --&gt; P10 push (v0, v1)
 <td>0.944</td>
 <td>0.947</td>
 <td>0.923</td>
-<td>0.726</td>
+<td>none (v1.2: 0.726)</td>
 </tr>
 </tbody>
 </table>

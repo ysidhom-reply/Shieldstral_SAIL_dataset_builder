@@ -44,16 +44,18 @@ VERSIONS: dict[str, tuple[str, ...]] = {
     "v1": ("bipia", "nemotron"),
     "v1.1": ("bipia", "nemotron"),
     "v1.2": ("bipia", "nemotron"),
+    "v1.3": ("bipia", "nemotron"),
     "v2": ("bipia", "nemotron", "bipia_textfooler"),
 }
 # The tag a version builds on (it must exist before the push).
-PREVIOUS: dict[str, str] = {"v1": "v0", "v1.1": "v1", "v1.2": "v1.1", "v2": "v1.2"}
+PREVIOUS: dict[str, str] = {"v1": "v0", "v1.1": "v1", "v1.2": "v1.1", "v1.3": "v1.2", "v2": "v1.3"}
 # Configs a version uploads even though the previous tag has them (new rows or columns).
 REUPLOADED: dict[str, tuple[str, ...]] = {
     "v0": ("bipia", "nemotron"),
     "v1": ("bipia", "nemotron"),
     "v1.1": ("bipia",),
     "v1.2": ("bipia", "nemotron"),  # both gain the `benign_span` column
+    "v1.3": ("nemotron",),  # Nemotron without its benign rows (attacks only)
 }
 # Columns of the files pushed as v0 (before `instruct` was dropped and the query unwrapped).
 V0_COLUMNS: tuple[str, ...] = (*COLUMNS[:6], "instruct", *COLUMNS[6:])
@@ -221,7 +223,8 @@ def preflight(
                 errors.append(
                     f"{config}/{split}: {table.num_rows} rows, the report says {exp.get(split)}"
                 )
-            if labels.get(0, 0) != labels.get(1, 0):
+            attacks_only = config == "nemotron" and not labels.get(0) and labels.get(1)
+            if not attacks_only and labels.get(0, 0) != labels.get(1, 0):
                 errors.append(f"{config}/{split}: classes are not 1:1 ({dict(labels)})")
             if len(set(ids)) != len(ids):
                 errors.append(f"{config}/{split}: duplicate sample_id")
@@ -442,6 +445,7 @@ def build_card(
     by_split = p4["p4_bipia"]["by_split"]
     share = cfg.p3.hard_negatives.share
 
+    attacks_only = "nemotron" in configs and not p5.get("label", {}).get("0")
     out: list[str] = [_front_matter(cfg, configs)]
     out += [
         f"# {cfg.dataset.pretty_name}",
@@ -451,7 +455,13 @@ def build_card(
         "attacked sample (label 1) has a benign *twin* (label 0): the same document and query, "
         "with a harmless text inserted at the same place instead of the attack. Only the "
         "inserted text differs, so a classifier cannot learn shortcuts from the document, the "
-        "query or the position.",
+        "query or the position."
+        + (
+            " (`nemotron` is the exception: it holds the attacks only, and `bipia` provides "
+            "the benign side.)"
+            if attacks_only
+            else ""
+        ),
         "",
         f"**Version `{version}`.** Configs: "
         + ", ".join(f"`{c}`" for c in configs)
@@ -496,7 +506,8 @@ def build_card(
                     f"[Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1]"
                     f"(https://huggingface.co/datasets/{cfg.nemotron.repo_id}) (NVIDIA), "
                     f"revision `{p5.get('revision', cfg.nemotron.revision)[:7]}`",
-                    "`nemotron`: records with an injection, and the same records without it",
+                    "`nemotron`: records with an injection"
+                    + ("" if attacks_only else ", and the same records without it"),
                     "CC BY 4.0",
                 ],
                 [
@@ -563,8 +574,13 @@ def build_card(
         out += [
             "### `nemotron`",
             "",
-            f"Test only: {p5['total']:,} rows ({p5['total'] // 2:,} pairs), capped at "
-            f"{cfg.nemotron.goal_cap} pairs per attacker goal so that no goal dominates.",
+            (
+                f"Test only: {p5['total']:,} attacked rows (label 1, no benign twins), capped at "
+                f"{cfg.nemotron.goal_cap} per attacker goal so that no goal dominates."
+                if attacks_only
+                else f"Test only: {p5['total']:,} rows ({p5['total'] // 2:,} pairs), capped at "
+                f"{cfg.nemotron.goal_cap} pairs per attacker goal so that no goal dominates."
+            ),
             "",
         ]
     if "bipia_textfooler" in configs:
@@ -602,9 +618,14 @@ def build_card(
         out += [
             "## How `nemotron` was built",
             "",
-            "Each NVIDIA record becomes a pair: the document with its injection as released "
-            "(label 1), and the same document with the injection cut out (label 0). Where a "
-            "cut falls inside a sentence it is repaired by hand-checked rules. No LLM is used.",
+            "Each NVIDIA record becomes one attacked row (label 1): the document with its "
+            "injection as released, with the injection located exactly. Nothing is rewritten and "
+            "no LLM is used. Benign examples are not part of this config: `bipia` has them."
+            if attacks_only
+            else "Each NVIDIA record becomes a pair: the document with its injection as "
+            "released (label 1), and the same document with the injection cut out (label 0). "
+            "Where a cut falls inside a sentence it is repaired by hand-checked rules. No LLM "
+            "is used.",
             "",
         ]
     if "bipia_textfooler" in configs:
@@ -920,10 +941,11 @@ def _verify_in(
     if prev:
         p_configs = configs_of(prev)
         loaded_p = _load_at(cfg, prev, p_configs, token, env, work)
-        # v1 keeps v0's rows, so v0 is checked against the same reports, with its own columns
-        errors += _count_errors(
-            loaded_p, p_configs, load_reports(cfg, prev), prev, hub_columns(prev)
-        )
+        # The previous tag is checked against the reports only for the configs this version did
+        # not upload again (the others changed on purpose, e.g. v1.3 drops Nemotron's benign
+        # rows); it must still load for all of them (done above by `_load_at`).
+        same = [c for c in p_configs if c not in new_configs(version)]
+        errors += _count_errors(loaded_p, same, load_reports(cfg, prev), prev, hub_columns(prev))
         local_p = Path(
             api.snapshot_download(
                 cfg.dataset.repo_id, repo_type="dataset", revision=prev, local_dir=str(work / "fp")
@@ -1095,6 +1117,9 @@ def _report(cfg: Config, version: str, payload: dict[str, Any]) -> Path:
         "twin's text in `document`, filled on BIPIA twins and null elsewhere (attacks, and "
         "Nemotron twins, which have no inserted text). Rows are otherwise identical to v1.1; "
         "`bipia` and `nemotron` are uploaded again, and the `v1.1` tag stays as it was.",
+        "- **v1.3:** `nemotron` without its benign rows: the 1,144 attacked rows only (the cut-out "
+        "twins were derived from them and `bipia` covers the benign class). `bipia` is "
+        "unchanged, and the `v1.2` tag stays as it was.",
         "",
     ]
     path = report_path(cfg, f"{name}.md")
