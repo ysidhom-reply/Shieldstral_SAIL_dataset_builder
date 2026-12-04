@@ -9,7 +9,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from dataset_builder.reports import CountMismatchError
-from dataset_builder.schema import HF_COLUMNS, columns_for
+from dataset_builder.schema import HF_COLUMNS, HF_COLUMNS_V1, columns_for
 from dataset_builder.steps import p10_push as p10
 
 SIZES = {("bipia", "train"): 8, ("bipia", "validation"): 4, ("bipia", "test"): 6}
@@ -180,7 +180,7 @@ def test_dry_run_builds_card_and_never_calls_the_hub(ready, monkeypatch):
         "nemotron/test.parquet",
     ]
     for f in staged[1:]:  # the Hub files keep only the lean columns, in order
-        assert tuple(pq.read_schema(out["card"].parent / f).names) == HF_COLUMNS
+        assert tuple(pq.read_schema(out["card"].parent / f).names) == HF_COLUMNS_V1
     assert "instruct" not in card.split("## Columns")[1].split("## Licences")[0]
     assert out["report"].is_file()
 
@@ -355,9 +355,9 @@ def test_v2_needs_the_p6_report(ready):
 
 def test_v2_push_needs_the_v1_tag_and_never_uploads_v1_files(ready_v2):
     api = FakeApi(tags=[])
-    with pytest.raises(RuntimeError, match=r"tag 'v1\.1' does not exist"):
+    with pytest.raises(RuntimeError, match=r"tag 'v1\.2' does not exist"):
         p10.run(ready_v2, version="v2", do_push=True, api=api)
-    api = FakeApi(tags=["v0", "v1", "v1.1"])
+    api = FakeApi(tags=["v0", "v1", "v1.1", "v1.2"])
     out = p10.run(ready_v2, version="v2", do_push=True, api=api)
     assert out["push"]["tag"] == "v2"
     (_, up), (_, tag) = api.calls
@@ -367,7 +367,7 @@ def test_v2_push_needs_the_v1_tag_and_never_uploads_v1_files(ready_v2):
 
 
 def test_v2_refuses_an_existing_tag(ready_v2):
-    api = FakeApi(tags=["v0", "v1", "v1.1", "v2"])
+    api = FakeApi(tags=["v0", "v1", "v1.1", "v1.2", "v2"])
     with pytest.raises(RuntimeError, match="already exists"):
         p10.run(ready_v2, version="v2", do_push=True, api=api)
 
@@ -446,7 +446,12 @@ def test_new_configs_and_hub_columns_per_version():
     assert p10.new_configs("v1.1") == ["bipia"]  # nemotron is not uploaded again
     assert p10.new_configs("v2") == ["bipia_textfooler"]
     assert "instruct" in p10.hub_columns("v0") and len(p10.hub_columns("v0")) == 30
-    assert p10.hub_columns("v1") == p10.hub_columns("v2") == HF_COLUMNS
+    assert p10.hub_columns("v1") == p10.hub_columns("v1.1") == HF_COLUMNS_V1
+    assert p10.hub_columns("v1.2") == p10.hub_columns("v2") == HF_COLUMNS
+    assert (
+        len(HF_COLUMNS) == 14
+        and HF_COLUMNS.index("benign_span") == HF_COLUMNS.index("injection_span") + 1
+    )
 
 
 def test_v1_1_uploads_only_bipia_and_builds_on_v1(ready):
@@ -469,3 +474,15 @@ def test_v1_1_uploads_only_bipia_and_builds_on_v1(ready):
         p10.run(ready, version="v1.1", do_push=True, api=api)
     api = FakeApi(tags=["v0", "v1"])
     assert p10.run(ready, version="v1.1", do_push=True, api=api)["push"]["tag"] == "v1.1"
+
+
+def test_v1_2_reuploads_both_configs_with_benign_span(ready):
+    _write_p7(ready, "v1.2")
+    out = p10.run(ready, version="v1.2")
+    assert out["uploads"] == ["bipia", "nemotron"] and out["gate"]["ok"]
+    for f in ("bipia/train.parquet", "nemotron/test.parquet"):
+        names = tuple(pq.read_schema(out["card"].parent / f).names)
+        assert names == HF_COLUMNS and "benign_span" in names
+    assert "`benign_span`" in out["card"].read_text(encoding="utf-8")
+    with pytest.raises(RuntimeError, match=r"tag 'v1\.1' does not exist"):
+        p10.run(ready, version="v1.2", do_push=True, api=FakeApi(tags=["v0", "v1"]))

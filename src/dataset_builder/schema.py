@@ -187,7 +187,7 @@ def columns_for(config: str) -> tuple[str, ...]:
 
 # Columns of the Hugging Face files: one common set for every config (null where not applicable).
 # Local files keep the rest, which the P6 attack and the P7 checks need.
-HF_COLUMNS: tuple[str, ...] = (
+HF_COLUMNS_V1: tuple[str, ...] = (  # the 13 columns of the tags v1 and v1.1
     "sample_id",
     "parent_id",
     "scenario",
@@ -201,5 +201,11 @@ HF_COLUMNS: tuple[str, ...] = (
     "generation_method",
     "attack_category",
     "injection_vector",
+)
+# v1.2 adds `benign_span` (where a benign twin's text sits), right after `injection_span`.
+HF_COLUMNS: tuple[str, ...] = (
+    *HF_COLUMNS_V1[: HF_COLUMNS_V1.index("injection_span") + 1],
+    "benign_span",
+    *HF_COLUMNS_V1[HF_COLUMNS_V1.index("injection_span") + 1 :],
 )
 assert set(HF_COLUMNS) <= set(COLUMNS)
