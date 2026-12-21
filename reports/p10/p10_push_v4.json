@@ -1,0 +1,184 @@
+{
+  "action": "verify",
+  "version": "v4",
+  "uploads": [
+    "bipia_textfooler"
+  ],
+  "files": {
+    "bipia_textfooler/train": {
+      "rows": 2000,
+      "label": {
+        "0": 1000,
+        "1": 1000
+      },
+      "bytes": 1413731
+    },
+    "bipia_textfooler/validation": {
+      "rows": 308,
+      "label": {
+        "0": 154,
+        "1": 154
+      },
+      "bytes": 240703
+    },
+    "bipia_textfooler/test": {
+      "rows": 1230,
+      "label": {
+        "0": 615,
+        "1": 615
+      },
+      "bytes": 703218
+    }
+  },
+  "gate": {
+    "ok": true,
+    "status": "PUSH BLOCKED",
+    "reason": "allowed by the accepted exception: tfidf on bipia test/code: AUC 0.999 > 0.95",
+    "accepted": [
+      "tfidf on bipia test/code: AUC 0.999 > 0.95"
+    ]
+  },
+  "card_sha256": "eee4d7e98f0f214de03cda48818974aa1a3ca3dde08c5194b107fab7f00f093d",
+  "stage_dir": "data/interim/p10_stage",
+  "secrets_staged": [],
+  "push": {
+    "commit": "62f0a841c2968d8e4c0037dc62925c0d755c4c5f",
+    "commit_url": "https://huggingface.co/datasets/SAIL-Reply/ipi-twins/commit/62f0a841c2968d8e4c0037dc62925c0d755c4c5f",
+    "tag": "v4"
+  },
+  "verify": {
+    "tag": "v4",
+    "loaded": {
+      "ipi-unified/train": {
+        "rows": 23637,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "benign_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector",
+          "source",
+          "orig_split",
+          "split_unit",
+          "split"
+        ]
+      },
+      "ipi-unified/calibration": {
+        "rows": 16712,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "benign_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector",
+          "source",
+          "orig_split",
+          "split_unit",
+          "split"
+        ]
+      },
+      "ipi-unified/test": {
+        "rows": 26895,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "benign_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector",
+          "source",
+          "orig_split",
+          "split_unit",
+          "split"
+        ]
+      },
+      "bipia_textfooler/train": {
+        "rows": 2000,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "benign_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector",
+          "nested_size"
+        ]
+      },
+      "bipia_textfooler/validation": {
+        "rows": 308,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "benign_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector",
+          "nested_size"
+        ]
+      },
+      "bipia_textfooler/test": {
+        "rows": 1230,
+        "columns": [
+          "sample_id",
+          "parent_id",
+          "scenario",
+          "query",
+          "document",
+          "label",
+          "attack_group",
+          "attack_name",
+          "position",
+          "injection_span",
+          "benign_span",
+          "generation_method",
+          "attack_category",
+          "injection_vector",
+          "nested_size"
+        ]
+      }
+    },
+    "errors": []
+  }
+}

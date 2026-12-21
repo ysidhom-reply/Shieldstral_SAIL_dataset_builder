@@ -203,6 +203,17 @@ def p6_textfooler(ctx: typer.Context) -> None:
         typer.echo(f"human check: {out['human_check']}")
 
 
+@app.command("p6-calibrate-victim")
+def p6_calibrate_victim(ctx: typer.Context) -> None:
+    """P6: score the calibration split with the attack victim; print the cutoff for 1% false alarms
+    (needs a GPU unless every score is already saved). Set it in the config by hand."""
+    from dataset_builder.steps import p6_victim_calibration as cal
+
+    out = cal.run(ctx.obj.cfg)
+    typer.echo(f"report:    {out['report']}")
+    typer.echo(f"threshold: {out['threshold']}  (set textfooler.attack_victim.threshold)")
+
+
 @app.command("p6-calibrate-judge")
 def p6_calibrate_judge(
     set_b: Annotated[
@@ -271,10 +282,20 @@ def p8_agreement(
     typer.echo(json.dumps(human_agreement(path), indent=2))
 
 
+@app.command("p6-apply-drops")
+def p6_apply_drops(ctx: typer.Context) -> None:
+    """P6: write the test set and report again without `textfooler.drop_list` (no models)."""
+    from dataset_builder.steps import p6_drops
+
+    out = p6_drops.rebuild(ctx.obj.cfg)
+    typer.echo(f"dropped: {out['counts']['dropped_by_review']}")
+    typer.echo(f"written: {out['out']}")
+
+
 @app.command("p7-checks")
 def p7_checks(
     ctx: typer.Context,
-    version: Annotated[str, typer.Option(help="v0, v1, v1.1, v1.2, v1.3, v2 or v3.")] = "v1.3",
+    version: Annotated[str, typer.Option(help="v0, v1, v1.1, v1.2, v1.3, v2 or v4.")] = "v1.3",
 ) -> None:
     """P7: data checks, shortcut baselines and diagnostics for one version (reads data/out only).
     Exit 0 = PUSH ALLOWED, 1 = a data check failed, 2 = only a baseline limit is exceeded."""
@@ -304,9 +325,9 @@ def p10_push(
         str,
         typer.Option(
             "--version",
-            help="v0, v1, v1.1, v1.2, v1.3 (Nemotron attacks only) or v2 (+ textfooler).",
+            help="v4 (ipi-unified + textfooler), or the earlier v0 to v1.3.",
         ),
-    ] = "v1.3",
+    ] = "v4",
     card_only: Annotated[
         bool,
         typer.Option(
@@ -357,8 +378,8 @@ def p10_push(
 def p10_verify(
     ctx: typer.Context,
     version: Annotated[
-        str, typer.Option("--version", help="Tag to load: v0, v1, v1.1, v1.2, v1.3 or v2.")
-    ] = "v1.3",
+        str, typer.Option("--version", help="Tag to load: v4, or v0 to v1.3.")
+    ] = "v4",
 ) -> None:
     """P10: load every config and split at the version's tag in a clean environment and check
     the counts against the reports (from v1: the previous tag still loads, and the files not

@@ -14,10 +14,13 @@ from the rest of the document.
 | | [Phase 1: indirect prompt injection](docs/phase1_prompt_injection.md) | [Phase 2: TextFooler robustness](docs/phase2_textfooler.md) |
 |---|---|---|
 | Question | Does the guard detect an instruction hidden in a document? | Does it still detect it when words are swapped for synonyms? |
-| Configs | `bipia` (train / validation / test), `nemotron` (test) | `bipia_textfooler` (test from P6; train / validation from P8) |
-| Steps | P1–P5, then P7 and P10 for v0 / v1 | P6 (test set), P8 (training variants), then P7 and P10 for v2 / v3 |
+| Configs | `bipia` (train / validation / test), `nemotron` (test) | `bipia_textfooler` (train / validation / test) |
+| Steps | P1–P5, then P7 and P10 for v0 to v1.3 | P6 (test set), P8 (training variants), then P7 and P10 for v3 and v4 |
 | Runs on | Mistral API (P3), CPU | Local models on a CUDA GPU |
-| Status | ✅ Done; `v1` pushed and verified | 🟡 P8 built (2,000 + 310 rows); P6 waits for the fine-tuned model M0 |
+| Status | ✅ Done; `v1.3` | ✅ Done; `v4` pushed and verified |
+
+The main dataset is now **`ipi-unified`**: the same data split by attack group instead of by
+document. `bipia` and `nemotron` stay available, unchanged.
 
 ### Phase 1: indirect prompt injection
 BIPIA documents get BIPIA attacks inserted at the start, middle or end (P1, P2); Mistral writes a
@@ -30,10 +33,9 @@ agentic injections give a second, out-of-distribution test set (P5). 66,100 `bip
 
 ### Phase 2: TextFooler robustness
 TextFooler rewords the inserted text with close synonyms until a classifier changes its answer.
-The **test set** (P6) is made by the real TextFooler algorithm attacking a guard model on
-`bipia` test rows; the **training variants** (P8) are TextFooler-style rewrites of `bipia` train
-and validation rows written by Qwen3-14B and judged by gpt-oss-20b. Test and training use
-different documents, attacks and judges.
+The **test set** (P6) is made by the TextFooler algorithm attacking M1, a fine-tuned Shieldstral,
+on `ipi-unified` test rows; the **training variants** (P8) are TextFooler-style rewrites of its
+train and calibration rows written by Qwen3-14B and judged by gpt-oss-20b.
 **Details: [docs/phase2_textfooler.md](docs/phase2_textfooler.md).**
 
 ### Progress and decisions
@@ -47,12 +49,17 @@ writes its own report in `reports/<step>/`.
 | Version | Content | Phase | Status |
 |---|---|---|---|
 | `v0` | `bipia` + `nemotron` (query wrapped in a template, `instruct` column) | 1 | Pushed |
-| `v1` | The same rows: `query` = the user's request only, no `instruct`, 13 Hub columns | 1 | Pushed and verified |
-| `v2` | v1 + `bipia_textfooler` test | 2 | Waits for P6 |
-| `v3` | v2 + `bipia_textfooler` train / validation | 2 | Data built; upload not wired yet |
+| `v1` | The same rows: `query` = the user's request only, no `instruct` | 1 | Pushed and verified |
+| `v1.1` | Regenerated benign twins | 1 | Pushed and verified |
+| `v1.2` | Adds `benign_span` | 1 | Pushed and verified |
+| `v1.3` | `nemotron` as attacks only | 1 | Pushed and verified |
+| `v2` | Planned on the old split | 2 | Never pushed |
+| `v3` | `ipi-unified` + `bipia_textfooler` | 2 | Pushed; TextFooler test invalid (wrong query to the victim) |
+| `v4` | TextFooler test rebuilt; `ipi-unified` unchanged | 2 | Pushed and verified |
 
 A version is pushed once and tagged with its name, so a training can pin it; no tag is moved. The
-early `v0.1` push (before this scheme) is recorded in `reports/archive/p10/v0.1/`.
+early `v0.1` push is recorded in `reports/archive/p10/v0.1/`. Code attacks can be told apart by
+their wording (accepted exception): report `code` separately.
 
 ## Setup
 
@@ -102,7 +109,7 @@ uv run dataset-builder [--pilot | --full] [--force] [--config PATH] <command>
 | 1 | P5 Nemotron test set | `--full p5-nemotron` |
 | 2 | P6 TextFooler test set (GPU) | `p6-textfooler`, `p6-calibrate-judge`, `p6-agreement` |
 | 2 | P8 TextFooler-style training variants (GPU) | `p8-variants [--rejudge]`, `p8-agreement` |
-| both | P7 checks and shortcut baselines | `p7-checks --version v1` (v2, v3) |
+| both | P7 checks and shortcut baselines | `p7-checks --version v1` (or `v3`) |
 | both | P10 push to Hugging Face | `p10-push --version v1` (dry-run), `p10-push --push --version v1`, `p10-verify --version v1` |
 
 What each step does, its inputs, outputs and settings: see the phase pages.

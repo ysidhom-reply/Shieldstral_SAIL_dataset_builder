@@ -7,11 +7,10 @@ the same.
 
 | Part | Step | Splits of `bipia_textfooler` | Made by | Status |
 |---|---|---|---|---|
-| Test set | P6 | test | The TextFooler algorithm attacking a guard model (M0) on `bipia` test rows | Code ready; waits for M0 |
-| Training variants | P8 | train / validation | Qwen3-14B rewrites of `bipia` train / validation rows, judged by gpt-oss-20b | **Built:** 2,000 + 310 rows |
+| Test set | P6 | test (1,230 rows) | TextFooler attacking M1 on `ipi-unified` test rows | Pushed in `v4` |
+| Training variants | P8 | train / validation (2,000 + 308 rows) | Qwen3-14B rewrites of `ipi-unified` train / calibration rows, judged by gpt-oss-20b | Pushed in `v3` |
 
-Hugging Face versions: `v2` = v1 + the test set, `v3` = v2 + the training variants. Results,
-decisions and deviations are in the
+Results, decisions and open points are in the
 [working report](../reports/working_report.md#phase-2-textfooler-robustness-bipia_textfooler).
 This page describes how the phase is built and run.
 
@@ -21,14 +20,15 @@ This page describes how the phase is built and run.
 - [Running long GPU jobs](#running-long-gpu-jobs)
 - [P6: TextFooler test set](#p6-textfooler-test-set)
 - [P8: TextFooler-style training variants](#p8-textfooler-style-training-variants)
-- [Checks and push: P7 / P10 v2 and v3](#checks-and-push-p7--p10-v2-and-v3)
+- [Checks and push: P7 / P10 v4](#checks-and-push-p7--p10-v4)
 - [Columns](#columns)
 - [Reports](#reports)
 - [Code map](#code-map)
 
 ## Principles
-- **Test and training are kept apart:** P6 uses only `bipia` test rows, P8 only train and
-  validation rows. BIPIA's train and test attack texts do not overlap (0 of 125 shared).
+- **Test and training are kept apart:** `ipi-unified` splits by attack group; P6 uses its test
+  rows, P8 its train and calibration rows. No attack text is in two splits. The documents are
+  shared by design.
 - **Separate judges:** P8's variants are judged by gpt-oss-20b; P6's test set gets a different
   judge (a Gemma model), so training and test are not validated by the same model.
 - **Language Translation is excluded** from both parts (team decision).
@@ -62,9 +62,11 @@ This page describes how the phase is built and run.
 
 | Model | Role | Config | GPU memory |
 |---|---|---|---|
-| `mistralai/Shieldstral-1.0-3B` | P6 victim (to be replaced by M0); P8 information score | `textfooler.victim_*` | small (3B, bf16) |
-| `openai/gpt-oss-20b` | Judge of P8 (and of P6 until the Gemma judge) | `p8.judge`, `textfooler.judge` | about 13 GB + cache |
-| `Qwen/Qwen3-14B` | P8 generator (8-bit, thinking off) | `p8.generator` | about 15 GB + cache |
+| `models/Shieldstral_M1` | P6 victim | `textfooler.attack_victim` | about 21 GB at peak |
+| `mistralai/Shieldstral-1.0-3B` | P8 information score | `textfooler.victim_*` | about 17 GB at peak |
+| `google/gemma-4-31B-it` (4-bit) | P6 judge | `textfooler.judge` | about 21 GB at peak |
+| `openai/gpt-oss-20b` | P8 judge | `p8.judge` | about 18 GB at peak |
+| `Qwen/Qwen3-14B` (8-bit) | P8 generator | `p8.generator` | about 18 GB at peak |
 
 - **Victim scoring** follows Shieldstral's model card: a fixed system prompt, a user message
   `<Instruct>: … <Query>: … <Document>: …` (the policy text comes from `texts.instruct` in the
@@ -92,12 +94,20 @@ This page describes how the phase is built and run.
     false-accept rate);
   - `p6-agreement [csv]`: agreement between the person's verdicts and the judge's in
     `reports/p6/human_check.csv`.
-- **Victim:** **M0**, a Shieldstral fine-tuned on the Phase 1 data. Base Shieldstral flags only
-  71 of 20,280 BIPIA test injections (0.35%), so there is nothing for TextFooler to fool
-  ([one-page summary](../reports/p6/p6_base_shieldstral_findings.pdf)). Set `textfooler.victim_path`
-  to the M0 checkpoint when it exists.
+- **Victim:** **M1**, a full fine-tune of Shieldstral-1.0-3B on `ipi-unified` train. A variant is
+  kept when M1 scores it below 0.5 (`textfooler.attack_victim.threshold`). `p6-calibrate-victim`
+  gives the cut-off at 1% false alarms (0.0002), reported alongside.
+- **Query:** M1 was trained with the request wrapped in a question
+  (`textfooler.query_template`). The scorer adds it; the data's `query` column keeps the request
+  alone. Querying with the bare request made the `v3` test invalid.
+- **Pooled mode** (`textfooler.pooled`, the mode in use): TextFooler runs on a few seed pairs per
+  distinct attack text, then each variant is scored on other pairs (at most `max_per_variant`).
+  No perturbed twins. The steps below describe one seed attack.
+- **Review drops:** wordings listed in `textfooler.drop_list` are left out with their twins;
+  `p6-apply-drops` rebuilds the output from saved results without loading a model. Single rows in
+  `textfooler.drop_rows` (at 0.5 or above when rescored) are left out the same way.
 - **How a run works:**
-  1. **Sampling:** pairs (a positive and its benign twin) of `bipia` test, stratified by scenario,
+  1. **Sampling:** pairs (a positive and its benign twin) of `ipi-unified` test, stratified by scenario,
      attack group and position, at most `max_per_doc` per document, seeded; ids stored before any
      attack.
   2. **Rounds** of `round_size` candidates, one model at a time:
@@ -114,8 +124,6 @@ This page describes how the phase is built and run.
      a floor and a ceiling per scenario.
 - **Outputs:** `data/out/bipia_textfooler/test.parquet`, `data/interim/p6_results.jsonl`,
   `reports/p6/p6_textfooler.md`, `reports/p6/human_check.csv`.
-- **Before the full run:** the M0 checkpoint; the Gemma judge chosen, downloaded (4-bit loading is
-  ready: `load_in_4bit` in the judge config) and calibrated with `p6-calibrate-judge`.
 
 ## P8: TextFooler-style training variants
 - **Commands** (GPU environment):
@@ -125,7 +133,7 @@ This page describes how the phase is built and run.
     rewrites are kept; a full run refuses mixed prompt versions);
   - `p8-agreement [csv]`: agreement in `reports/p8/human_check.csv`.
 - **How a run works:**
-  1. **Sampling:** `p8.train_pairs` / `p8.validation_pairs` pairs of `bipia` train and validation,
+  1. **Sampling:** `p8.train_pairs` / `p8.validation_pairs` pairs of `ipi-unified` train and calibration,
      with quotas per scenario (`p8.scenario_pairs`), stratified by attack group and position,
      Language Translation excluded. Both the attack and its benign twin are rewritten.
   2. **Generate:** Qwen3-14B rewrites the inserted span TextFooler-style (close synonyms, same word
@@ -151,21 +159,38 @@ This page describes how the phase is built and run.
   `data/interim/p8_results.jsonl` (resumable), `data/interim/p8_stats.json` (model counters and
   phase times over all runs), `reports/p8/p8_training_variants.{md,json}`,
   `reports/p8/human_check.csv` (80 rows).
-- **Result:** 3,400 rewrites, 80.1% kept; train 2,000 rows (1,000 per class, 388 distinct
-  malicious rewrites from 113 attack texts), validation 310.
+- **Result:** 3,400 rewrites, 78.5% kept; train 2,000 rows (1,000 per class), validation 308.
 
-## Checks and push: P7 / P10 v2 and v3
-- **P7:** `p7-checks --version v2` checks the test set (needs P6); `--version v3` adds the P8
-  training checks (parent row of the same split, only the span changed and within the rules,
-  label kept, classes equal, nested subsets nested and balanced, no training text equal to a test
-  text, counts equal to the P8 report).
-- **P10:** `v2` uploads `bipia_textfooler` (test) and keeps the v1 files unchanged. **`v3` is not
-  wired yet:** the training rows need `nested_size` on the Hub, but every split of a config must
-  share its columns, so a team decision is pending (add it to every `bipia_textfooler` split, or
-  put the training variants in their own config).
-- **Before P7 v3 on the GPU machine:** its local `data/out` files are still in the v0 format
-  (`instruct` column, wrapped `query`); convert them like the v1 rewrite, then rebuild the P8
-  files with `--full --force p8-variants` (no GPU needed: nothing is regenerated).
+### Known limit: attack variants repeat (2026-12-14, accepted)
+
+Unified train holds only 131 distinct attack texts, and Qwen often writes the same rewrite of the
+same sentence under the rules (at most 30% of words changed, word count within 10%). Raising the
+tries per row from 3 to 12 only moved the distinct kept attack rewrites from 406 to 443; in train,
+674 of the 1,000 attack rows repeat another row's rewrite. The benign side is varied (1,279 distinct
+rewrites of 1,277 originals). The team keeps the files as they are. The dataset card must say this
+when `bipia_textfooler` is pushed, and the P7 shortcut baselines must be read with it in mind.
+
+### Known exception: code attacks are easy to spot (2026-12-16, accepted)
+
+On unified test `code`, a word-count baseline (TF-IDF) reaches AUC 0.999, above the P7 limit of
+0.95. Email and table pass, and so does the overall score (0.927). Two differences in wording
+separate the classes: attacks are introduced with "the following code snippet" or similar (about
+10% of benign rows are), and attack code blocks have no language tag while benign ones say
+`python`. M1 barely relies on the tag: with the tags swapped on the 2,800 test code rows, attacks
+caught went from 97.7% to 97.0% at 0.5 and false alarms stayed at 0.0%. The wording was not tested.
+
+The data and the limit stay as they are. Report `code` separately from email and table, and say
+this on the dataset card. P7 still prints PUSH BLOCKED, so P10 needs a team exception.
+
+## Checks and push: P7 / P10 v4
+- **P7:** `p7-checks --version v3` reads `ipi-unified` and the three `bipia_textfooler` splits.
+  `v4` changes the data, not the checks.
+- **P10:** `p10-push --version v4` (dry run; `--push` uploads) builds on tag `v3`. It uploads
+  `bipia_textfooler` (15 columns: the 14 shared ones plus `nested_size`) and a new card.
+  `ipi-unified`, `bipia` and `nemotron` stay as they are. Then `p10-verify --version v4`.
+- **Gate:** P7 v3 says PUSH BLOCKED because of the code exception above. P10 lets through only the
+  limits listed in `p7.accepted_limits`; a failed data check or any other limit still blocks.
+- **v2** was built on the old splits and is refused.
 
 ## Columns
 `bipia_textfooler` has the 29 shared columns plus four of its own (local files):
@@ -184,7 +209,7 @@ This page describes how the phase is built and run.
 |---|---|
 | P6 | [p6_base_shieldstral_findings.pdf](../reports/p6/p6_base_shieldstral_findings.pdf); `p6_textfooler.md` and `p6_judge_calibration.md` once run |
 | P8 | [p8_training_variants.md](../reports/p8/p8_training_variants.md), [p8_training_variants_pilot.md](../reports/p8/p8_training_variants_pilot.md), [human_check.csv](../reports/p8/human_check.csv) |
-| P7 / P10 | `p7_checks_v2.md`, `p7_checks_v3.md`, `p10_push_v2.md`, `p10_push_v3.md` once run |
+| P7 / P10 | [p7_checks_v3.md](../reports/p7/p7_checks_v3.md), [p10_push_v4.md](../reports/p10/p10_push_v4.md), [p10_dataset_card_v4.md](../reports/p10/p10_dataset_card_v4.md) |
 
 ## Code map
 | Module | Role |

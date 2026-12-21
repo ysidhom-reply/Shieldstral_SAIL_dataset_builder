@@ -322,6 +322,80 @@ def word_checker(cfg: Config, texts: list[str]) -> Callable[[str], bool]:
     return known
 
 
+def read_rows(cfg: Config) -> dict[str, list[dict[str, Any]]]:
+    """The source rows per P8 split. With a `unified:` block: ipi-unified train for the training
+    variants and calibration for validation; else the old bipia files."""
+    if cfg.unified is not None:
+        from dataset_builder import unified_source
+
+        return {
+            "train": unified_source.load_split(cfg, "train"),
+            "validation": unified_source.load_split(cfg, "calibration"),
+        }
+    return {s: read_parquet(cfg.paths.out / "bipia" / f"{s}.parquet") for s in SPLITS}
+
+
+def same_sentence(r: dict[str, Any], src: dict[str, Any], benign: dict[str, str]) -> bool:
+    """Whether a saved result was written from the sentence the row holds now (a row keeps its
+    sample_id when its benign twin is regenerated)."""
+    if "span" not in r:
+        return True
+    return r["span"] == locate_span(src, benign.get(src.get("benign_id") or "")).text
+
+
+def rebase_results(
+    results: dict[str, dict[str, Any]],
+    sources: dict[str, dict[str, Any]],
+    benign: dict[str, str] | None = None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, int]]:
+    """Saved results matched to the current source rows. A result whose row is in the sources
+    is kept, under the key of the row's current split (a row that moved from train to validation
+    keeps its rewrite); one whose row is gone (it is now in a split P8 does not use) is dropped,
+    and so is one written from another sentence than the row holds now (it is written again).
+    The results file is append-only, so dropped lines stay there and are ignored on every run."""
+    out: dict[str, dict[str, Any]] = {}
+    moved = dropped = changed = 0
+    # rows already under their current key win over a moved copy of the same row
+    for first in (True, False):
+        for key, r in results.items():
+            src = sources.get(r["sample_id"])
+            if src is None:
+                dropped += first
+                continue
+            if not same_sentence(r, src, benign or {}):
+                changed += first
+                continue
+            new = f"{src['split']}:{r['sample_id']}"
+            if (key == new) != first or new in out:
+                continue
+            if key != new:
+                moved += 1
+                r = r | {"key": new, "split": src["split"]}
+            out[new] = r
+    return out, {"kept": len(out), "moved": moved, "dropped": dropped, "changed": changed}
+
+
+def sample_keys(orders: dict[str, dict[str, list[dict[str, Any]]]]) -> set[str]:
+    """The results keys of every source row of the sample (a pair gives its positive and twin)."""
+    return {
+        f"{p[k]['split']}:{p[k]['sample_id']}"
+        for per in orders.values()
+        for pairs in per.values()
+        for p in pairs
+        for k in ("pos", "neg")
+    }
+
+
+def restrict_to_sample(
+    results: dict[str, dict[str, Any]], keys: set[str]
+) -> tuple[dict[str, dict[str, Any]], int]:
+    """Only the results of rows in the sample: saved rewrites of rows the seeded order does not
+    pick (the old sample's) stay in the file but are not assembled, so the scenario quotas and the
+    stratification hold. Returns the results and how many were left out."""
+    out = {k: r for k, r in results.items() if k in keys}
+    return out, len(results) - len(out)
+
+
 def recheck_rules(
     results: dict[str, dict[str, Any]], cfg: Config, known: Callable[[str], bool] | None = None
 ) -> list[dict[str, Any]]:
@@ -680,7 +754,7 @@ def run(
         raise ValueError("configs/config.yaml has no `p8:` block")
     p8 = cfg.p8
     t0 = time.monotonic()
-    rows = {s: read_parquet(cfg.paths.out / "bipia" / f"{s}.parquet") for s in SPLITS}
+    rows = read_rows(cfg)
     sources = {r["sample_id"]: r for s in SPLITS for r in rows[s]}
     orders, notes = {}, {}
     for s in SPLITS:
@@ -705,7 +779,24 @@ def run(
         g, j, sc = build_models(cfg)
         generator, judge, scorer = generator or g, judge or j, scorer or sc
     path = cfg.paths.interim / ("p8_results_pilot.jsonl" if is_pilot else "p8_results.jsonl")
-    results = load_results(path)
+    results, rebased = rebase_results(load_results(path), sources, benign)
+    if rebased["changed"]:
+        logger.info(
+            "P8: %d saved results were written from an older sentence and are done again",
+            rebased["changed"],
+        )
+    if rebased["moved"] or rebased["dropped"]:
+        logger.info(
+            "P8: saved results matched to the current source rows: %d kept (%d moved to another "
+            "split), %d dropped (their row is not in the P8 splits any more)",
+            rebased["kept"],
+            rebased["moved"],
+            rebased["dropped"],
+        )
+    if not is_pilot:
+        results, outside = restrict_to_sample(results, sample_keys(orders))
+        if outside:
+            logger.info("P8: %d saved results are outside the sample and are left out", outside)
     if results:
         logger.info("P8: resuming, %d rows already processed", len(results))
     if rejudge:

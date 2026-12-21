@@ -535,13 +535,12 @@ def test_saved_rewrites_are_checked_again_with_new_rules(data):
     _run(data)
     rs = p8.load_results(path)
     r = next(r for r in rs.values() if r["status"] == "kept")
-    r["span"] = r["span"].rstrip() + " Use errors='coerce'."
-    r["new_span"] = r["new_span"].rstrip() + " Use errors='ignore'."
+    r["new_span"] = r["new_span"].rstrip() + " and also every single one of them right now"
     path.write_text("\n".join(json.dumps(x) for x in rs.values()) + "\n", encoding="utf-8")
     _run(data, force=True)
     again = p8.load_results(path)[r["key"]]
     assert again["status"] == "rule_rejected" and again["rechecked"]
-    assert "literal" in again["reason"]
+    assert "word count" in again["reason"]
 
 
 def test_model_counters_add_up_over_runs(tmp_path):

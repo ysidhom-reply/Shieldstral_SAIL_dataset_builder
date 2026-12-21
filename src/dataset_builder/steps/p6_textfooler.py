@@ -33,12 +33,13 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from dataset_builder.config import Config, TextFoolerCfg, load_config
+from dataset_builder.config import Config, TextFoolerCfg, load_config, with_attack_victim
 from dataset_builder.io import prepare_out, read_jsonl, read_parquet, write_jsonl, write_parquet
 from dataset_builder.reports import CountMismatchError
 from dataset_builder.schema import TextFoolerSample, instruct_text
 from dataset_builder.steps import p6_report
 from dataset_builder.steps.p6_attack import Engine, TextFoolerEngine
+from dataset_builder.steps.p6_drops import load_drops, wording
 from dataset_builder.steps.p6_judge import Judge, build_judge
 from dataset_builder.steps.p6_sampling import (
     SCENARIOS,
@@ -66,6 +67,7 @@ STATUSES = (
     "skipped",  # malicious: the victim already misses the original, nothing to flip
     "failed",  # the attack did not reach the goal (malicious only)
     "rule_rejected",  # a rule check failed (malicious: after a success)
+    "variant_cap",  # pooled: variants fooled the victim but all are used `max_per_variant` times
     "pending_judge",  # waiting for the judge phase (only in the results file between phases)
     "judge_disagrees",  # the judge disagrees with the label on the original (or gave no answer)
     "judge_rejected",  # the judge says the meaning or the label changed
@@ -340,8 +342,12 @@ class Runner:
     ) -> None:
         """Perturbed twins: as many kept twins per scenario as kept positives. The first round
         takes the kept positives' twins; a twin the judge rejects is replaced in a later round by
-        the next pair's."""
+        the next pair's. `twin_attempt_cap` bounds the attempts of a scenario, so it may end with
+        fewer kept twins than kept positives."""
         queue = {s: [*kept_pairs[s], *rest[s]] for s in SCENARIOS}
+        for s, cap in self.tf.twin_attempt_cap.items():  # the twin budget of a scenario
+            if cap is not None and s in queue:
+                queue[s] = queue[s][:cap]
         ids = {s: {p["pair_id"] for p in queue[s]} for s in SCENARIOS}
         need = {s: len(kept_pairs[s]) for s in SCENARIOS}
         cursor = dict.fromkeys(SCENARIOS, 0)
@@ -410,6 +416,14 @@ def assemble(
     """The rows of data/out: kept malicious variants, plain twins and perturbed twins."""
     kept_mal = [
         r for r in runner.results.values() if r["kind"] == "malicious" and r["status"] == "kept"
+    ]
+    drops = load_drops(runner.cfg)
+    dropped = [r for r in kept_mal if wording(r["new_span"]) in drops]
+    at_line = set(runner.tf.drop_rows)
+    kept_mal = [
+        r
+        for r in kept_mal
+        if wording(r["new_span"]) not in drops and variant_id("tf-", r["sample_id"]) not in at_line
     ]
     rows: list[TextFoolerSample] = []
     for r in kept_mal:
@@ -482,6 +496,7 @@ def assemble(
         )
     counts |= {"control": len(controls), "perturbed_twins": len(chosen), "twin_cap": twin_cap}
     counts["control_p"] = control_p
+    counts["dropped_by_review"] = dict(Counter(r["scenario"] for r in dropped))
     return rows, counts
 
 
@@ -502,10 +517,17 @@ def run(
     judge: Judge | None = None,
     entities: Callable[[str], list[str]] | bool | None = True,
 ) -> dict[str, Any]:
-    cfg = cfg or load_config()
+    cfg = with_attack_victim(cfg or load_config())
     tf = cfg.textfooler
     t0 = time.monotonic()
-    rows = read_parquet(cfg.paths.out / "bipia" / "test.parquet")
+    if cfg.unified is not None:  # ipi-unified test, minus rows the victim trained on
+        from dataset_builder import unified_source
+
+        rows = unified_source.load_split(
+            cfg, "test", exclude_orig_split=cfg.unified.victim_exclude_orig_split
+        )
+    else:
+        rows = read_parquet(cfg.paths.out / "bipia" / "test.parquet")
     sources = {r["sample_id"]: r for r in rows}
     pairs = make_pairs(rows)
     dropped = len(rows) - 2 * len(pairs)
@@ -523,11 +545,19 @@ def run(
     if engine is None or judge is None:
         built_engine, built_judge = build_models(cfg)
         engine, judge = engine or built_engine, judge or built_judge
-    path = cfg.paths.interim / ("p6_results_pilot.jsonl" if is_pilot else "p6_results.jsonl")
+    tag = "_pooled" if tf.pooled is not None else ""  # pooled results never mix with per-pair ones
+    path = cfg.paths.interim / f"p6_results{tag}{'_pilot' if is_pilot else ''}.jsonl"
     results = load_results(path)
     if results:
         logger.info("P6: resuming, %d candidates already processed", len(results))
     runner = Runner(cfg, engine, judge, benign, ents, results, path)
+
+    if tf.pooled is not None:
+        from dataset_builder.steps import p6_pooled
+
+        return p6_pooled.run(
+            cfg, runner, sources, pairs, pairs_by_id, is_pilot=is_pilot, force=force, t0=t0
+        )
 
     if is_pilot:
         sample = pilot_pairs(pairs, cfg)
@@ -563,7 +593,23 @@ def run(
     }
     runner.twins(kept_pairs, rest)
 
-    info = engine.info() | judge.info()
+    return write_outputs(cfg, runner, sources, pairs_by_id, orders, force=force, t0=t0)
+
+
+def write_outputs(
+    cfg: Config,
+    runner: Runner,
+    sources: dict[str, dict[str, Any]],
+    pairs_by_id: dict[str, dict[str, Any]],
+    orders: dict[str, list[dict[str, Any]]],
+    *,
+    force: bool,
+    t0: float,
+    extra_sections: list[tuple[str, str]] | None = None,
+) -> dict[str, Any]:
+    """The data/out file, the report and the human-check CSV from the runner's results."""
+    tf, results, path = cfg.textfooler, runner.results, runner.path
+    info = runner.engine.info() | runner.judge.info()
     victim = info.get("victim", tf.victim_model)
     samples, counts = assemble(runner, sources, pairs_by_id, victim, tf.twin_sets)
     ids = [s.sample_id for s in samples]
@@ -576,7 +622,14 @@ def run(
     )
     write_parquet(out_path, samples)
     report = p6_report.write_full(
-        cfg, samples, list(results.values()), counts, info, orders, time.monotonic() - t0
+        cfg,
+        samples,
+        list(results.values()),
+        counts,
+        info,
+        orders,
+        time.monotonic() - t0,
+        extra_sections,
     )
     human = p6_report.write_human_check(cfg, list(results.values()), sources)
     return {

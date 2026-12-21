@@ -7,6 +7,7 @@ only `bipia` is uploaded again; v2 = v1.1 + `bipia_textfooler` (test). A version
 and tagged with its own name; earlier tags are never moved. v1.1 replaces only the `bipia`
 files and `verify` checks that the `nemotron` files are unchanged; v2 only ADDS
 `bipia_textfooler`, and `verify` checks that the v1.1 files are unchanged.
+v4 (`ipi-unified` + `bipia_textfooler`) is in `p10_unified`.
 
 Dry-run by default: preflight checks, staging (parquet files + dataset card), secret scan, the P7
 gate and a report, with no network call. `push` needs the P7 report of the version to say PUSH
@@ -28,7 +29,13 @@ from typing import Any
 import pyarrow.parquet as pq
 import yaml
 
-from dataset_builder.config import REPO_ROOT, Config, load_config, require_secret
+from dataset_builder.config import (
+    REPO_ROOT,
+    Config,
+    load_config,
+    require_secret,
+    with_attack_victim,
+)
 from dataset_builder.reports import CountMismatchError, report_path
 from dataset_builder.schema import COLUMNS, HF_COLUMNS, HF_COLUMNS_V1, columns_for
 
@@ -342,7 +349,7 @@ def _textfooler_section(cfg: Config, reports: dict[str, dict[str, Any]]) -> list
         return []
     info, stats = p6.get("info", {}), p6.get("stats", {})
     c = info.get("constraints", {})
-    tf = cfg.textfooler
+    tf = with_attack_victim(cfg).textfooler
     name, _, rev = info.get("victim", "").partition("@")
     rows = []
     for key, st in sorted(stats.get("by_bucket", {}).items()):
@@ -860,9 +867,17 @@ def verify(cfg: Config, version: str) -> dict[str, Any]:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def _load_at(cfg: Config, rev: str, configs: list[str], token: str, env: dict, work: Path) -> dict:
+def _load_at(
+    cfg: Config,
+    rev: str,
+    configs: list[str],
+    token: str,
+    env: dict,
+    work: Path,
+    splits: dict[str, tuple[str, ...]] = SPLITS,
+) -> dict:
     env = {**env, "HF_HOME": str(work / f"c{rev}")}
-    pairs = [[c, s] for c in configs for s in SPLITS[c]]
+    pairs = [[c, s] for c in configs for s in splits[c]]
     proc = subprocess.run(
         [
             "uv",
@@ -1139,7 +1154,18 @@ def run(
     api: Any = None,
 ) -> dict[str, Any]:
     cfg = cfg or load_config()
+    if version == "v4":
+        from dataset_builder.steps import p10_unified
+
+        if card_only:
+            raise ValueError("--card-only is not available for v4")
+        return p10_unified.run(cfg, do_push=do_push, api=api)
     configs = configs_of(version)
+    if version == "v2" and cfg.unified is not None:
+        raise RuntimeError(
+            "v2 was built on the old splits, and data/out/bipia_textfooler now comes from "
+            "ipi-unified: use v4."
+        )
     if version == "v0":
         raise RuntimeError(
             "v0 is already on the Hub with the old columns, and the local files are now in the "
@@ -1184,6 +1210,10 @@ def run(
 
 def run_verify(cfg: Config | None = None, version: str = "v1") -> dict[str, Any]:
     cfg = cfg or load_config()
+    if version == "v4":
+        from dataset_builder.steps import p10_unified
+
+        return p10_unified.run_verify(cfg)
     result = verify(cfg, version)
     report = _report(cfg, version, {"action": "verify", "verify": result})
     if result["errors"]:

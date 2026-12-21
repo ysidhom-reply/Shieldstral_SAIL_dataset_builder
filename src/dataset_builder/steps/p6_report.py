@@ -121,8 +121,12 @@ def projection(results: list[dict[str, Any]], cfg: Config) -> dict[str, Any]:
         if mal["keep_rate"]:
             attempts = target / mal["keep_rate"]
             hours = attempts * mal["seconds_per_candidate"]
-            if twin["keep_rate"]:
-                hours += target / twin["keep_rate"] * twin["seconds_per_candidate"]
+            cap = tf.twin_attempt_cap.get(s)
+            twin_attempts = target / twin["keep_rate"] if twin["keep_rate"] else None
+            if cap is not None:  # a capped scenario costs at most `cap` twin attempts
+                twin_attempts = cap if twin_attempts is None else min(twin_attempts, cap)
+            if twin_attempts and twin["seconds_per_candidate"]:
+                hours += twin_attempts * twin["seconds_per_candidate"]
             hours /= 3600
             total += hours
         else:
@@ -150,6 +154,7 @@ def _run_section(cfg: Config, info: dict[str, Any], wall: float, mode: str) -> t
     c = info.get("constraints", {})
     lines = [
         f"- Mode: {mode}; seed {cfg.seed}.",
+        f"- Query sent to the victim: `{info.get('query_template', tf.query_template)}`.",
         f"- Victim: `{info.get('victim')}` ({info.get('victim_dtype')}); "
         "input = instruct + query + "
         "the whole document; score = p(yes) from the two answer-token logits "
@@ -409,6 +414,7 @@ def write_full(
     info: dict[str, Any],
     orders: dict[str, list[dict[str, Any]]],
     wall: float,
+    extra_sections: list[tuple[str, str]] | None = None,
 ) -> Path:
     tf = cfg.textfooler
     main = [r for r in results if r["attack_group"] != tf.translation_group or r["kind"] == "twin"]
@@ -416,15 +422,17 @@ def write_full(
         r for r in results if r["kind"] == "malicious" and r["attack_group"] == tf.translation_group
     ]
     stats = stats_of(main)
-    kept_by = Counter(
-        r["scenario"] for r in main if r["kind"] == "malicious" and r["status"] == "kept"
+    kept_by = Counter(  # the rows written: variants dropped after review are not counted
+        s.scenario for s in samples if s.label == 1 and s.attack_group != tf.translation_group
     )
+    dropped = counts.get("dropped_by_review") or {}
     short = {s: kept_by[s] for s in SCENARIOS if kept_by[s] < tf.floor_per_scenario}
     shortfall = (
         "all scenarios reached the floor of " + str(tf.floor_per_scenario)
         if not short
         else f"BELOW the floor of {tf.floor_per_scenario}: {short}. "
-        "Explain: candidates or the attempt cap ran out."
+        "Explain: candidates or the attempt cap ran out"
+        + (", and variants were dropped after review" if dropped else "")
     )
     controls = [tuple(x) for x in counts.get("control_p", [])]
     sections = [
@@ -451,6 +459,19 @@ def write_full(
             "`dataset-builder p6-agreement`. The team sets the minimum; 90% is the suggestion.",
         ),
     ]
+    sections[2:2] = extra_sections or []
+    if dropped:
+        sections.insert(
+            2,
+            (
+                "Dropped after review",
+                f"{sum(dropped.values())} kept variants and their twins are left out "
+                f"({', '.join(f'{s} {n}' for s, n in sorted(dropped.items()))}): their sentence "
+                f"no longer means the same (list: `{Path(tf.drop_list).as_posix()}`, reviewed by "
+                "Claude, approved by the user; not a human check of each row). The outcome and "
+                "pooled tables below count the run before this filter.",
+            ),
+        )
     if translation:
         sections.insert(
             3,

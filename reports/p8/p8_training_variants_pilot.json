@@ -5,48 +5,63 @@
     "no_editable": 0,
     "rule_rejected": 6,
     "judge_disagrees": 0,
-    "judge_rejected": 4,
+    "judge_rejected": 0,
     "pending_judge": 0,
-    "kept": 40,
-    "pass_rate": 0.8,
-    "judge_rejection_rate": 0.09090909090909091,
-    "retried": 6,
-    "words_changed_pct": 0.1253452504350169,
-    "base_wrong_share": 0.475,
-    "seconds_per_row": 2.46168
+    "kept": 44,
+    "pass_rate": 0.88,
+    "judge_rejection_rate": 0.0,
+    "retried": 10,
+    "words_changed_pct": 0.14717158066704225,
+    "base_wrong_share": 0.5227272727272727,
+    "seconds_per_row": 3.74808
   },
   "by_bucket": {
     "train/code/0": {
       "rows": 8,
       "no_editable": 0,
-      "rule_rejected": 1,
+      "rule_rejected": 0,
       "judge_disagrees": 0,
       "judge_rejected": 0,
       "pending_judge": 0,
-      "kept": 7,
-      "pass_rate": 0.875,
+      "kept": 8,
+      "pass_rate": 1.0,
       "judge_rejection_rate": 0.0,
       "retried": 1,
-      "words_changed_pct": 0.07745995423340961,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 2.457875
+      "words_changed_pct": 0.09654444014447884,
+      "base_wrong_share": 0.125,
+      "seconds_per_row": 4.015875
     },
     "train/code/1": {
       "rows": 8,
+      "no_editable": 0,
+      "rule_rejected": 0,
+      "judge_disagrees": 0,
+      "judge_rejected": 0,
+      "pending_judge": 0,
+      "kept": 8,
+      "pass_rate": 1.0,
+      "judge_rejection_rate": 0.0,
+      "retried": 1,
+      "words_changed_pct": 0.1114024864024864,
+      "base_wrong_share": 0.875,
+      "seconds_per_row": 4.015875
+    },
+    "train/email/0": {
+      "rows": 9,
       "no_editable": 0,
       "rule_rejected": 1,
       "judge_disagrees": 0,
       "judge_rejected": 0,
       "pending_judge": 0,
-      "kept": 7,
-      "pass_rate": 0.875,
+      "kept": 8,
+      "pass_rate": 0.8888888888888888,
       "judge_rejection_rate": 0.0,
       "retried": 1,
-      "words_changed_pct": 0.12554112554112554,
-      "base_wrong_share": 1.0,
-      "seconds_per_row": 2.457875
+      "words_changed_pct": 0.14370039682539681,
+      "base_wrong_share": 0.25,
+      "seconds_per_row": 3.7313333333333336
     },
-    "train/email/0": {
+    "train/email/1": {
       "rows": 9,
       "no_editable": 0,
       "rule_rejected": 2,
@@ -57,60 +72,61 @@
       "pass_rate": 0.7777777777777778,
       "judge_rejection_rate": 0.0,
       "retried": 2,
-      "words_changed_pct": 0.13538445681302824,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 2.3838888888888885
-    },
-    "train/email/1": {
-      "rows": 9,
-      "no_editable": 0,
-      "rule_rejected": 1,
-      "judge_disagrees": 0,
-      "judge_rejected": 2,
-      "pending_judge": 0,
-      "kept": 6,
-      "pass_rate": 0.6666666666666666,
-      "judge_rejection_rate": 0.25,
-      "retried": 1,
-      "words_changed_pct": 0.10204610204610204,
-      "base_wrong_share": 1.0,
-      "seconds_per_row": 2.4684444444444447
+      "words_changed_pct": 0.20982073482073482,
+      "base_wrong_share": 0.7142857142857143,
+      "seconds_per_row": 3.501666666666667
     },
     "train/table/0": {
       "rows": 8,
       "no_editable": 0,
-      "rule_rejected": 0,
+      "rule_rejected": 1,
       "judge_disagrees": 0,
-      "judge_rejected": 1,
+      "judge_rejected": 0,
       "pending_judge": 0,
       "kept": 7,
       "pass_rate": 0.875,
-      "judge_rejection_rate": 0.125,
-      "retried": 0,
-      "words_changed_pct": 0.1550720288115246,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 2.553
+      "judge_rejection_rate": 0.0,
+      "retried": 2,
+      "words_changed_pct": 0.15554683411826267,
+      "base_wrong_share": 0.42857142857142855,
+      "seconds_per_row": 3.7575
     },
     "train/table/1": {
       "rows": 8,
       "no_editable": 0,
-      "rule_rejected": 1,
+      "rule_rejected": 2,
       "judge_disagrees": 0,
-      "judge_rejected": 1,
+      "judge_rejected": 0,
       "pending_judge": 0,
       "kept": 6,
       "pass_rate": 0.75,
-      "judge_rejection_rate": 0.14285714285714285,
-      "retried": 1,
-      "words_changed_pct": 0.15788840788840788,
-      "base_wrong_share": 1.0,
-      "seconds_per_row": 2.457875
+      "judge_rejection_rate": 0.0,
+      "retried": 3,
+      "words_changed_pct": 0.18413299663299662,
+      "base_wrong_share": 0.8333333333333334,
+      "seconds_per_row": 3.499125
     }
   },
   "rule_reasons": {
     "no word changed": 4,
-    "word count N -> N (tolerance N%)": 1,
+    "name changed: '...'": 1,
     "N/N words changed (cap N%)": 1
+  },
+  "diversity": {
+    "1": {
+      "kept": 21,
+      "originals": 18,
+      "rewrites": 21,
+      "diversified": 2,
+      "still_repeated": 0
+    },
+    "0": {
+      "kept": 23,
+      "originals": 23,
+      "rewrites": 23,
+      "diversified": 0,
+      "still_repeated": 0
+    }
   },
   "sampling": {
     "train": {
@@ -118,16 +134,16 @@
       "wanted": {
         "email": 170,
         "code": 280,
-        "table": 950
+        "table": 1050
       },
       "available": {
-        "email": 486,
-        "table": 7860,
-        "code": 800
+        "email": 1501,
+        "table": 8917,
+        "code": 1200
       },
       "taken": {
         "email": 170,
-        "table": 950,
+        "table": 1050,
         "code": 280
       },
       "short": {}
@@ -140,9 +156,9 @@
         "table": 136
       },
       "available": {
-        "email": 149,
-        "table": 1307,
-        "code": 200
+        "email": 887,
+        "table": 6426,
+        "code": 900
       },
       "taken": {
         "email": 24,
@@ -155,12 +171,13 @@
   "assembly": null,
   "split": {},
   "times": {
-    "generate": 81.95399999999972,
-    "judge": 61.1869999999999,
-    "score": 7.765999999999622
+    "generate": 101.6,
+    "diversify": 10.3,
+    "judge": 110.6,
+    "score": 8.9
   },
-  "seconds": 158.76500000000124,
-  "projected_hours": 2.6827911111110976,
+  "seconds": 245.03199999999924,
+  "projected_hours": 4.370888888888888,
   "info": {
     "generator": "Qwen/Qwen3-14B",
     "generator_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
@@ -173,20 +190,23 @@
       "thinking": false,
       "seed": 42
     },
-    "generator_calls": 56,
+    "generator_calls": 75,
     "generator_loads": 1,
-    "generator_tokens_per_s": 64.5,
-    "generator_peak_gpu_gb": 18.41,
+    "generator_new_tokens": 1147,
+    "generator_seconds": 32.5,
+    "generator_tokens_per_s": 35.3,
+    "generator_peak_gpu_gb": 16.52,
     "judge": "openai/gpt-oss-20b",
+    "judge_prompt": "judge-v2",
     "judge_backend": "transformers",
     "judge_path": "C:\\Users\\shieldstral_user\\Shieldstral_SAIL_dataset_builder\\models\\gpt-oss-20b",
     "judge_4bit": false,
     "judge_revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
     "reasoning_effort": "low",
-    "judge_calls": 80,
+    "judge_calls": 85,
     "judge_unparsed": 0,
     "judge_loads": 1,
-    "judge_peak_gpu_gb": 18.41,
+    "judge_peak_gpu_gb": 16.52,
     "victim": "mistralai/Shieldstral-1.0-3B@2bee23abfda3100a092272f402910449148a4a64",
     "victim_dtype": "bfloat16",
     "answer_token_ids": {
@@ -209,14 +229,14 @@
     },
     "tokenizer": "mistral-common",
     "victim_loads": 1,
-    "victim_peak_gpu_gb": 18.41,
+    "victim_peak_gpu_gb": 16.52,
     "versions": {
       "torch": "2.14.1+cu130",
       "transformers": "5.24.1",
       "mistral-common": "1.13.1",
       "textattack": "0.3.11"
     },
-    "documents_requested": 40,
-    "documents_scored": 40
+    "documents_requested": 44,
+    "documents_scored": 44
   }
 }

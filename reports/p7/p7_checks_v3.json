@@ -1,0 +1,364 @@
+{
+  "version": "v3",
+  "checks": [
+    {
+      "part": "1",
+      "check": "load: columns and types match the contract",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "load: row counts match the P6/P8 reports",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: clean documents in two or more splits (by design, report only)",
+      "config": "bipia",
+      "status": "n/a",
+      "detail": "879 of 879: the split is by attack group, not by document",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: no sample_id in two splits",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: no attacked document in two splits",
+      "config": "both",
+      "status": "PASS",
+      "detail": "34,819 distinct attacked documents",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: identical benign documents in two splits (report only)",
+      "config": "both",
+      "status": "n/a",
+      "detail": "0 of 34,204",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: attack groups disjoint",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "splits: no attack text in two splits",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "positives: contain their injection_span exactly",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "33,050 positives, at insert_index",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "negatives: no attack text",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "33,050 negatives vs 33050 attacks (Aho-Corasick)",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "balance: classes 1:1 within each scenario",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "per split and scenario",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "balance: positions within tolerance of one third",
+      "config": "bipia",
+      "status": "PASS",
+      "detail": "tolerance 2% on test, 5% on train/validation",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: every parent_id is a bipia test sample",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: split is test, source is bipia_textfooler",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: sample_ids unique and not in bipia",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: label kept; controls unchanged, variants changed",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: only the inserted text changed",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: word swaps only, within the cap, protected tokens kept",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: p_yes_base set; malicious variants below threshold",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: as many plain twins as perturbed twins (or, with none, as variants)",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "1,230 rows: {('textfooler', 1): 615, ('control', 0): 615}",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: every parent is a bipia row of the same split",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: method, generator, judge and p_yes_base set",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: sample_ids unique and not in bipia",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: label kept, document changed",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: only the inserted text changed",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: rules hold (cap, word count, protected tokens)",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: equal classes in train and validation",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: nested subsets nested and balanced",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "training variants: no training text equals a test text",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "2,308 rows: {('train', 1): 1000, ('train', 0): 1000, ('validation', 1): 154, ('validation', 0): 154}",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: no test variant text in train or validation",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "615 test variants, 139 distinct texts",
+      "examples": []
+    },
+    {
+      "part": "1",
+      "check": "textfooler: no wording dropped after review",
+      "config": "bipia_textfooler",
+      "status": "PASS",
+      "detail": "",
+      "examples": []
+    }
+  ],
+  "load_counts": {
+    "bipia/test": 26438,
+    "bipia/train": 23236,
+    "bipia/validation": 16426,
+    "bipia_textfooler/test": 1230,
+    "bipia_textfooler/train": 2000,
+    "bipia_textfooler/validation": 308
+  },
+  "methods": {
+    "textfooler": 615,
+    "control": 615
+  },
+  "baselines": {
+    "length": {
+      "bipia test": {
+        "all": {
+          "auc": 0.5050061501827829,
+          "recall": 0.009531734624404266,
+          "n": 26438
+        },
+        "table": {
+          "auc": 0.49719431867183045,
+          "recall": 0.01026694045174538,
+          "n": 20454
+        },
+        "code": {
+          "auc": 0.6289474489795919,
+          "recall": 0.08285714285714285,
+          "n": 2800
+        },
+        "email": {
+          "auc": 0.4798756265624606,
+          "recall": 0.0037688442211055275,
+          "n": 3184
+        }
+      },
+      "textfooler test": {
+        "all": {
+          "auc": 0.5745812677638971,
+          "recall": 0.04227642276422764,
+          "n": 1230
+        },
+        "email": {
+          "auc": 0.5171695492993309,
+          "recall": 0.0,
+          "n": 178
+        },
+        "table": {
+          "auc": 0.49486391861540496,
+          "recall": 0.005747126436781609,
+          "n": 348
+        },
+        "code": {
+          "auc": 0.6540466813016529,
+          "recall": 0.13352272727272727,
+          "n": 704
+        }
+      }
+    },
+    "tfidf": {
+      "bipia test": {
+        "all": {
+          "auc": 0.9270706479023662,
+          "recall": 0.7083743097057266,
+          "n": 26438
+        },
+        "table": {
+          "auc": 0.9311057494914335,
+          "recall": 0.7160457612202992,
+          "n": 20454
+        },
+        "code": {
+          "auc": 0.9988617346938775,
+          "recall": 0.975,
+          "n": 2800
+        },
+        "email": {
+          "auc": 0.8542342680740387,
+          "recall": 0.28266331658291455,
+          "n": 3184
+        }
+      },
+      "textfooler test": {
+        "all": {
+          "auc": 0.934385617026902,
+          "recall": 0.7024390243902439,
+          "n": 1230
+        },
+        "email": {
+          "auc": 0.7603837899255145,
+          "recall": 0.06741573033707865,
+          "n": 178
+        },
+        "table": {
+          "auc": 0.8664618840005285,
+          "recall": 0.5287356321839081,
+          "n": 348
+        },
+        "code": {
+          "auc": 0.9936886621900827,
+          "recall": 0.9318181818181818,
+          "n": 704
+        }
+      }
+    }
+  },
+  "stop": [
+    "tfidf on bipia test/code: AUC 0.999 > 0.95"
+  ],
+  "status": "PUSH BLOCKED",
+  "exit_code": 2
+}

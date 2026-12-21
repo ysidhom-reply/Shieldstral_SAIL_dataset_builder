@@ -194,7 +194,10 @@ class ShieldstralScorer:
 
     def encode(self, item: Item) -> list[int]:
         """Token ids of one sample through the chat template (special tokens included)."""
-        out = self.tok.apply_chat_template(build_messages(*item), tokenize=True)
+        instruct, query, document = item
+        query = self.tf.query_template.format(user_request=query)
+        messages = build_messages(instruct, query, document)
+        out = self.tok.apply_chat_template(messages, tokenize=True)
         if isinstance(out, dict) or hasattr(out, "keys"):
             out = out["input_ids"]
         return list(out)
@@ -233,6 +236,7 @@ class ShieldstralScorer:
         return {
             "victim": f"{self.tf.victim_model}@{self.revision}",
             "victim_dtype": self.tf.victim_dtype,
+            "query_template": self.tf.query_template,
             "answer_token_ids": self.ids,
             "tokenizer": self.tokenizer_kind,
             "victim_loads": self.loads,

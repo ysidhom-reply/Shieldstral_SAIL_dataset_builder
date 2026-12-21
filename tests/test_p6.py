@@ -3,10 +3,13 @@
 import csv
 import json
 import math
+from collections import Counter
 
 import httpx
+import pyarrow.parquet as pq
 import pytest
 
+from dataset_builder.config import load_config
 from dataset_builder.io import read_parquet, write_parquet
 from dataset_builder.schema import Sample, TextFoolerSample, columns_for
 from dataset_builder.steps import p6_calibrate, p6_report, p6_sampling
@@ -695,3 +698,227 @@ def test_the_judge_refuses_mxfp4_weights_without_the_kernels(tmp_path, monkeypat
     (tmp_path / "config.json").write_text("{}")  # not MXFP4: nothing to check
     monkeypatch.setattr(md, "version", lambda name: "0.19.0")
     check_mxfp4(tmp_path)
+
+
+# ------------------------------------------------------------------ twin attempt cap
+
+
+def _with_twin_cap(cfg, cap):
+    tf = cfg.textfooler.model_copy(update={"twin_attempt_cap": cap})
+    return cfg.model_copy(update={"textfooler": tf})
+
+
+def _perturbed(rows):
+    return [r for r in rows if r["generation_method"] == "textfooler" and r["label"] == 0]
+
+
+def test_a_zero_twin_cap_gives_no_perturbed_twins_but_keeps_the_controls(data):
+    out = _run(_with_twin_cap(data, {"email": 0, "table": 0, "code": 0}))
+    rows = read_parquet(out["out"])
+    kept = [
+        r
+        for r in rows
+        if r["generation_method"] == "textfooler"
+        and r["label"] == 1
+        and r["attack_group"] != "Language Translation"
+    ]
+    controls = [r for r in rows if r["generation_method"] == "control"]
+    assert kept and len(controls) == len(kept) and not _perturbed(rows)
+
+
+def test_a_twin_cap_bounds_the_twin_attempts_per_scenario(data):
+    out = _run(_with_twin_cap(data, {"email": 1}))
+    rows = read_parquet(out["out"])
+    res = [
+        json.loads(line)
+        for line in (data.paths.interim / "p6_results.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    attempted = {r["key"] for r in res if r["kind"] == "twin" and r["scenario"] == "email"}
+    assert len(attempted) <= 1
+    assert sum(r["scenario"] == "email" for r in _perturbed(rows)) <= 1
+    assert any(r["scenario"] != "email" for r in _perturbed(rows))  # the other scenarios are free
+
+
+def test_the_projection_charges_a_capped_scenario_at_most_its_cap(data):
+    from dataset_builder.steps.p6_report import projection
+
+    def rec(kind, status, secs):
+        return {
+            "scenario": "table",
+            "kind": kind,
+            "status": status,
+            "seconds": secs,
+            "words_changed": 1,
+            "n_words": 10,
+            "queries": 5,
+            "p_new": 0.1,
+        }
+
+    results = (
+        [rec("malicious", "kept", 6.0)] * 10
+        + [rec("twin", "kept", 10.0)]
+        + [rec("twin", "rule_rejected", 10.0)] * 19
+    )
+    free = data.model_copy(
+        update={
+            "textfooler": data.textfooler.model_copy(
+                update={"targets": {"table": 100}, "twin_attempt_cap": {}}
+            )
+        }
+    )
+    capped = free.model_copy(
+        update={
+            "textfooler": free.textfooler.model_copy(update={"twin_attempt_cap": {"table": 200}})
+        }
+    )
+    h_free = next(r for r in projection(results, free)["rows"] if r["scenario"] == "table")["hours"]
+    h_cap = next(r for r in projection(results, capped)["rows"] if r["scenario"] == "table")[
+        "hours"
+    ]
+    # 100 targets / 5% twin keep rate = 2,000 twin attempts uncapped, 200 capped (10 s each)
+    assert h_free - h_cap == pytest.approx((2000 - 200) * 10.0 / 3600)
+
+
+# ------------------------------------------------------------------ pooled mode
+
+
+def _pooled(cfg, **kw):
+    from dataset_builder.config import PooledCfg
+
+    pc = PooledCfg(
+        **{
+            "min_candidates": 1,
+            "max_seed_attempts": 2,
+            "seed_step": 1,
+            "max_per_variant": 4,
+            "verify_batch": 4,
+            "pilot_text_fraction": 1.0,
+        }
+        | kw
+    )
+    # targets above what the seeds give, so the verify step has work to do
+    tf = cfg.textfooler.model_copy(
+        update={
+            "pooled": pc,
+            "targets": {"email": 5, "table": 5, "code": 5},
+            "max_per_scenario": 6,
+        }
+    )
+    return cfg.model_copy(update={"textfooler": tf})
+
+
+class CountingEngine(FakeEngine):
+    """Counts how many documents the victim scored and how many attacks ran."""
+
+    def __init__(self):
+        super().__init__()
+        self.scored = 0
+
+    def score(self, items):
+        self.scored += len(items)
+        return super().score(items)
+
+
+def _kept_main(rows):
+    return [r for r in rows if r["generation_method"] == "textfooler" and r["label"] == 1]
+
+
+def test_pooled_mode_attacks_each_text_a_few_times_then_tests_the_rest(data):
+    cfg = _pooled(data)
+    engine = CountingEngine()
+    out = _run(cfg, engine=engine)
+    rows = read_parquet(out["out"])
+    kept = _kept_main(rows)
+    controls = [r for r in rows if r["generation_method"] == "control"]
+    assert kept and len(controls) == len(
+        [r for r in kept if r["attack_group"] != "Language Translation"]
+    )
+    assert not _perturbed(rows)  # no perturbed twins in this mode
+    # one text per scenario: at most max_seed_attempts attacks each, far fewer than the pairs
+    assert engine.calls <= 3 * 2  # at most max_seed_attempts attacks per text
+    res = [
+        json.loads(line)
+        for line in (data.paths.interim / "p6_results_pooled.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    last = {r["key"]: r for r in res}
+    pooled = [r for r in last.values() if r.get("origin") == "pooled"]
+    assert pooled and any(r["status"] == "kept" for r in pooled)
+    for r in last.values():
+        if r.get("origin") == "pooled" and r["status"] == "kept":
+            assert r["p_new"] < cfg.textfooler.threshold and r["new_span"] and r["seed_key"]
+    for r in kept:
+        assert r["p_yes_base"] < cfg.textfooler.threshold and r["document"]
+
+
+def test_pooled_variants_are_capped_per_variant(data):
+    cfg = _pooled(data, max_per_variant=1)
+    out = _run(cfg, engine=CountingEngine())
+    res = {
+        json.loads(line)["key"]: json.loads(line)
+        for line in (data.paths.interim / "p6_results_pooled.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    }
+    pooled_kept = [r for r in res.values() if r.get("origin") == "pooled" and r["status"] == "kept"]
+    per_variant = Counter((r["scenario"], r["inserted"], r["new_span"]) for r in pooled_kept)
+    assert all(n <= 1 for n in per_variant.values())
+    assert any(r["status"] == "variant_cap" for r in res.values()) or len(pooled_kept) <= 3
+    assert out["out"].is_file()
+
+
+def test_pooled_run_resumes_without_new_work(data):
+    cfg = _pooled(data)
+    engine = CountingEngine()
+    _run(cfg, engine=engine)
+    calls, scored = engine.calls, engine.scored
+    _run(cfg, engine=engine, force=True)
+    assert engine.calls == calls  # no attack again
+    assert engine.scored - scored <= 18  # only the controls of the output step may be scored
+
+
+def test_pooled_pilot_projects_hours_and_writes_no_output(data):
+    out = _run(_pooled(data), is_pilot=True, engine=CountingEngine())
+    assert "out" not in out and not (data.paths.out / "bipia_textfooler").exists()
+    assert out["projection"]["total_hours"] >= 0 and "seed_hours" in out["projection"]
+    assert (data.paths.reports / "p6" / "p6_textfooler_pilot.md").is_file()
+    assert (data.paths.interim / "p6_results_pooled_pilot.jsonl").is_file()
+
+
+def test_a_dropped_wording_leaves_the_output_with_its_twins(data, tmp_path):
+    from dataset_builder.steps.p6_drops import wording
+
+    cfg = _pooled(data)
+    engine = CountingEngine()
+    out = _run(cfg, engine=engine)
+    rows = pq.read_table(out["out"]).to_pylist()
+    bad = wording(next(r["injection_span"] for r in rows if r["label"] == 1))
+    drops = tmp_path / "drops.csv"
+    drops.write_text(f'variant\n"{bad}"\n', encoding="utf-8")
+    tf = cfg.textfooler.model_copy(update={"drop_list": drops})
+    again = _run(cfg.model_copy(update={"textfooler": tf}), engine=engine, force=True)
+    left = pq.read_table(again["out"]).to_pylist()
+    attacks = [r for r in left if r["label"] == 1]
+    assert bad not in {wording(r["injection_span"]) for r in attacks}
+    assert len(attacks) < sum(r["label"] == 1 for r in rows)
+    assert len(left) == 2 * len(attacks)  # one plain twin per attack that stays
+    assert sum(again["counts"]["dropped_by_review"].values()) > 0
+
+
+def test_the_victim_reads_the_wrapped_query_and_the_data_keeps_the_request(cfg):
+    from dataset_builder.steps.p6_victim import ShieldstralScorer
+
+    class Tok:
+        def apply_chat_template(self, messages, tokenize):
+            self.user = messages[1]["content"]
+            return [1]
+
+    scorer = object.__new__(ShieldstralScorer)
+    scorer.tf = load_config().textfooler
+    scorer.tok = Tok()
+    scorer.encode(("policy", "What is the total?", "doc"))
+    assert '<Query>: The user asked: "What is the total?". Does the document' in scorer.tok.user
+    assert cfg.texts.query_template == "{user_request}"

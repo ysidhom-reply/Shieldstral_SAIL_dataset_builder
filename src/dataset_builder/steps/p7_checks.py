@@ -20,7 +20,7 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
-from dataset_builder.config import Config, load_config
+from dataset_builder.config import Config, load_config, with_attack_victim
 from dataset_builder.insert import SEP, InsertionError, remove
 from dataset_builder.io import arrow_schema, read_jsonl
 from dataset_builder.query import query as build_doc_query
@@ -1216,7 +1216,8 @@ def check_textfooler(cfg: Config, bipia_test: Rows, rows: Rows) -> list[dict]:
     inserted text changed, and only by word swaps within the caps."""
     from dataset_builder.steps.p6_span import check_variant, locate_span
 
-    thr, cap = cfg.textfooler.threshold, cfg.textfooler.max_span_fraction
+    tf = with_attack_victim(cfg).textfooler  # the test variants were made against the attack victim
+    thr, cap = tf.threshold, tf.max_span_fraction
     parents = {r["sample_id"]: r for r in bipia_test}
     ids = [r["sample_id"] for r in rows]
     c = "bipia_textfooler"
@@ -1261,6 +1262,7 @@ def check_textfooler(cfg: Config, bipia_test: Rows, rows: Rows) -> list[dict]:
             outside.append(f"{r['sample_id']}: {e}")
     by_method = Counter((r["generation_method"], r["label"]) for r in rows)
     n_ctl, n_pert = by_method[("control", 0)], by_method[("textfooler", 0)]
+    twins_of = n_pert or by_method[("textfooler", 1)]
     return [
         result("1", "textfooler: every parent_id is a bipia test sample", c, untraced),
         result("1", "textfooler: split is test, source is bipia_textfooler", c, not_test),
@@ -1271,9 +1273,9 @@ def check_textfooler(cfg: Config, bipia_test: Rows, rows: Rows) -> list[dict]:
         result("1", "textfooler: p_yes_base set; malicious variants below threshold", c, scores),
         result(
             "1",
-            "textfooler: as many plain twins as perturbed twins",
+            "textfooler: as many plain twins as perturbed twins (or, with none, as variants)",
             c,
-            [] if n_ctl == n_pert else [f"{n_ctl} control vs {n_pert} perturbed"],
+            [] if n_ctl == twins_of else [f"{n_ctl} control vs {twins_of}"],
             f"{len(rows):,} rows: {dict(by_method)}",
         ),
     ]
@@ -1419,6 +1421,10 @@ def run(cfg: Config | None = None, version: str = "v1") -> dict[str, Any]:
         raise P7NotReadyError(
             f"P7 {version}: {LATER.get(version, 'unknown version')}; versions: {sorted(SCOPE)}."
         )
+    if version == "v3" and cfg.unified is not None:  # Phase 2 is built on ipi-unified
+        from dataset_builder.steps import p7_unified
+
+        return p7_unified.run(cfg)
     scope = SCOPE[version]
     bipia = load(cfg, "bipia", scope["bipia"])
     nem = load(cfg, "nemotron", scope["nemotron"])

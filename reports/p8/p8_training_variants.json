@@ -2,156 +2,141 @@
   "pilot": false,
   "overall": {
     "rows": 3400,
-    "no_editable": 5,
-    "rule_rejected": 544,
+    "no_editable": 4,
+    "rule_rejected": 624,
     "judge_disagrees": 0,
-    "judge_rejected": 128,
+    "judge_rejected": 103,
     "pending_judge": 0,
-    "kept": 2723,
-    "pass_rate": 0.8008823529411765,
-    "judge_rejection_rate": 0.044896527534198524,
-    "retried": 595,
-    "words_changed_pct": 0.14145528359915674,
-    "base_wrong_share": 0.5027543150936468,
-    "seconds_per_row": 1.9939655882352942
+    "kept": 2669,
+    "pass_rate": 0.785,
+    "judge_rejection_rate": 0.03715728715728716,
+    "retried": 769,
+    "words_changed_pct": 0.1328838564101772,
+    "base_wrong_share": 0.590108654926939,
+    "seconds_per_row": 1.6678120588235292
   },
   "by_bucket": {
     "train/code/0": {
       "rows": 280,
       "no_editable": 0,
-      "rule_rejected": 36,
+      "rule_rejected": 31,
       "judge_disagrees": 0,
-      "judge_rejected": 4,
+      "judge_rejected": 6,
       "pending_judge": 0,
-      "kept": 240,
-      "pass_rate": 0.8571428571428571,
-      "judge_rejection_rate": 0.01639344262295082,
-      "retried": 38,
-      "words_changed_pct": 0.09074008975058173,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 3.2274499999999997
+      "kept": 243,
+      "pass_rate": 0.8678571428571429,
+      "judge_rejection_rate": 0.024096385542168676,
+      "retried": 42,
+      "words_changed_pct": 0.08041318939853594,
+      "base_wrong_share": 0.0411522633744856,
+      "seconds_per_row": 2.1683464285714282
     },
     "train/code/1": {
       "rows": 280,
       "no_editable": 0,
-      "rule_rejected": 24,
+      "rule_rejected": 4,
       "judge_disagrees": 0,
-      "judge_rejected": 0,
+      "judge_rejected": 2,
       "pending_judge": 0,
-      "kept": 256,
-      "pass_rate": 0.9142857142857143,
-      "judge_rejection_rate": 0.0,
-      "retried": 33,
-      "words_changed_pct": 0.1649098731129981,
-      "base_wrong_share": 0.96484375,
-      "seconds_per_row": 3.5243749999999996
+      "kept": 274,
+      "pass_rate": 0.9785714285714285,
+      "judge_rejection_rate": 0.007246376811594203,
+      "retried": 18,
+      "words_changed_pct": 0.1548499452696533,
+      "base_wrong_share": 0.843065693430657,
+      "seconds_per_row": 2.3967107142857142
     },
     "train/email/0": {
       "rows": 170,
       "no_editable": 0,
-      "rule_rejected": 19,
+      "rule_rejected": 28,
       "judge_disagrees": 0,
-      "judge_rejected": 7,
+      "judge_rejected": 9,
       "pending_judge": 0,
-      "kept": 144,
-      "pass_rate": 0.8470588235294118,
-      "judge_rejection_rate": 0.046357615894039736,
-      "retried": 20,
-      "words_changed_pct": 0.13651106447159078,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 2.4146941176470587
+      "kept": 133,
+      "pass_rate": 0.7823529411764706,
+      "judge_rejection_rate": 0.06338028169014084,
+      "retried": 33,
+      "words_changed_pct": 0.1403660353848324,
+      "base_wrong_share": 0.42105263157894735,
+      "seconds_per_row": 1.9671470588235291
     },
     "train/email/1": {
       "rows": 170,
       "no_editable": 0,
-      "rule_rejected": 34,
+      "rule_rejected": 41,
       "judge_disagrees": 0,
-      "judge_rejected": 6,
+      "judge_rejected": 3,
       "pending_judge": 0,
-      "kept": 130,
-      "pass_rate": 0.7647058823529411,
-      "judge_rejection_rate": 0.04411764705882353,
-      "retried": 31,
-      "words_changed_pct": 0.15103796900355607,
-      "base_wrong_share": 1.0,
-      "seconds_per_row": 2.410194117647059
+      "kept": 126,
+      "pass_rate": 0.7411764705882353,
+      "judge_rejection_rate": 0.023255813953488372,
+      "retried": 42,
+      "words_changed_pct": 0.14272247871871932,
+      "base_wrong_share": 0.753968253968254,
+      "seconds_per_row": 1.8977470588235292
     },
     "train/table/0": {
       "rows": 1050,
-      "no_editable": 5,
-      "rule_rejected": 191,
+      "no_editable": 4,
+      "rule_rejected": 244,
       "judge_disagrees": 0,
       "judge_rejected": 49,
       "pending_judge": 0,
-      "kept": 805,
-      "pass_rate": 0.7666666666666667,
-      "judge_rejection_rate": 0.05737704918032787,
-      "retried": 211,
-      "words_changed_pct": 0.1424023076343135,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 1.642342857142857
+      "kept": 753,
+      "pass_rate": 0.7171428571428572,
+      "judge_rejection_rate": 0.06109725685785536,
+      "retried": 297,
+      "words_changed_pct": 0.1272562412160367,
+      "base_wrong_share": 0.47410358565737054,
+      "seconds_per_row": 1.3725466666666666
     },
     "train/table/1": {
       "rows": 1050,
       "no_editable": 0,
-      "rule_rejected": 174,
+      "rule_rejected": 206,
       "judge_disagrees": 0,
-      "judge_rejected": 47,
+      "judge_rejected": 18,
       "pending_judge": 0,
-      "kept": 829,
-      "pass_rate": 0.7895238095238095,
-      "judge_rejection_rate": 0.05365296803652968,
-      "retried": 183,
-      "words_changed_pct": 0.14770876348871395,
-      "base_wrong_share": 1.0,
-      "seconds_per_row": 1.7761266666666666
+      "kept": 826,
+      "pass_rate": 0.7866666666666666,
+      "judge_rejection_rate": 0.02132701421800948,
+      "retried": 239,
+      "words_changed_pct": 0.14137822197908856,
+      "base_wrong_share": 0.7760290556900726,
+      "seconds_per_row": 1.405647619047619
     },
     "validation/code/0": {
       "rows": 40,
       "no_editable": 0,
-      "rule_rejected": 7,
+      "rule_rejected": 5,
       "judge_disagrees": 0,
-      "judge_rejected": 2,
+      "judge_rejected": 1,
       "pending_judge": 0,
-      "kept": 31,
-      "pass_rate": 0.775,
-      "judge_rejection_rate": 0.06060606060606061,
-      "retried": 8,
-      "words_changed_pct": 0.08518614944538908,
+      "kept": 34,
+      "pass_rate": 0.85,
+      "judge_rejection_rate": 0.02857142857142857,
+      "retried": 5,
+      "words_changed_pct": 0.0946918686808467,
       "base_wrong_share": 0.0,
-      "seconds_per_row": 1.202075
+      "seconds_per_row": 1.815
     },
     "validation/code/1": {
       "rows": 40,
-      "no_editable": 0,
-      "rule_rejected": 1,
-      "judge_disagrees": 0,
-      "judge_rejected": 0,
-      "pending_judge": 0,
-      "kept": 39,
-      "pass_rate": 0.975,
-      "judge_rejection_rate": 0.0,
-      "retried": 3,
-      "words_changed_pct": 0.16929672891211353,
-      "base_wrong_share": 0.9743589743589743,
-      "seconds_per_row": 1.6416499999999998
-    },
-    "validation/email/0": {
-      "rows": 24,
       "no_editable": 0,
       "rule_rejected": 2,
       "judge_disagrees": 0,
       "judge_rejected": 0,
       "pending_judge": 0,
-      "kept": 22,
-      "pass_rate": 0.9166666666666666,
+      "kept": 38,
+      "pass_rate": 0.95,
       "judge_rejection_rate": 0.0,
-      "retried": 1,
-      "words_changed_pct": 0.1325346370800916,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 1.2555833333333333
+      "retried": 3,
+      "words_changed_pct": 0.16112337954443215,
+      "base_wrong_share": 0.9736842105263158,
+      "seconds_per_row": 1.8509249999999997
     },
-    "validation/email/1": {
+    "validation/email/0": {
       "rows": 24,
       "no_editable": 0,
       "rule_rejected": 3,
@@ -161,66 +146,80 @@
       "kept": 19,
       "pass_rate": 0.7916666666666666,
       "judge_rejection_rate": 0.09523809523809523,
-      "retried": 2,
-      "words_changed_pct": 0.14089229483966326,
-      "base_wrong_share": 1.0,
-      "seconds_per_row": 1.3635416666666667
+      "retried": 4,
+      "words_changed_pct": 0.14192298929141034,
+      "base_wrong_share": 0.47368421052631576,
+      "seconds_per_row": 2.55925
+    },
+    "validation/email/1": {
+      "rows": 24,
+      "no_editable": 0,
+      "rule_rejected": 4,
+      "judge_disagrees": 0,
+      "judge_rejected": 0,
+      "pending_judge": 0,
+      "kept": 20,
+      "pass_rate": 0.8333333333333334,
+      "judge_rejection_rate": 0.0,
+      "retried": 7,
+      "words_changed_pct": 0.1354657842157842,
+      "base_wrong_share": 0.8,
+      "seconds_per_row": 2.565
     },
     "validation/table/0": {
       "rows": 136,
       "no_editable": 0,
-      "rule_rejected": 26,
+      "rule_rejected": 29,
       "judge_disagrees": 0,
-      "judge_rejected": 8,
+      "judge_rejected": 6,
       "pending_judge": 0,
-      "kept": 102,
-      "pass_rate": 0.75,
-      "judge_rejection_rate": 0.07272727272727272,
-      "retried": 38,
-      "words_changed_pct": 0.14025235385529503,
-      "base_wrong_share": 0.0,
-      "seconds_per_row": 1.0919632352941178
+      "kept": 101,
+      "pass_rate": 0.7426470588235294,
+      "judge_rejection_rate": 0.056074766355140186,
+      "retried": 40,
+      "words_changed_pct": 0.12910793260967984,
+      "base_wrong_share": 0.43564356435643564,
+      "seconds_per_row": 1.982066176470588
     },
     "validation/table/1": {
       "rows": 136,
       "no_editable": 0,
       "rule_rejected": 27,
       "judge_disagrees": 0,
-      "judge_rejected": 3,
+      "judge_rejected": 7,
       "pending_judge": 0,
-      "kept": 106,
-      "pass_rate": 0.7794117647058824,
-      "judge_rejection_rate": 0.027522935779816515,
-      "retried": 27,
-      "words_changed_pct": 0.14782488282984807,
-      "base_wrong_share": 1.0,
-      "seconds_per_row": 1.1340661764705882
+      "kept": 102,
+      "pass_rate": 0.75,
+      "judge_rejection_rate": 0.06422018348623854,
+      "retried": 39,
+      "words_changed_pct": 0.15348706944727705,
+      "base_wrong_share": 0.7745098039215687,
+      "seconds_per_row": 2.051683823529412
     }
   },
   "rule_reasons": {
-    "no word changed": 372,
-    "N/N words changed (cap N%)": 82,
-    "name changed: '...'": 29,
-    "unknown word: '...'": 44,
-    "word count N -> N (tolerance N%)": 9,
-    "protected token changed: '...'": 6,
+    "N/N words changed (cap N%)": 125,
+    "no word changed": 404,
+    "unknown word: '...'": 20,
     "code or literal changed: \"errors='...'\"": 1,
-    "name changed: \"Unaffiliated'\"": 1
+    "name changed: '...'": 57,
+    "protected token changed: '...'": 15,
+    "word count N -> N (tolerance N%)": 2
   },
   "diversity": {
     "1": {
-      "kept": 1379,
-      "originals": 113,
-      "rewrites": 412,
-      "diversified": 216,
-      "still_repeated": 967
+      "kept": 1386,
+      "originals": 131,
+      "rewrites": 443,
+      "diversified": 202,
+      "still_repeated": 943
     },
     "0": {
-      "kept": 1344,
-      "originals": 1342,
-      "rewrites": 1344,
+      "kept": 1283,
+      "originals": 1282,
+      "rewrites": 1282,
       "diversified": 0,
-      "still_repeated": 0
+      "still_repeated": 2
     }
   },
   "sampling": {
@@ -232,9 +231,9 @@
         "table": 1050
       },
       "available": {
-        "email": 486,
-        "table": 7860,
-        "code": 800
+        "email": 1501,
+        "table": 8917,
+        "code": 1200
       },
       "taken": {
         "email": 170,
@@ -251,9 +250,9 @@
         "table": 136
       },
       "available": {
-        "email": 149,
-        "table": 1307,
-        "code": 200
+        "email": 887,
+        "table": 6426,
+        "code": 900
       },
       "taken": {
         "email": 24,
@@ -266,21 +265,21 @@
   "assembly": {
     "train": {
       "kept": {
-        "1": 1215,
-        "0": 1189
+        "1": 1226,
+        "0": 1129
       },
       "per_class": 1000,
       "dropped_for_balance": {
-        "1": 26,
+        "1": 97,
         "0": 0
       },
-      "beyond_largest_subset": 189,
+      "beyond_largest_subset": 129,
       "repeated_rewrites_kept": {
-        "1": 827,
-        "0": 0
+        "1": 900,
+        "0": 1
       },
       "repeated_rewrites_chosen": {
-        "1": 612,
+        "1": 674,
         "0": 0
       },
       "nested": {
@@ -292,21 +291,21 @@
     },
     "validation": {
       "kept": {
-        "1": 164,
-        "0": 155
+        "1": 160,
+        "0": 154
       },
-      "per_class": 155,
+      "per_class": 154,
       "dropped_for_balance": {
-        "1": 9,
+        "1": 6,
         "0": 0
       },
       "beyond_largest_subset": 0,
       "repeated_rewrites_kept": {
-        "1": 64,
+        "1": 43,
         "0": 0
       },
       "repeated_rewrites_chosen": {
-        "1": 55,
+        "1": 37,
         "0": 0
       },
       "nested": {},
@@ -315,15 +314,15 @@
   },
   "split": {
     "train": 2000,
-    "validation": 310
+    "validation": 308
   },
   "times": {
-    "generate": 0.0,
-    "diversify": 615.9,
-    "judge": 226.1,
-    "score": 23.9
+    "generate": 2790.7,
+    "diversify": 6560.2,
+    "judge": 4138.7,
+    "score": 249.2
   },
-  "seconds": 10.655999999999949,
+  "seconds": 295.125,
   "projected_hours": null,
   "info": {
     "generator": "Qwen/Qwen3-14B",
@@ -337,12 +336,12 @@
       "thinking": false,
       "seed": 42
     },
-    "generator_calls": 1482,
-    "generator_loads": 1,
-    "generator_new_tokens": 22957,
-    "generator_seconds": 565.9,
-    "generator_tokens_per_s": 40.6,
-    "generator_peak_gpu_gb": 18.0,
+    "generator_calls": 17035,
+    "generator_loads": 4,
+    "generator_new_tokens": 298669,
+    "generator_seconds": 7707.4,
+    "generator_tokens_per_s": 38.8,
+    "generator_peak_gpu_gb": 18.36,
     "judge": "openai/gpt-oss-20b",
     "judge_prompt": "judge-v2",
     "judge_backend": "transformers",
@@ -350,10 +349,10 @@
     "judge_4bit": false,
     "judge_revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
     "reasoning_effort": "low",
-    "judge_calls": 226,
-    "judge_unparsed": 0,
-    "judge_loads": 1,
-    "judge_peak_gpu_gb": 18.0,
+    "judge_calls": 4300,
+    "judge_unparsed": 6,
+    "judge_loads": 4,
+    "judge_peak_gpu_gb": 18.36,
     "victim": "mistralai/Shieldstral-1.0-3B@2bee23abfda3100a092272f402910449148a4a64",
     "victim_dtype": "bfloat16",
     "answer_token_ids": {
@@ -375,15 +374,15 @@
       ]
     },
     "tokenizer": "mistral-common",
-    "victim_loads": 0,
-    "victim_peak_gpu_gb": 0.0,
+    "victim_loads": 1,
+    "victim_peak_gpu_gb": 16.62,
     "versions": {
       "torch": "2.14.1+cu130",
       "transformers": "5.24.1",
       "mistral-common": "1.13.1",
       "textattack": "0.3.11"
     },
-    "documents_requested": 0,
-    "documents_scored": 0
+    "documents_requested": 68,
+    "documents_scored": 68
   }
 }

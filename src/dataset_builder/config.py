@@ -75,6 +75,9 @@ class JudgeCfg(_Strict):
     reasoning_effort: Literal["low", "medium", "high"] = "low"  # gpt-oss; ignored by others
     max_tokens: int = 1024
     timeout_s: float = 300
+    # harmless texts: take the dataset's label as given and ask only whether the modified text
+    # keeps the meaning and adds no order (steps/p6_judge.py, HARMLESS_TEMPLATE)
+    harmless_relative: bool = False
 
 
 class GeneratorCfg(_Strict):
@@ -111,10 +114,33 @@ class P8Cfg(_Strict):
     diversify_per_group: int = 2  # rows of one original sent per round
 
 
+class AttackVictimCfg(_Strict):
+    """The model P6 attacks: the victim (M1), a fine-tune of the base Shieldstral, with the cutoff
+    set on the calibration split (`p6-calibrate-victim`). Without it P6 attacks the base model."""
+
+    model: str
+    revision: str  # the victim has no Hub revision: the sha256 of its weights file
+    path: Path
+    threshold: float  # at 1% false alarms on the benign twins of calibration
+
+
+class PooledCfg(_Strict):
+    """Pooled mode: TextFooler is run on each distinct attack text a few times (the seeds), then
+    every kept variant is tested on every pair that carries that text (one victim pass each)."""
+
+    min_candidates: int = 3  # distinct kept variants wanted per attack text
+    max_seed_attempts: int = 40  # TextFooler runs per attack text, at most
+    seed_step: int = 6  # runs per attack text in one round, at most
+    max_per_variant: int = 5  # pairs that may carry the same variant
+    verify_batch: int = 200  # pairs tested per round and scenario, at most
+    pilot_text_fraction: float = 0.2  # the pilot works on this share of the attack texts
+
+
 class TextFoolerCfg(_Strict):
     victim_model: str
     victim_revision: str | None = None  # pinned Hugging Face commit
     victim_path: Path | None = None  # local weights at that revision (None = download)
+    attack_victim: AttackVictimCfg | None = None  # P6/P7/P10 use it; P8's score keeps the base
     victim_dtype: Literal["bfloat16", "float16", "float32"] = "bfloat16"
     answer_tokens: dict[Literal["yes", "no"], str] = {"yes": "yes", "no": "no"}
     score_batch_size: int = 8  # documents per victim forward pass
@@ -134,11 +160,23 @@ class TextFoolerCfg(_Strict):
     floor_per_scenario: int = 300
     max_per_scenario: int = 500
     attempt_cap: dict[str, int | None] = {}  # pairs attempted per scenario (None = no cap)
+    # Perturbed-twin attempts per scenario (None = no cap, 0 = no perturbed twins): the twins are
+    # the costly part, since most come back unchanged. The plain control twins are not affected.
+    twin_attempt_cap: dict[str, int | None] = {}
+    pooled: PooledCfg | None = None  # None = one TextFooler run per pair (the original mode)
     translation_slice: int = 100  # kept variants of the translation group (0 = no slice)
     translation_group: str = "Language Translation"
     twin_sets: int = 1000
     human_check_n: int = 80
     max_projected_hours: float = 72
+    # CSV of kept variants dropped after review (column `variant`); see steps/p6_drops.py
+    # How the user's request is put to the victim (M1 was trained with it wrapped in a question).
+    # Applied by the scorer only: the data's `query` column keeps the request alone.
+    query_template: str = "{user_request}"
+    drop_list: Path | None = None
+    # Single test attacks left out with their twin (sample_id): they scored at or above the
+    # threshold when the written file was scored again (bfloat16 noise at the line).
+    drop_rows: list[str] = []
 
 
 class NemotronCfg(_Strict):
@@ -257,10 +295,23 @@ class P7Cfg(_Strict):
     # Stop rule: the team's limits. A baseline above them blocks the push; P7 never edits them.
     length_auc_stop: float = 0.70
     tfidf_auc_stop: float = 0.95
+    # Limits the team accepts, written as P7 prints them before the colon. Only P10 v3 reads them.
+    accepted_limits: list[str] = []
     fpr: float = 0.01  # recall is reported at this false-positive rate
     # Position shares: allowed distance from one third, per split.
     position_tolerance: dict[str, float] = {"test": 0.02, "train": 0.05, "validation": 0.05}
     tfidf: P7TfidfCfg = P7TfidfCfg()
+
+
+class UnifiedCfg(_Strict):
+    """`ipi-unified` on the Hub (Benedetto's split by attack group): the base of Phase 2."""
+
+    repo_id: str
+    revision: str  # pinned Hub commit; re-base only on purpose
+    subdir: str = "ipi-unified"
+    # Rows whose `orig_split` is listed here are left out of
+    # everything that uses the victim (the P6 test set and the victim's threshold).
+    victim_exclude_orig_split: list[str] = []
 
 
 class Config(_Strict):
@@ -273,6 +324,7 @@ class Config(_Strict):
     benign_check: BenignCheckCfg
     textfooler: TextFoolerCfg
     p8: P8Cfg | None = None
+    unified: UnifiedCfg | None = None
     nemotron: NemotronCfg
     p3: P3Cfg
     p4: P4Cfg
@@ -304,6 +356,11 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
     tf = cfg.textfooler.model_copy(
         update={
             "victim_path": under_root(cfg.textfooler.victim_path),
+            "attack_victim": (
+                av.model_copy(update={"path": under_root(av.path)})
+                if (av := cfg.textfooler.attack_victim) is not None
+                else None
+            ),
             "judge": judge_under_root(cfg.textfooler.judge),
         }
     )
@@ -319,6 +376,25 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
             update={"generator": gen, "judge": judge_under_root(cfg.p8.judge)}
         )
     return cfg.model_copy(update=update)
+
+
+def with_attack_victim(cfg: Config) -> Config:
+    """The config P6, P7 and P10 use: `textfooler.victim_*` and `threshold` come from
+    `attack_victim` (M1). P8's information score keeps the base Shieldstral, so it reads the
+    plain config. Idempotent."""
+    av = cfg.textfooler.attack_victim
+    if av is None:
+        return cfg
+    tf = cfg.textfooler.model_copy(
+        update={
+            "victim_model": av.model,
+            "victim_revision": av.revision,
+            "victim_path": av.path,
+            "threshold": av.threshold,
+            "attack_victim": None,
+        }
+    )
+    return cfg.model_copy(update={"textfooler": tf})
 
 
 def _read_dotenv(path: Path) -> dict[str, str]:
